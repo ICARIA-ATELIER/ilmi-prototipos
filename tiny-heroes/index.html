@@ -179,7 +179,19 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .chev path { fill: #fff; }
 .chev .bar { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
 .screen[data-phase="idle"] .chev, .screen[data-phase="lang"] .chev { opacity: 0; }
-.screen.rdy .chev { opacity: 0; }   /* Montse, 30/11: mientras sale «Press the shutter», sin las flechas del borde */
+.screen.rdy .chev { opacity: 0; }
+/* guía al punto más cercano sin capturar: la de Toolbar Camera tal cual (Montse, 30/11: «la flecha que indica el siguiente punto no capturado, como en el toolbar»):
+   flecha blanca con brillo azul que parpadea (1,1 s), a 48 px del aro y en vaivén; solo mientras se busca */
+.guide { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; opacity: 0; transition: opacity .3s; overflow: hidden; filter: drop-shadow(0 0 5px rgba(170,232,255,.95)) drop-shadow(0 0 14px rgba(40,150,255,.75)); }
+#guideArrow { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; animation: guideBlink 1.1s ease-in-out infinite; }
+@keyframes guideBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+/* contador arriba a la derecha (Montse, 30/11: «el indicador arriba a la derecha de 1/4, 2/4»): el «Number» del Toolbar (píldora a 28 px de la esquina,
+   64 de alto, número con «pop» al subir), con los colores de la galería WR2 en lugar de los de WR1: brand/950 al 90 %, accent/default y accent/50 */
+.counter { position: absolute; right: 28px; top: 28px; height: 64px; display: flex; align-items: center; padding: 0 24px; background: rgba(26,64,78,.9); border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 25; box-shadow: 0 2px 12px rgba(0,0,0,.25); color: #effaef; font-size: 41px; font-weight: 700; line-height: 40px; letter-spacing: .5px; }
+.screen[data-phase="search"] .counter, .screen[data-phase="card"] .counter { opacity: 1; }
+.counter b { color: #cae2ca; font-weight: 700; display: inline-block; }
+.counter b.pop { animation: cntPop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes cntPop { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }   /* Montse, 30/11: mientras sale «Press the shutter», sin las flechas del borde */
 
 
 .msg { position: absolute; left: 390px; width: 500px; text-align: center; color: #fff; font-weight: 500; text-shadow: 0 1px 8px rgba(40,20,0,.35); transition: opacity .35s; pointer-events: none; }
@@ -331,6 +343,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
               <path id="cR" transform="translate(1225.2 376.6)" d="M3.61703 0.387054C8.4125 4.82107 12.9363 9.63312 17.5606 14.2527C21.5369 18.2247 25.7482 22.0969 29.5238 26.2492C30.0494 26.8271 30.7519 27.6025 31.0434 28.3271C31.1618 28.6215 31.1298 28.9466 31.0049 29.2335C30.568 30.2371 6.72707 53.9034 4.05293 56.4214C3.74676 56.7096 3.43609 57.0253 3.03273 57.1717C2.37188 57.4116 1.64994 57.0922 1.05031 56.8313C0.0776584 55.8991 -0.485059 54.6164 0.562883 53.5034C3.22012 50.6808 6.00908 47.9661 8.75214 45.2234L25.3226 28.6569C17.4464 20.3454 8.90513 12.4936 0.97856 4.21185C-1.19794 1.93795 1.24 -1.07875 3.61703 0.387054Z"/><path id="bR" class="bar" d="M1241 363 V449"/>
             </g>
           </svg>
+          <svg class="guide" id="guide" viewBox="0 0 1280 800" aria-hidden="true"><path id="guideArrow" d="M-8 -19 L11 0 L-8 19"/></svg>
+          <div class="counter" id="counter" dir="ltr" aria-hidden="true"><b id="cntN">0</b>/<span id="cntT">3</span></div>
           <div class="ripple" id="ripple"></div>
           <div class="msg instr" id="instr"></div>
           <div class="rotShade" aria-hidden="true"></div>
@@ -405,6 +419,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <li>Rotation limits: IA01 30° left, 20° right, 20° up (EM brief at 60 %). IA02–IA04 have no figures: same values used.</li>
         <li>Exhibits IA03 and IA04 (sea): sea bas-relief «BassRelief SEA proyectado5» from the Tiny Heroes Figma; hotspots 7–18 placed by eye by zone (shoreline, shallow water, coral reef, open sea), as the image of slide 25 of the 60 % MB is not available. Phytoplankton and zooplankton appear in both, with different species (comment #251). Texts from the 60 % MB; Mud Dragon from Montse’s card, the only sea illustration.</li>
         <li>Land background: the redesigned mural «After» from slide 13 of the Bi-weekly #7 deck (Montse, 27/11), cropped to the mural; the bottom edge is continued so the low hotspots can reach the target. Zone labels («Gravel plains», «Mountains», «Wadis», «Desert») removed from the image (Montse, 30/11). Hotspots 1–6 placed by eye on the new mural (tick on a gravel-plain plant, mosquito and termite on the mountain, spider in a wadi bush, nematodes by the wadi stream, fungus on a desert plant).</li>
+        <li>Guide and counter as in Toolbar Camera (Montse, 30/11): a blinking white arrow with a blue glow next to the ring points to the nearest dot not captured yet (only while searching); a counter at the top right shows captured / total of the exhibit (IA01: x/3), with a pop when it goes up. Counter in WR2 colours (brand/950 pill, gallery-accent numbers).</li>
         <li>Dots: exactly the Toolbar Camera dot (Montse, 30/11): 24 px disc with gradient and halo, a ring that pulses every 1.5 s, a pop when it enters the viewer and a ripple of the same colour when detected; a seen dot is smaller and dimmer, without pulse. Variable «Dots»: Toolbar (default, its blue) or the same dot in WR2 gallery colours as proposals (Aqua, Mint, Sage, Green, Teal, White).</li>
         <li>Only the termite has an illustration (cropped from the styleframe). The rest show “Illustration pending”.</li>
         <li>Card: Montse’s card in the Tiny Heroes Figma with the DS text styles and colours (355:191, 27/11): name Bold 52, scientific name 3XL/SemiBold, description XL/SemiBold, «Rotate» 2XL/SemiBold; color/neutral/900 and /600. The Arabic card (355:223) is not updated yet: it keeps its sizes (mirrored) with the same DS colours.</li>
@@ -879,6 +894,29 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (btnArrow.style.left !== L) { btnArrow.style.left = L; btnArrow.style.top = T; }
   }
 
+  // guía y contador, como en el Toolbar (Montse, 30/11)
+  const guideEl = $('guide'), guideArrow = $('guideArrow'), cntN = $('cntN'), cntT = $('cntT');
+  let cntLast = -1;
+  function guideFrame(t, live, engaged) {
+    let show = false;
+    if (live && !engaged && !done) {   // flecha hacia el punto más cercano que aún no se ha capturado
+      let gd = 1e9, gx = 0, gy = 0;
+      VR.spots.forEach(n => { if (got.has(n)) return; const q = toScreen(SPOTS[n]), dx = q.x - W / 2, dy = q.y - H / 2, d = Math.hypot(dx, dy); if (d < gd) { gd = d; gx = dx; gy = dy; } });
+      if (gd < 1e9) { show = true; const a = Math.atan2(gy, gx), r0 = 74.55 + 48 + 5 * Math.sin(t / 170);   // separada del aro, con vaivén
+        guideArrow.setAttribute('transform', 'translate(' + (W / 2 + Math.cos(a) * r0).toFixed(1) + ',' + (H / 2 + Math.sin(a) * r0).toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(1) + ')'); }
+    }
+    guideEl.style.opacity = show ? 1 : 0;
+  }
+  function counterFrame() {   // capturados / total del exhibit; cuenta también el que se está fotografiando o leyendo
+    const tot = String(VR.spots.length); if (cntT.textContent !== tot) cntT.textContent = tot;
+    let n = VR.spots.filter(s => got.has(s)).length;
+    const cur = phase === 'card' ? openSpot : busy === 'flash' ? tgt : 0;
+    if (cur && !got.has(cur)) n++;
+    if (n === cntLast) return;
+    const grew = cntLast >= 0 && n > cntLast; cntLast = n; cntN.textContent = n;
+    cntN.classList.remove('pop'); if (grew) { void cntN.offsetWidth; cntN.classList.add('pop'); }
+  }
+
   // ---------- bucle
   let lastT = performance.now();
   function frame(t) {
@@ -951,6 +989,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     const aon = rdy || phase === 'card';
     btnArrow.classList.toggle('on', aon);
     aimArrows();
+    guideFrame(t, live, engaged); counterFrame();
 
     // flechas de los bordes: flecha si aún se puede mover; barra en el límite (lectura provisional del styleframe)
     const b = camBox(), e = .5;
