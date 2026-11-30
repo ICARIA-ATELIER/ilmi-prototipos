@@ -594,10 +594,10 @@ body[data-view="screen"] .screen { border-radius: 10px; }
 .summary.done .sumTitle{top:92px}
 .summary.done .sumSub{opacity:1}
 /* área de seguridad (Montse, 30/11: «mantenme siempre un área de seguridad en la pantalla, que nada toque eso»): la de la DS Lite,
-   layout/safe-area a 10": 64 px a los lados y 40 px arriba y abajo (x 64–1216, y 40–760). Toda la interfaz queda dentro; solo la
-   escena de la cámara, las imágenes del inicio y los peces llegan al borde */
+   layout/safe-area a 10": 64 px a los lados y 40 px arriba y abajo (x 64–1216, y 40–760). Toda la interfaz queda dentro menos Restart,
+   que va pegado al borde; la escena de la cámara, las imágenes del inicio y los peces también llegan al borde */
 .stage .counter{right:64px;top:40px}
-.rstBtn{left:64px;top:631px}
+.rstBtn{left:0;top:638px}   /* Restart es la única excepción (Montse, 30/11): va pegado al borde, como en la DS */
 .stage .cardHint{left:755px}
 .summary .sumBtn{left:868px;top:641px}
 .summary .sumArrow{left:1164px;top:708px}
@@ -622,8 +622,8 @@ body[data-view="screen"] .screen { border-radius: 10px; }
           <option value="screen" title="The screen only, with the simulated shutter button next to it">Screen</option>
         </select></span>
       <span class="ctl"><label for="verV">Version</label><select id="verV" aria-label="Version">
-          <option value="cur" title="As until 25/11: the summary depends on Ending; dots already photographed cannot be chosen again">v0</option>
-          <option value="v1" title="No summary of seen and missing species (Ending is not used): centre a dot you already photographed and press the shutter to see its card again. «Are you still there?» after a while without moving the camera (26/11)">v1</option>
+          <option value="cur" title="With summary: after a while without moving the camera (also with a card open) the summary of the species seen and missing appears, with «Keep searching» selected. If nobody moves on the summary, «Are you still there?» counts down and it goes back to the attract screen. Ending sets when the summary appears (30/11)">With summary</option>
+          <option value="v1" title="Simple: no summary after inactivity; «Are you still there?» after a while without moving the camera, then back to the attract screen. The summary only appears at the end, with all the species («Good job!» and «Play again»). A dot already photographed can be chosen again to see its card (30/11)">Simple</option>
         </select></span>
       <span class="ctl"><label for="attractBgV">Attract screen</label><select id="attractBgV" aria-label="Attract screen">
           <option value="wca" title="“Water, Camera, Action!”, from Montse’s Figma (24/11)">Water, Camera, Action!</option>
@@ -1089,9 +1089,9 @@ function resetAll(){
 /* ===== Pantallas del Figma (Toolbar Mockup, página v3). La pieza es una simulación continua: cada pantalla es un
    momento del recorrido. «Go to», «← Back» y «Next →» llevan la simulación a ese momento ===== */
 const ORDER=[['00','0 · Attract screen'],['0a','0a · Language: move to select'],['0b','0b · Language: English selected'],['0c','0c · Language: Arabic selected'],['02','2 · Instructions'],['03','3 · Detected'],['04','4 · Ready to shoot'],
-  ['05','5 · Photo: flash'],['06','6 · Species card'],['07','7 · Fish, after the photo'],['08','8 · Photo summary (Ending)'],['09','9 · Are you still there? (v1)']];
+  ['05','5 · Photo: flash'],['06','6 · Species card'],['07','7 · Fish, after the photo'],['08','8 · Photo summary (Ending)'],['09','9 · Are you still there? (countdown to reset)']];
 /* pantallas de la versión elegida: el resumen (08) no existe en v1 y el aviso (09) solo existe en v1 */
-const ORD=()=>ORDER.filter(o=>isV1()?o[0]!=='08':o[0]!=='09');
+const ORD=()=>ORDER;   // las dos versiones tienen resumen (08) y cuenta atrás (09) desde el 30/11
 const HINTS={
   '00':'Attract screen. It waits until you <b>tap the screen</b> or <b>press the shutter</b>.',
   '0a':'Choose the language: <b>drag the image</b> to turn the camera, as with the dots. The language on the side the camera faces lights up (camera facing left = the reef moves right).',
@@ -1103,8 +1103,8 @@ const HINTS={
   '05':'Flash. The species card opens on its own.',
   '06':'<b>Press the shutter</b> to close the card. With Ending <b>After inactivity</b> or <b>Not completed</b>, if the camera does not move for 12 s / 10 s after the card opens, the card closes and the summary opens with <b>Keep searching</b> selected (inactivity counts always, also with a card open, 30/11).',
   '07':'No more arrows or instruction. From the first card closed on (never before), ambient animations appear at random, not related to the species photographed: a school of fish, a big fish, a small group or a jellyfish, with the fish of the attract screen (proposal; at most two at a time). <b>Find another dot</b> or reset.',
-  '09':'<b>Are you still there?</b> (Version v1) It appears after 20 s without moving the camera while exploring, or 60 s with a card open (time to read). <b>Move the camera</b> (drag), touch the screen or press the shutter to go on where you were. If nobody answers in 20 s it goes back to the attract screen and the photos are cleared. The countdown ring is a proposal.',
-  '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species («Press to select» appears under it, without sliding) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) the title is <b>Good job!</b> with «You’ve seen all the species» under it, and the button is <b>Play again</b>: the photos are cleared and it starts again from screen 2, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. When it opens after inactivity, <b>Keep searching</b> comes already selected (tilt the camera up to choose a species). Variable <b>Species</b>: 6, 8, 18 or 26 species to test the layout; the grid fills the screen and the hexagons get smaller with more species (the extra ones are placeholders, found only with Ending Completed). Title provisional, from the client’s example (#413). Back to the attract screen after 10 s without moving.'};
+  '09':'<b>Are you still there?</b> With summary: it appears on the summary after 10 s without using it. Simple: it appears after 20 s without moving the camera while exploring, or 60 s with a card open (time to read). <b>Move the camera</b> (drag), touch the screen or press the shutter to go on where you were. If nobody answers in 20 s it goes back to the attract screen and the photos are cleared. The countdown ring is a proposal.',
+  '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species («Press to select» appears under it, without sliding) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) the title is <b>Good job!</b> with «You’ve seen all the species» under it, and the button is <b>Play again</b>: the photos are cleared and it starts again from screen 2, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. When it opens after inactivity, <b>Keep searching</b> comes already selected (tilt the camera up to choose a species). Variable <b>Species</b>: 6, 8, 18 or 26 species to test the layout; the grid fills the screen and the hexagons get smaller with more species (the extra ones are placeholders, found only with Ending Completed). Title provisional, from the client’s example (#413). After 10 s without using it, «Are you still there?» counts down 20 s and then it goes back to the attract screen (30/11).'};
 function screenOf(){
   if(phase==='idle')return '00';if(stillOn)return '09';if(phase==='lang')return langSel==='en'?'0b':langSel==='ar'?'0c':'0a';if(phase==='flash')return '05';if(phase==='card')return '06';if(phase==='closing')return '07';if(phase==='summary')return '08';
   if(done)return '04';if(wasEng)return '03';return captured?'07':'02';
@@ -1126,7 +1126,7 @@ function place(id){
   fillCard();
   if(id==='06'){scene.classList.add('blur');openCard();return}
   closeCard();
-  if(id==='09'){later(showStill,0);return}   // v1: aviso de inactividad sobre la pantalla 7 (después de go(), que pone la actividad a cero)
+  if(id==='09'){if(!isV1()){SPECIES[2].got=true;SPECIES[2].el.classList.add('got');showSummary(false,true)}later(showStill,0);return}   // With summary: sobre el resumen; Simple: aviso de inactividad sobre la pantalla 7 (después de go(), que pone la actividad a cero)
   if(id==='08'){(ending()==='all'?SPECIES:[SPECIES[2]]).forEach(sp=>{sp.got=true;sp.el.classList.add('got')});showSummary(false,ending()!=='all')}   // por inactividad, con «Keep searching» elegido   // ejemplo: dos especies; con «Completed», todas   // ejemplo: dos especies fotografiadas
 }
 /* Avance solo al empezar: guion de cada pantalla. Se para con Back/Next, el disparador o al arrastrar; «Go to» y «Reset» lo reanudan */
@@ -1160,9 +1160,9 @@ function stepSeq(dt){
   }else if(seq.t>=s.w){seq.i++;seq.t=0}
 }
 const V1HINT={
-  '04':'<b>v1:</b> it works the same on a dot already photographed (smaller and dimmer): pressing the shutter opens its card again, without the flash.',
-  '06':'<b>v1:</b> «Are you still there?» if the card stays open 60 s without moving the camera.',
-  '07':'<b>v1:</b> no summary of seen and missing species. Centre a dot you already photographed (smaller and dimmer) and press the shutter to see its card again, without the flash; the one just closed is not detected again until the camera leaves it. «Are you still there?» after 20 s without moving the camera.'};
+  '04':'<b>Simple:</b> it works the same on a dot already photographed (smaller and dimmer): pressing the shutter opens its card again, without the flash.',
+  '06':'<b>Simple:</b> «Are you still there?» if the card stays open 60 s without moving the camera.',
+  '07':'<b>Simple:</b> no summary after inactivity; the summary only appears at the end, with all the species («Good job!»). Centre a dot you already photographed (smaller and dimmer) and press the shutter to see its card again, without the flash; the one just closed is not detected again until the camera leaves it. «Are you still there?» after 20 s without moving the camera.'};
 function showHint(){barHint.innerHTML=(paused?'<b>Paused.</b> ':'')+(HINTS[screenId]||'')+(isV1()&&V1HINT[screenId]?' '+V1HINT[screenId]:'')}
 function onScreen(id){
   if(!paused&&DEMO[id])seq={i:0,t:0,from:null,steps:DEMO[id]()};
@@ -1217,7 +1217,7 @@ function frame(now){
   if(Math.hypot(tx-lastTx,ty-lastTy)>.5){lastMoveT=lastActT=now;if(Math.hypot(tx-startTx,ty-startTy)>40)movedOnce=true}lastTx=tx;lastTy=ty;
   /* v1: «Are you still there?» (20 s sin mover la cámara explorando, 60 s con la ficha abierta); 20 s para contestar o vuelve al inicio */
   if(stillOn){
-    if(!isV1()||!['explore','card','closing'].includes(phase)||lastActT>stillT0)hideStill();
+    if(!(phase==='summary'||(isV1()&&['explore','card','closing'].includes(phase)))||lastActT>stillT0)hideStill();
     else{const left=STILL_WAIT-(now-stillT0);stillTick(left);if(left<=0){go('00');return requestAnimationFrame(frame)}}
   }else if(isV1()&&(phase==='explore'||phase==='card')&&now-lastActT>(phase==='card'?STILL_CARD:STILL_EXPLORE))showStill();
   let showArr=(phase==='attract'&&attractMode==='sweep')||(live&&onboarding&&!engaged&&!done);
@@ -1373,7 +1373,7 @@ function sumLayout(n){
   const w=b.w,h=w*191/220,gx=GX*w,gy=GYR*h,r=b.rows.length,top=Y0+(AH-(r*h+(r-1)*gy))/2,pos=[];
   b.rows.forEach((cnt,ri)=>{const st=(W-(cnt*w+(cnt-1)*gx))/2;for(let j=0;j<cnt;j++)pos.push({x:st+j*(w+gx),y:top+ri*(h+gy)})});
   return{k:w/220,pos,rows:b.rows}}
-function armSumBack(){clearTimeout(sumBackT);sumBackT=setTimeout(()=>{if(phase==='summary')go('00')},SUM_BACK)}
+function armSumBack(){clearTimeout(sumBackT);sumBackT=setTimeout(()=>{if(phase==='summary'&&!stillOn)showStill()},SUM_BACK)}   // 10 s sin usar el resumen → cuenta atrás para reiniciar (Montse, 30/11)
 function setSumSel(i){sumSel=i;sumEl.querySelectorAll('.sumItem').forEach((el,k)=>el.classList.toggle('sel',k===i));
   $('sumBtn').classList.toggle('sel',i===SUM_BTN);$('sumArrow').classList.toggle('on',i===SUM_BTN);   // es un aviso del disparador: lleva su flecha
   const pr=$('sumPrompt');
@@ -1419,16 +1419,16 @@ function showSummary(keep,btn){   // btn: sale por inactividad → «Keep search
 function showStill(){stillOn=true;stillT0=performance.now();const el=$('still');
   $('stillMsg').innerHTML='<div class="stillQ">Are you still there?</div><div class="stillS">Move the camera to continue</div>';
   el.classList.add('on');el.setAttribute('aria-hidden','false');stillTick(STILL_WAIT)}
-function hideStill(){if(!stillOn)return;stillOn=false;const el=$('still');el.classList.remove('on');el.setAttribute('aria-hidden','true');
+function hideStill(){if(!stillOn)return;stillOn=false;const el=$('still');el.classList.remove('on');el.setAttribute('aria-hidden','true');if(phase==='summary')armSumBack();
   setTimeout(()=>{if(!stillOn)$('stillMsg').innerHTML=''},450)}
 function stillTick(left){const k=clamp(left/STILL_WAIT,0,1);$('stillCd').setAttribute('stroke-dashoffset',(STILL_C*(1-k)).toFixed(2));
   $('stillN').textContent=Math.max(0,Math.ceil(left/1000))}
 /* Version: en v1 el resumen no existe, así que Ending queda desactivado */
-const ending=()=>isV1()?'none':endSel.value;
+const ending=()=>isV1()?'all':endSel.value;   // Simple (30/11): el resumen solo sale al final, con todas las especies («Good job!»)
 const verSel=$('verV');initSel(verSel,VER,'cur');
 function applyVer(){VER=verSel.value==='v1'?'v1':'cur';const v1=isV1();
-  endSel.disabled=v1;endSel.closest('.ctl').classList.toggle('off',v1);endSel.closest('.ctl').title=v1?'Not used in v1: there is no summary':'';
-  buildJump();reSkip=-1;if(v1&&phase==='summary')keepSearching();if(!v1)hideStill();showHint()}
+  endSel.disabled=v1;endSel.closest('.ctl').classList.toggle('off',v1);endSel.closest('.ctl').title=v1?'Not used in Simple: the summary only appears at the end, with all the species':'';
+  buildJump();reSkip=-1;if(v1&&phase==='summary'&&!sumItems().every(it=>it.got))keepSearching();hideStill();showHint()}
 applyVer();
 verSel.addEventListener('change',()=>{store.set('version',verSel.value);applyVer()});
 const cntEl=$('counter'),cntSel=$('counterV'),NSP=SPECIES.length;
