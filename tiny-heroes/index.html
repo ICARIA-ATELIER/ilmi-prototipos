@@ -144,11 +144,15 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 /* «Press the shutter» (Montse, 30/11, Figma 456:1218 «info-card-86''»): píldora 288 × 70 en (211, 400) con la esquina de arriba a la
    izquierda en pico (hacia la flecha y el disparador); gallery-accent/500 (Montse, 30/11: «siempre en verde»; antes brand/800) + degradado accent/default → brand/600 al 20 %; sin la sombra del Figma y quieta (Montse, 30/11);
    texto accent/50, ilmi SemiBold 36,69/40,47 (Beta 03) centrado */
-.ready { position: absolute; left: 211px; top: 400px; width: 288px; height: 70.1px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #215e70; font-weight: 600; font-size: calc(36.69px * var(--k)); line-height: 40.47px; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; border-radius: 0 35.05px 35.05px 35.05px; background: #d9d9d9; z-index: 22; }   /* sin sombra ni movimiento; neutral/300 al 76 % con texto brand/800 (Montse, 30/11, Figma 473:1686: «era demasiado parecido a un botón, confunde»); antes gallery-accent/500 */
+.ready { position: absolute; left: 211px; top: 400px; width: 288px; height: 70.1px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #2c2c2c; font-weight: 600; font-size: calc(36.69px * var(--k)); line-height: 40.47px; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; border-radius: 0 35.05px 35.05px 35.05px; background: #d9d9d9; z-index: 22; }   /* sin sombra ni movimiento; neutral/300 al 76 % con texto neutral/800 #2C2C2C (Montse, 30/11, Figma 473:1686: «era demasiado parecido a un botón, confunde»); antes gallery-accent/500 */
 .ready.on { opacity: .76; }   /* opacidad de la capa en el Figma 473:1686 */
 /* en la ficha (Montse, 30/11, Figma 465:1383): la misma píldora en (198, 135), con el mismo color que la de Ready (473:1686); sin sombra */
-.cardPress { left: 198px; top: 135px; }
-.screen[data-phase="card"] .cardPress { opacity: .76; }
+.cardPress { left: 199px; top: 135px; width: 378px; color: rgba(12,12,13,.8); background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #6c896c; }
+/* su ficha de la página v8 (Montse, 30/11, 473:1920): la píldora gris (neutral/300, capa al 76 %) va dentro de la verde antigua (gallery-accent/500 + degradado), por eso se ve verdosa;
+   texto «Press the shutter to close» en black/800 al 80 % dentro de la capa al 76 %; 378 px de ancho */
+.cardPress::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #d9d9d9; opacity: .76; }
+.cardPress span { position: relative; opacity: .76; }
+.screen[data-phase="card"] .cardPress { opacity: 1; }
 .screen[data-lang="ar"] .cardPress,
 .screen[data-lang="ar"] .ready { font-family: var(--ar); font-weight: 600; font-size: 30px; line-height: 42px; letter-spacing: 0; direction: rtl; }
 /* flecha hacia el botón rojo (Montse, 30/11, Figma 456:1232): ↖ en accent/default, fija en (149,66, 350,62); va y viene hacia el botón.
@@ -271,7 +275,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 /* Restart en pantalla (componente «Restart button» de Montse, Toolbar Camera 24/11), aquí vuelve al idioma; sitio del Figma 456:1227; color Gallery/gallery-accent/600 #4E6C4E (Montse, 30/11: «el verde 600 de la galería») */
 .rstBtn { position: absolute; left: -14px; top: 648px; width: 137px; height: 107px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .35s; cursor: pointer; outline: none; }
 .rstBtn svg { display: block; width: 100%; height: 100%; }
-.screen[data-phase="search"] .rstBtn, .screen[data-phase="card"] .rstBtn { opacity: .55; pointer-events: auto; }   /* Montse, 30/11 (Figma 456:1227): marco al 55 %, brand/700 al 90 % */
+.screen[data-phase="search"] .rstBtn, .screen[data-phase="card"] .rstBtn { opacity: .7; pointer-events: auto; }   /* Montse, 30/11: «ponme el restart al 70 %» (antes 55 %, Figma 456:1227) */
 .rstBtn:focus-visible { outline: 3px solid #e0f1f3; outline-offset: 2px; border-radius: 0 40px 40px 0; }
 
 /* resumen al no haber interacción (Montse, 30/11: «cuando no haya interactividad, que se muestren las que has capturado y las que no en interrogación»):
@@ -348,10 +352,6 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <option value="green" title="Proposal (30/11): the Toolbar dot in Gallery/gallery-accent WR2 (400 · 500 · 600)">Green</option>
         <option value="teal" title="Proposal (30/11): the Toolbar dot in Gallery/brand WR2 (100 · 600 · 700)">Teal</option>
         <option value="white" title="Proposal (30/11): the Toolbar dot in white">White</option>
-      </select></span>
-      <span class="ctl"><label for="idleV">Inactivity</label><select id="idleV" aria-label="Inactivity">
-        <option value="off" title="No automatic reset">Off</option>
-        <option value="on" title="Back to the language screen after 30 s without moving the viewer (Media Brief)">30 s</option>
       </select></span>
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Next →</button></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
@@ -457,20 +457,20 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       <ul>
         <li>Flow, texts and device: Media Bi-weekly #7 deck (WR2-201 / WR2-202, 01/12/26), slides 41–48. Look of the screens: the two styleframes on slide 48 (search view and harvester termite card).</li>
         <li>Works like Toolbar Camera (WR1-303): drag the image to pan and tilt the viewer. <b>Exactly as Toolbar Camera</b> except the look (Montse, 30/11): a dot in the target loads the ring (0.8 s), then «Press the shutter»; the shutter takes the photo (white flash, blur, card after 1.4 s) and closes the card. The shutter is the red push-button on the left handle. The language can also be chosen by touch (Montse, 27/11).</li>
-        <li>Push-button on top of the left handle (Montse, 27/11, from the device drawing: «Push-button · trigger media»; left for the visitor facing the screen). It works as the Toolbar Camera shutter: it leaves the attract screen (tapping the screen too), selects the marked language, takes the photo when the ring is full («Nothing to capture yet» if not) and closes the card. Look as the Toolbar Camera shutter (proposal). Because it is on the left, every arrow points up-left (↖) at the red button. «Press the shutter» (still, without shadow and in grey neutral/300 at 76 % with brand/800 text so it does not look like a button: Montse, 30/11, Figma 473:1686; its arrow in gallery-accent/100), its arrow, the loading colour, the ring and the Restart follow Montse’s Figma «3 · Ready to shoot» (456:1218, 30/11); the language screen follows «0b · English selected» (456:1242): «Press the shutter to select» and its arrow at the top, the language buttons lower. In Screen view the push-button is at the top left of the screen, where the arrows point.</li>
+        <li>Push-button on top of the left handle (Montse, 27/11, from the device drawing: «Push-button · trigger media»; left for the visitor facing the screen). It works as the Toolbar Camera shutter: it leaves the attract screen (tapping the screen too), selects the marked language, takes the photo when the ring is full («Nothing to capture yet» if not) and closes the card. Look as the Toolbar Camera shutter (proposal). Because it is on the left, every arrow points up-left (↖) at the red button. «Press the shutter» (still, without shadow and in grey neutral/300 at 76 % with neutral/800 text so it does not look like a button: Montse, 30/11, Figma 473:1686; its arrow in gallery-accent/100), its arrow, the loading colour, the ring and the Restart follow Montse’s Figma «3 · Ready to shoot» (456:1218, 30/11); the language screen follows «0b · English selected» (456:1242): «Press the shutter to select» and its arrow at the top, the language buttons lower. In Screen view the push-button is at the top left of the screen, where the arrows point.</li>
         <li>Device drawn from the storyboard sketch (slides 45–47): screen in a frame with two side handles on a fixed post. Only the push-button comes from the device drawing (27/11); the body, the handle supports and the base of that drawing are not drawn yet.</li>
       </ul>
       <h3>Provisional (to confirm)</h3>
       <ul>
         <li>Loading as in Toolbar Camera (0.8 s, empties 3× faster when moving away; ripple from the dot, ring pulse when full). Viewer as in Toolbar Camera (Montse, 30/11, Figma 465:1581, component «Visor · solo círculo, 30 % menor»): white ring 158 px wide and 9 px thick, the loading arc on top in gallery-accent/default (mint), no frosted lens. Detection zone 50 px plus 16 px to leave, as in the Toolbar. Texts «Press the shutter», «Press the shutter to close», «Nothing to capture yet» from Toolbar Camera; Arabic drafts except «Press the shutter to select» (Toolbar Figma).</li>
-        <li>Card: closes with the shutter. Montse’s Figma «5 · Card» (465:1383, 30/11): card in gallery-accent/50, photo circle gallery-accent/400 with a /50 ring, 51 px lower, and «Press the shutter» at the top left with the ↖ arrow, the same grey pill as the Ready one (473:1686); it replaces «Rotate the screen to see other species». The seen dot gets smaller and dimmer and can be opened again without flash, as in the Toolbar v1 (this MB: any hotspot, as many times as wanted). No counter or summary.</li>
+        <li>Card: closes with the shutter. Montse’s Figma «5 · Card» (465:1383, 30/11): card in gallery-accent/50, photo circle gallery-accent/400 with a /50 ring, 51 px lower, and «Press the shutter to close» at the top left with the ↖ arrow, as in her card on the v8 page (473:1920, 30/11): grey neutral/300 at 76 % over the old green pill, 378 px wide, text black/800 at 80 %; it replaces «Rotate the screen to see other species». The seen dot gets smaller and dimmer and can be opened again without flash, as in the Toolbar v1 (this MB: any hotspot, as many times as wanted). No counter or summary.</li>
         <li>The card closes when the hotspot is about 170 px from the centre. The card stays fixed on the screen while the viewer moves.</li>
         <li>Edge arrows: read as “you can still move this way”; at the rotation limit the arrow becomes a straight bar (as the left side of the search styleframe). They hide while «Press the shutter» is shown (Montse, 30/11).</li>
         <li>Rotation limits: IA01 30° left, 20° right, 20° up (EM brief at 60 %). IA02–IA04 have no figures: same values used.</li>
         <li>Exhibits IA03 and IA04 (sea): sea bas-relief «BassRelief SEA proyectado5» from the Tiny Heroes Figma; hotspots 7–18 placed by eye by zone (shoreline, shallow water, coral reef, open sea), as the image of slide 25 of the 60 % MB is not available. Phytoplankton and zooplankton appear in both, with different species (comment #251). Texts from the 60 % MB; Mud Dragon from Montse’s card, the only sea illustration.</li>
         <li>Land background: the redesigned mural «After» from slide 13 of the Bi-weekly #7 deck (Montse, 27/11), cropped to the mural; the bottom edge is continued so the low hotspots can reach the target. Zone labels («Gravel plains», «Mountains», «Wadis», «Desert») removed from the image (Montse, 30/11). Hotspots 1–6 placed by eye on the new mural (tick on a gravel-plain plant, mosquito and termite on the mountain, spider in a wadi bush, nematodes by the wadi stream, fungus on a desert plant).</li>
         <li>Species (variable «Species», as in Toolbar Camera, 30/11): MB (the species of the Media Brief: IA01 3) or 4, 6, 8, 18, 26. The extra ones are placeholders («Species N»): their dots are placed provisionally on the relief, where the viewer can reach them, and their card says «Illustration pending».</li>
-        <li>Ending (variable «Ending», default «Not completed», as in Toolbar Camera; Montse 30/11): after 10 s without moving the viewer, with at least one capture, a summary shows «You found N species» with the captured ones and «?» for the missing ones («Good job!» and «Play again» when all are captured). «Keep searching» is already chosen; turning chooses a captured species and the shutter opens its card again (closing it goes back to the summary). 10 s without doing anything → attract screen. Tiny Heroes look: ovals and WR2 colours instead of the Toolbar hexagons. Summary texts in English (Arabic pending).</li>
+        <li>Ending (variable «Ending», default «Not completed», as in Toolbar Camera; Montse 30/11): after 10 s without moving the viewer, with at least one capture, a summary shows «You found N species» with the captured ones and «?» for the missing ones («Good job!» and «Play again» when all are captured). «Keep searching» is already chosen; turning chooses a captured species (it grows and glows; no «Press to select», removed by Montse in the Figma, 30/11, as in Toolbar Camera) and the shutter opens its card again (closing it goes back to the summary). 10 s without doing anything → attract screen. Tiny Heroes look: ovals and WR2 colours instead of the Toolbar hexagons. Summary texts in English (Arabic pending).</li>
         <li>Guide and counter as in Toolbar Camera (Montse, 30/11): a blinking white arrow with a blue glow next to the ring points to the nearest dot not captured yet (only while searching); a counter at the top right shows captured / total of the exhibit (IA01: x/3), with a pop when it goes up. Counter in WR2 colours (brand/950 pill, gallery-accent numbers).</li>
         <li>Dots: exactly the Toolbar Camera dot (Montse, 30/11): 24 px disc with gradient and halo, a ring that pulses every 1.5 s, a pop when it enters the viewer and a ripple of the same colour when detected; a seen dot is smaller and dimmer, without pulse. Variable «Dots»: Toolbar (default, its blue) or the same dot in WR2 gallery colours as proposals (Aqua, Mint, Sage, Green, Teal, White).</li>
         <li>Only the termite has an illustration (cropped from the styleframe). The rest show “Illustration pending”.</li>
@@ -482,8 +482,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <li>Language: turning the viewer marks the language on that side, as in Toolbar Camera. It is selected with the shutter («Press the shutter to select» and the arrow appear once marked, as in Toolbar Camera), or by tapping the language button: touch screen (Montse, 27/11). Unselected buttons: brand/950 at 25 % (Montse, 30/11).</li>
         <li>Arabic texts of the cards and instructions are draft translations.</li>
         <li>RFID: enters in English (profile language, placeholder). Where the reader is and whether there is an on-screen cue are open.</li>
-        <li>Return-to-language icon: Montse’s Restart tab from Toolbar Camera, bottom left, in WR2 colours (Montse, 30/11, Figma 456:1227): Gallery/gallery-accent/600 #4E6C4E (the gallery green 600, Montse 30/11) at 90 % inside a frame at 55 %, icon and text gallery-accent/50, half off the left edge.</li>
-        <li>Inactivity: 30 s without moving the viewer goes back to the language screen, without warning (MB). Off by default.</li>
+        <li>Return-to-language icon: Montse’s Restart tab from Toolbar Camera, bottom left, in WR2 colours (Montse, 30/11, Figma 456:1227): Gallery/gallery-accent/600 #4E6C4E (the gallery green 600, Montse 30/11) at 90 % inside a frame at 70 % (Montse, 30/11; it was 55 %), icon and text gallery-accent/50, half off the left edge.</li>
+        <li>Inactivity, always on (Montse, 30/11): 30 s without moving the viewer goes back to the attract screen, without warning (MB). With at least one capture, the summary comes first (after 10 s) and then the attract screen (10 s later).</li>
       </ul>
       <h3>Open points in the deck</h3>
       <ul>
@@ -611,7 +611,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   let viewerKey = (v => VIEWERS[v] ? v : 'IA01')(store.get('viewer', 'IA01'));
   let VR = VIEWERS[viewerKey];
   usePano(VR.pano);
-  let IDLE = store.get('idle', 'off') === 'on' ? 'on' : 'off';
+  const IDLE = 'on';   // inactividad siempre activa (Montse, 30/11: «la inactividad siempre está en el proto, quítame esa variable»)
   const VIEW_DEF = 'sim';
   let viewMode = (v => v === 'sim' || v === 'screen' ? v : VIEW_DEF)(store.get('vista', VIEW_DEF));
   document.body.dataset.view = viewMode;
@@ -673,7 +673,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     screen.dataset.lang = lang;
     $('instr').textContent = VR.instr[lang];
     $('rot').innerHTML = '<span id="rotTxt">' + TX[lang].rot + '</span>';
-    $('readyTxt').textContent = TX[lang].ready; $('cardPressTxt').textContent = TX[lang].ready; $('nope').textContent = TX[lang].nope;
+    $('readyTxt').textContent = TX[lang].ready; $('cardPressTxt').textContent = TX[lang].rot;   // «Press the shutter to close» (Montse, 30/11, su ficha 473:1922) $('nope').textContent = TX[lang].nope;
     $('instr').lang = $('rot').lang = lang;
     if (openSpot) fillCard(openSpot);
   }
@@ -764,10 +764,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     sumSel = i; sumEl.querySelectorAll('.sumItem').forEach((el, k) => el.classList.toggle('sel', k === i));
     $('sumBtn').classList.toggle('sel', i === SUM_BTN); $('sumArrow').classList.toggle('on', i === SUM_BTN);
     const pr = $('sumPrompt');
-    if (i >= 0 && SUMLAY.pos[i]) { const P = SUMLAY.pos[i], k = SUMLAY.s, w = pr.offsetWidth || 230;
-      pr.style.left = clamp(P.x + 110 * k - w / 2, 20, W - w - 20) + 'px'; pr.style.top = (P.y + 188.3 * k + (k === 1 ? 25 : 14)) + 'px';
-      pr.classList.remove('on'); void pr.offsetWidth; pr.classList.add('on'); }
-    else pr.classList.remove('on');
+    pr.classList.remove('on');   // sin «Press to select»: Montse lo quitó de su 7b en el Figma (30/11), como en el Toolbar v79
   }
   function sumMove(dx, dy) {   // girar = elegir especie (150 px por especie); inclinar hacia abajo = «Keep searching»
     const f = sumFound();
@@ -1021,8 +1018,6 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   endSel.addEventListener('change', () => { ENDING = endSel.value; store.set('ending', ENDING); lastMove = performance.now(); });
   $('sumBtn').addEventListener('click', e => { e.stopPropagation(); if (phase === 'summary') sumAction(); });
   $('sumBtn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (phase === 'summary') sumAction(); } });
-  const idleSel = $('idleV'); initSel(idleSel, IDLE);
-  idleSel.addEventListener('change', () => { IDLE = idleSel.value; store.set('idle', IDLE); lastMove = performance.now(); });
   // idioma en óvalos (fijo desde el 30/11; en el Toolbar, hexágonos); empiezan a la derecha y van en el sentido del reloj, como el hexágono
   const OVAL_D = 'M132.00 0.00C132.00 6.90 131.68 14.60 131.06 20.71C130.43 26.82 129.49 31.63 128.24 36.64C126.99 41.64 125.43 46.29 123.57 50.75C121.71 55.21 119.54 59.42 117.09 63.42C114.63 67.41 111.88 71.18 108.84 74.72C105.81 78.26 102.48 81.58 98.89 84.65C95.30 87.73 91.42 90.58 87.29 93.18C83.15 95.77 78.75 98.13 74.08 100.24C69.42 102.34 64.50 104.19 59.28 105.79C54.07 107.38 48.64 108.71 42.80 109.78C36.95 110.85 31.32 111.66 24.19 112.19C17.06 112.73 8.06 113.00 0.00 113.00C-8.06 113.00 -17.06 112.73 -24.19 112.19C-31.32 111.66 -36.95 110.85 -42.80 109.78C-48.64 108.71 -54.07 107.38 -59.28 105.79C-64.50 104.19 -69.42 102.34 -74.08 100.24C-78.75 98.13 -83.15 95.77 -87.29 93.18C-91.42 90.58 -95.30 87.73 -98.89 84.65C-102.48 81.58 -105.81 78.26 -108.84 74.72C-111.88 71.18 -114.63 67.41 -117.09 63.42C-119.54 59.42 -121.71 55.21 -123.57 50.75C-125.43 46.29 -126.99 41.64 -128.24 36.64C-129.49 31.63 -130.43 26.82 -131.06 20.71C-131.68 14.60 -132.00 6.90 -132.00 0.00C-132.00 -6.90 -131.68 -14.60 -131.06 -20.71C-130.43 -26.82 -129.49 -31.63 -128.24 -36.64C-126.99 -41.64 -125.43 -46.29 -123.57 -50.75C-121.71 -55.21 -119.54 -59.42 -117.09 -63.42C-114.63 -67.41 -111.88 -71.18 -108.84 -74.72C-105.81 -78.26 -102.48 -81.58 -98.89 -84.65C-95.30 -87.73 -91.42 -90.58 -87.29 -93.18C-83.15 -95.77 -78.75 -98.13 -74.08 -100.24C-69.42 -102.34 -64.50 -104.19 -59.28 -105.79C-54.07 -107.38 -48.64 -108.71 -42.80 -109.78C-36.95 -110.85 -31.32 -111.66 -24.19 -112.19C-17.06 -112.73 -8.06 -113.00 -0.00 -113.00C8.06 -113.00 17.06 -112.73 24.19 -112.19C31.32 -111.66 36.95 -110.85 42.80 -109.78C48.64 -108.71 54.07 -107.38 59.28 -105.79C64.50 -104.19 69.42 -102.34 74.08 -100.24C78.75 -98.13 83.15 -95.77 87.29 -93.18C91.42 -90.58 95.30 -87.73 98.89 -84.65C102.48 -81.58 105.81 -78.26 108.84 -74.72C111.88 -71.18 114.63 -67.41 117.09 -63.42C119.54 -59.42 121.71 -55.21 123.57 -50.75C125.43 -46.29 126.99 -41.64 128.24 -36.64C129.49 -31.63 130.43 -26.82 131.06 -20.71C131.68 -14.60 132.00 -6.90 132.00 0.00Z';
   document.querySelectorAll('.hx .hxShape path').forEach(p => p.setAttribute('d', OVAL_D));
