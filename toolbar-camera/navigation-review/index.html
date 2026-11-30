@@ -112,6 +112,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .ctrls select, .ctrls button, .notes summary { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 100%; }
 .ctrls button:focus-visible, .ctrls select:focus-visible, .notes summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .ctrls button:disabled { opacity: .45; cursor: default; }
+.ctrls .gh { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; text-decoration: none; white-space: nowrap; }
+.ctrls .gh:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 /* Disparador: en la pieza es un botón físico (elemento mecánico), por eso va destacado */
 .ctrls button.shot { font-weight: 700; background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .ctrls button.shot::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--acc); vertical-align: 0; }
@@ -656,6 +658,8 @@ body[data-view="screen"] .screen { border-radius: 10px; }
         </select></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
       <button id="bReset" type="button">Reset</button>
+      <!-- GitHub (Montse, 30/11: siempre, en todos): su copia en la web del equipo; la versión de navegación enlaza a navigation-review/ -->
+      <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/toolbar-camera/navigation-review/" target="_blank" rel="noopener" title="Free link for people without Claude (team web on GitHub Pages)">GitHub ↗</a>
       <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Client comments<span class="cp-badge" id="cbadge">0</span></button>
     </div>
   </header>
