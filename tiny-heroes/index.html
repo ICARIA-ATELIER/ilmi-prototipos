@@ -142,12 +142,12 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .flash.go { animation: flash .5s ease-out; }
 @keyframes flash { 0% { opacity: 0; } 10% { opacity: .95; } 100% { opacity: 0; } }
 /* «Press the shutter» (Montse, 30/11, Figma 456:1218 «info-card-86''»): píldora 288 × 70 en (211, 400) con la esquina de arriba a la
-   izquierda en pico (hacia la flecha y el disparador); brand/800 + degradado accent/default → brand/600 al 20 %; sin la sombra del Figma y quieta (Montse, 30/11);
+   izquierda en pico (hacia la flecha y el disparador); gallery-accent/500 (Montse, 30/11: «siempre en verde»; antes brand/800) + degradado accent/default → brand/600 al 20 %; sin la sombra del Figma y quieta (Montse, 30/11);
    texto accent/50, ilmi SemiBold 36,69/40,47 (Beta 03) centrado */
-.ready { position: absolute; left: 211px; top: 400px; width: 288px; height: 70.1px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #effaef; font-weight: 600; font-size: calc(36.69px * var(--k)); line-height: 40.47px; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; border-radius: 0 35.05px 35.05px 35.05px; background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #215e70; z-index: 22; }   /* sin sombra ni movimiento (Montse, 30/11) */
+.ready { position: absolute; left: 211px; top: 400px; width: 288px; height: 70.1px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #effaef; font-weight: 600; font-size: calc(36.69px * var(--k)); line-height: 40.47px; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; border-radius: 0 35.05px 35.05px 35.05px; background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #6c896c; z-index: 22; }   /* sin sombra ni movimiento; siempre en verde gallery-accent/500 como el de la ficha (Montse, 30/11) */
 .ready.on { opacity: 1; }
 /* en la ficha (Montse, 30/11, Figma 465:1383): la misma píldora en (198, 135), gallery-accent/500 + el mismo degradado; sin sombra, como la de Ready */
-.cardPress { left: 198px; top: 135px; background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #6c896c; }
+.cardPress { left: 198px; top: 135px; }
 .screen[data-phase="card"] .cardPress { opacity: 1; }
 .screen[data-lang="ar"] .cardPress,
 .screen[data-lang="ar"] .ready { font-family: var(--ar); font-weight: 600; font-size: 30px; line-height: 42px; letter-spacing: 0; direction: rtl; }
@@ -274,6 +274,42 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .screen[data-phase="search"] .rstBtn, .screen[data-phase="card"] .rstBtn { opacity: .55; pointer-events: auto; }   /* Montse, 30/11 (Figma 456:1227): marco al 55 %, brand/700 al 90 % */
 .rstBtn:focus-visible { outline: 3px solid #e0f1f3; outline-offset: 2px; border-radius: 0 40px 40px 0; }
 
+/* resumen al no haber interacción (Montse, 30/11: «cuando no haya interactividad, que se muestren las que has capturado y las que no en interrogación»):
+   el final «Not completed» de Toolbar Camera (10 s sin mover el visor, con al menos una captura; «Keep searching» ya elegido; girar elige
+   una especie y el disparador abre su ficha; inclinar hacia abajo elige «Keep searching»; 10 s sin hacer nada → attract), con la apariencia
+   de Tiny Heroes: óvalos en lugar de hexágonos y colores WR2 */
+.summary { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s; z-index: 27; background: rgba(20,50,61,.55); }
+.summary.on { opacity: 1; }
+.sumTitle { position: absolute; left: 0; right: 0; top: 118px; text-align: center; color: #effaef; font-size: 48px; font-weight: 700; line-height: 45px; letter-spacing: -.96px; }
+.sumSub { position: absolute; left: 0; right: 0; top: 143px; text-align: center; color: #effaef; font-size: 32px; font-weight: 600; line-height: 33px; letter-spacing: -.32px; opacity: 0; }
+.summary.done .sumTitle { top: 92px; }
+.summary.done .sumSub { opacity: 1; }
+.sumList { position: absolute; inset: 0; }
+.sumItem { position: absolute; width: calc(220px * var(--s, 1)); transform: scale(.9); opacity: 0; transition: transform .5s cubic-bezier(.3,1.4,.5,1) var(--d), opacity .4s var(--d); }
+.summary.on .sumItem { transform: scale(1); opacity: 1; }
+.summary.settled .sumItem { transition-delay: 0s; }
+.summary.on .sumItem.miss { opacity: .85; }
+.summary.on .sumItem.sel { transform: scale(1.08); }
+.sumItem svg { display: block; width: calc(220px * var(--s, 1)); height: calc(188.3px * var(--s, 1)); overflow: visible; }
+.sumItem.sel svg { filter: drop-shadow(0 0 14px rgba(255,255,255,.35)) drop-shadow(0 0 28px rgba(202,226,202,.6)); }
+.sumQbg { fill: rgba(26,64,78,.72); stroke: rgba(202,226,202,.55); stroke-width: 6; }
+.sumQ { fill: #cae2ca; font-size: 104px; font-weight: 700; opacity: .85; }
+.sumName { position: absolute; left: calc(26px * var(--s, 1)); right: calc(26px * var(--s, 1)); top: calc(104px * var(--s, 1)); height: calc(62px * var(--s, 1)); display: flex; align-items: center; justify-content: center; font-size: max(17px, calc(27px * var(--s, 1))); line-height: 1.05; font-weight: 600; color: #effaef; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .25s; }
+.sumItem.sel .sumName, .sumItem.noimg .sumName { opacity: 1; }
+.sumItem.noimg .sumName { top: calc(63px * var(--s, 1)); }
+.sumOv { opacity: 0; transition: opacity .25s; }
+.sumItem.sel .sumOv { opacity: 1; }
+.sumPrompt { position: absolute; left: 0; top: 0; height: 59px; padding: 0 24px; display: flex; align-items: center; box-sizing: border-box; border-radius: 0 29.5px 29.5px 29.5px; background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #6c896c; color: #effaef; font-size: 32px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+.summary.on .sumPrompt.on { opacity: 1; }
+.sumBtn { position: absolute; left: 211px; top: 660px; height: 70.1px; padding: 0 30px; display: flex; align-items: center; box-sizing: border-box; border-radius: 0 35.05px 35.05px 35.05px; background: #cae2ca; color: #011703; font-size: 36.69px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; cursor: pointer; outline: none; transition: opacity .3s; }
+.summary.on .sumBtn { opacity: .5; pointer-events: auto; }
+.summary.on .sumBtn.sel { opacity: 1; }
+.sumBtn:focus-visible { outline: 3px solid #e0f1f3; outline-offset: 4px; }
+.sumArrow { position: absolute; left: 149.66px; top: 610.62px; width: 52px; height: 52px; opacity: 0; transition: opacity .3s; pointer-events: none; overflow: visible; }
+.sumArrow path { animation: toBtnL .9s ease-in-out infinite; }
+.summary.on .sumArrow.on { opacity: 1; }
+.screen[data-phase="summary"] .target, .screen[data-phase="summary"] .chev, .screen[data-phase="summary"] .msg.instr { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) { .screen *, .card, .spot::before, .spot::after { transition: none !important; animation: none !important; } }
 </style>
 
@@ -291,6 +327,18 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <option value="IA02" title="WR2-202-IA02 · Desert &amp; Wadis (land) · 3 hotspots: mycorrhizal fungus, banded orb-weaving spider, soil nematodes">IA02</option>
         <option value="IA03" title="WR2-202-IA03 · Intertidal &amp; Shallow Waters (sea) · 7 hotspots: polychaete, mud dragon, gastrotrich, tardigrade, foraminifera, phytoplankton, zooplankton">IA03</option>
         <option value="IA04" title="WR2-202-IA04 · Coral Reef &amp; Open Sea (sea) · 5 hotspots: squat anemone shrimp, cryptobenthic goby, banded coral shrimp, phytoplankton, zooplankton">IA04</option>
+      </select></span>
+      <span class="ctl"><label for="speciesV">Species</label><select id="speciesV" aria-label="Species">
+        <option value="mb" title="The species of the exhibit in the Media Brief: IA01 3, IA02 3, IA03 7, IA04 5">MB</option>
+        <option value="4" title="4 species: the ones of the MB plus placeholders («Species N», dots placed provisionally on the relief), as the Species variable of Toolbar Camera (30/11)">4</option>
+        <option value="6" title="6 species: the ones of the MB plus placeholders (dots placed provisionally on the relief)">6</option>
+        <option value="8" title="8 species: the ones of the MB plus placeholders (dots placed provisionally on the relief)">8</option>
+        <option value="18" title="18 species: the ones of the MB plus placeholders; summary in 3 rows with smaller ovals">18</option>
+        <option value="26" title="26 species: the ones of the MB plus placeholders; summary in 3 rows with smaller ovals">26</option>
+      </select></span>
+      <span class="ctl"><label for="endV">Ending</label><select id="endV" aria-label="Ending">
+        <option value="notdone" title="As «Not completed» in Toolbar Camera: after 10 s without moving the viewer (with at least one capture), a summary shows the species captured and the missing ones as «?». «Keep searching» is already chosen; turn to choose a captured species and press the shutter to see its card again. 10 s without doing anything → attract screen (Montse, 30/11)">Not completed</option>
+        <option value="none" title="No summary: the visitor keeps exploring">None</option>
       </select></span>
       <span class="ctl"><label for="dotV">Dots</label><select id="dotV" aria-label="Dots">
         <option value="toolbar" title="Exactly the dot of Toolbar Camera: same type, pulse, pop and colours (blue of the reference). Montse, 30/11">Toolbar</option>
@@ -354,6 +402,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
           <div class="nopeLayer" id="nopeLayer"><div class="nopeBox" id="nope" aria-live="polite">Nothing to capture yet</div></div>
           <div class="flash" id="flash"></div>
           <svg class="btnArrow" id="btnArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M48.2227 47.9151L4.27242 4.57424M47.918 4.26953L4.27242 4.57424L4.57713 48.2198" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#CAE2CA"/></svg>
+          <!-- resumen (final «Not completed» del Toolbar): lo rellena showSummary() -->
+          <div class="summary" id="summary" aria-live="polite"><div class="sumTitle" id="sumTitle"></div><div class="sumSub" id="sumSub"></div><div class="sumList" id="sumList"></div><div class="sumPrompt" id="sumPrompt">Press to select</div><div class="sumBtn" id="sumBtn" role="button" tabindex="0">Keep searching</div><svg class="sumArrow" id="sumArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M48.2227 47.9151L4.27242 4.57424M47.918 4.26953L4.27242 4.57424L4.57713 48.2198" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#CAE2CA"/></svg></div>
           <div class="card" id="card" aria-live="polite">
             <div class="pill" id="pill"><div class="nm" id="cNm"></div><div class="sci" id="cSci"></div><div class="ds" id="cDs"></div></div>
             <div class="disc"><div class="in" id="cImg"></div></div>
@@ -407,7 +457,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       <ul>
         <li>Flow, texts and device: Media Bi-weekly #7 deck (WR2-201 / WR2-202, 01/12/26), slides 41–48. Look of the screens: the two styleframes on slide 48 (search view and harvester termite card).</li>
         <li>Works like Toolbar Camera (WR1-303): drag the image to pan and tilt the viewer. <b>Exactly as Toolbar Camera</b> except the look (Montse, 30/11): a dot in the target loads the ring (0.8 s), then «Press the shutter»; the shutter takes the photo (white flash, blur, card after 1.4 s) and closes the card. The shutter is the red push-button on the left handle. The language can also be chosen by touch (Montse, 27/11).</li>
-        <li>Push-button on top of the left handle (Montse, 27/11, from the device drawing: «Push-button · trigger media»; left for the visitor facing the screen). It works as the Toolbar Camera shutter: it leaves the attract screen (tapping the screen too), selects the marked language, takes the photo when the ring is full («Nothing to capture yet» if not) and closes the card. Look as the Toolbar Camera shutter (proposal). Because it is on the left, every arrow points up-left (↖) at the red button. «Press the shutter» (still and without shadow, so it does not look like a button: Montse, 30/11), its arrow, the loading colour, the ring and the Restart follow Montse’s Figma «3 · Ready to shoot» (456:1218, 30/11); the language screen follows «0b · English selected» (456:1242): «Press the shutter to select» and its arrow at the top, the language buttons lower. In Screen view the push-button is at the top left of the screen, where the arrows point.</li>
+        <li>Push-button on top of the left handle (Montse, 27/11, from the device drawing: «Push-button · trigger media»; left for the visitor facing the screen). It works as the Toolbar Camera shutter: it leaves the attract screen (tapping the screen too), selects the marked language, takes the photo when the ring is full («Nothing to capture yet» if not) and closes the card. Look as the Toolbar Camera shutter (proposal). Because it is on the left, every arrow points up-left (↖) at the red button. «Press the shutter» (still, without shadow so it does not look like a button, and always green gallery-accent/500: Montse, 30/11), its arrow, the loading colour, the ring and the Restart follow Montse’s Figma «3 · Ready to shoot» (456:1218, 30/11); the language screen follows «0b · English selected» (456:1242): «Press the shutter to select» and its arrow at the top, the language buttons lower. In Screen view the push-button is at the top left of the screen, where the arrows point.</li>
         <li>Device drawn from the storyboard sketch (slides 45–47): screen in a frame with two side handles on a fixed post. Only the push-button comes from the device drawing (27/11); the body, the handle supports and the base of that drawing are not drawn yet.</li>
       </ul>
       <h3>Provisional (to confirm)</h3>
@@ -419,6 +469,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <li>Rotation limits: IA01 30° left, 20° right, 20° up (EM brief at 60 %). IA02–IA04 have no figures: same values used.</li>
         <li>Exhibits IA03 and IA04 (sea): sea bas-relief «BassRelief SEA proyectado5» from the Tiny Heroes Figma; hotspots 7–18 placed by eye by zone (shoreline, shallow water, coral reef, open sea), as the image of slide 25 of the 60 % MB is not available. Phytoplankton and zooplankton appear in both, with different species (comment #251). Texts from the 60 % MB; Mud Dragon from Montse’s card, the only sea illustration.</li>
         <li>Land background: the redesigned mural «After» from slide 13 of the Bi-weekly #7 deck (Montse, 27/11), cropped to the mural; the bottom edge is continued so the low hotspots can reach the target. Zone labels («Gravel plains», «Mountains», «Wadis», «Desert») removed from the image (Montse, 30/11). Hotspots 1–6 placed by eye on the new mural (tick on a gravel-plain plant, mosquito and termite on the mountain, spider in a wadi bush, nematodes by the wadi stream, fungus on a desert plant).</li>
+        <li>Species (variable «Species», as in Toolbar Camera, 30/11): MB (the species of the Media Brief: IA01 3) or 4, 6, 8, 18, 26. The extra ones are placeholders («Species N»): their dots are placed provisionally on the relief, where the viewer can reach them, and their card says «Illustration pending».</li>
+        <li>Ending (variable «Ending», default «Not completed», as in Toolbar Camera; Montse 30/11): after 10 s without moving the viewer, with at least one capture, a summary shows «You found N species» with the captured ones and «?» for the missing ones («Good job!» and «Play again» when all are captured). «Keep searching» is already chosen; turning chooses a captured species and the shutter opens its card again (closing it goes back to the summary). 10 s without doing anything → attract screen. Tiny Heroes look: ovals and WR2 colours instead of the Toolbar hexagons. Summary texts in English (Arabic pending).</li>
         <li>Guide and counter as in Toolbar Camera (Montse, 30/11): a blinking white arrow with a blue glow next to the ring points to the nearest dot not captured yet (only while searching); a counter at the top right shows captured / total of the exhibit (IA01: x/3), with a pop when it goes up. Counter in WR2 colours (brand/950 pill, gallery-accent numbers).</li>
         <li>Dots: exactly the Toolbar Camera dot (Montse, 30/11): 24 px disc with gradient and halo, a ring that pulses every 1.5 s, a pop when it enters the viewer and a ripple of the same colour when detected; a seen dot is smaller and dimmer, without pulse. Variable «Dots»: Toolbar (default, its blue) or the same dot in WR2 gallery colours as proposals (Aqua, Mint, Sage, Green, Teal, White).</li>
         <li>Only the termite has an illustration (cropped from the styleframe). The rest show “Illustration pending”.</li>
@@ -435,7 +487,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       </ul>
       <h3>Open points in the deck</h3>
       <ul>
-        <li>Slide 46 says “no text while searching”; the styleframe shows the instruction at the bottom. The prototype follows the styleframe.</li>
+        <li>Slide 46 says “no text while searching”; the styleframe shows the instruction at the bottom. The prototype shows it only at the start, as in Toolbar Camera (Montse, 30/11): it goes away when «Press the shutter» first appears and does not come back for that visitor (it returns after Restart or the attract screen).</li>
         <li>The MB card has a connection diagram; the styleframe does not. Not included.</li>
         <li>Slide 43: the nematodes are numbered 3 (should be 6). Slide 44: Idle is 1 and Language is 0.</li>
         <li>Fungus: subtitle Funneliformis mosseae (slide 43) but the 60 % description says Glomus mosseae (old name of the same species). Kept as written.</li>
@@ -571,6 +623,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const DWELL = .8;   // s (el del Toolbar)
   let tgt = 0, p = 0, done = false, wasEng = false, pulseT = -1, trackOp = 1, busy = null, reSkip = 0, timers = [];
   const got = new Set();
+  let onboard = true;   // instrucción «Move the scope…» solo al principio: se va con el primer «Press the shutter» y no vuelve (Montse, 30/11)
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -579,6 +632,34 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const camBox = () => ({ x0: VR.span[0] + VW / 2, x1: VR.span[1] - VW / 2, y0: VH / 2, y1: PH - VH / 2 });
   const clampCam = () => { const b = camBox(); cam.x = clamp(cam.x, b.x0, b.x1); cam.y = clamp(cam.y, b.y0, b.y1); };
   const toScreen = s => ({ x: (s.x - cam.x) * Z + W / 2, y: (s.y - cam.y) * Z + H / 2 });
+
+  // ---------- especies (variable «Species», como en el Toolbar): las del MB + de relleno «Species N», con su punto repartido por el relieve
+  const PH_PRE = { IA01: 100, IA02: 200, IA03: 300, IA04: 400 };
+  const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+  function phPositions(need) {   // posiciones fijas (secuencia de Halton) donde el visor puede centrarlas, separadas de los demás puntos
+    if (VR.phPos && VR.phPos.length >= need) return VR.phPos;
+    const b = camBox(), m = 18, pts = VR.base.map(n => ({ x: SPOTS[n].x, y: SPOTS[n].y })), out = [];
+    for (let minD = 60; out.length < need && minD > 10; minD -= 10)
+      for (let i = 1; i < 4000 && out.length < need; i++) {
+        const q = { x: b.x0 + m + halton(i, 2) * (b.x1 - b.x0 - 2 * m), y: b.y0 + m + halton(i, 3) * (b.y1 - b.y0 - 2 * m) };
+        if (pts.concat(out).every(o => Math.hypot(o.x - q.x, o.y - q.y) >= minD)) out.push(q);
+      }
+    return (VR.phPos = out);
+  }
+  function applySpecies() {
+    if (!VR.base) VR.base = VR.spots.slice();
+    const want = SPC === 'mb' ? VR.base.length : Math.max(VR.base.length, +SPC), extra = want - VR.base.length, pos = phPositions(extra), pre = PH_PRE[viewerKey] || 900;
+    const ids = [];
+    for (let i = 0; i < extra; i++) {
+      const id = pre + i + 1, k = VR.base.length + i + 1;
+      if (!SPOTS[id]) { const t = { nm: 'Species ' + k, sci: 'Placeholder', ds: 'Placeholder species to test how many fit (variable «Species»). It is not in the Media Brief.' };
+        SPOTS[id] = { x: pos[i].x, y: pos[i].y, ph: true, en: t, ar: t }; }
+      ids.push(id);
+    }
+    VR.spots = VR.base.concat(ids);
+    for (const n of [...got]) if (!VR.spots.includes(n)) got.delete(n);
+    buildSpots(); got.forEach(n => spotEls[n] && spotEls[n].classList.add('got'));
+  }
 
   // ---------- puntos
   let spotEls = {};
@@ -636,12 +717,72 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   }
   // cerrar la ficha con el disparador (Toolbar): el punto queda visto y no se vuelve a detectar hasta salir de él; 0,45 s y vuelve a buscar
   function closeCard() {
+    if (sumFromCard) { sumFromCard = false; card.classList.remove('on'); openSpot = 0; showSummary(true); return; }   // ficha abierta desde el resumen: vuelve al resumen
     const n = openSpot;
     card.classList.remove('on'); screen.classList.remove('blur'); openSpot = 0; prog = 0; progSpot = 0;
     if (n) { got.add(n); if (spotEls[n]) spotEls[n].classList.add('got'); reSkip = n; }
     busy = 'closing'; p = 0; done = false; setPhase('search');
     later(() => { busy = null; p = 0; done = false; showHint(); }, 450);
   }
+  // ---------- resumen (final «Not completed» del Toolbar, Montse 30/11), con óvalos y colores WR2
+  const sumEl = $('summary'), SUM_STEP = 150, SUM_BTN = -2, SUM_TILT = 90, SUM_IDLE = 10000, SUM_BACK = 10000;
+  let sumSel = -1, sumCam = 0, sumCamY = 0, sumFromCard = false, sumBackT = null, SUMLAY = { s: 1, pos: [] };
+  const OVAL_PATH = () => document.querySelector('.hx .hxShape path').getAttribute('d');
+  const sumItems = () => VR.spots.map(n => ({ n, got: got.has(n), sp: SPOTS[n] }));
+  const sumFound = () => sumItems().map((it, i) => it.got ? i : -1).filter(i => i >= 0);
+  function sumLayout(n) {   // la rejilla del Toolbar: con 4 o menos, una fila de 220 px separados 60, arriba en 250; con más, el mayor tamaño que cabe
+    const IH = 188.3;
+    if (n <= 4) { const st = (W - (n * 220 + (n - 1) * 60)) / 2; return { s: 1, pos: [...Array(n)].map((_, i) => ({ x: st + i * 280, y: 250 })) }; }
+    const AW = 1200, AH = 390, Y0 = 190, GY = 87; let b = null;
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min(AW / (c + (c - 1) * .25), (AH - (r - 1) * GY) / r * 220 / IH, 220); if (!b || w > b.w + .01) b = { w, c, r }; }
+    const w = b.w, h = w * IH / 220, gx = .25 * w, top = Y0 + (AH - (b.r * h + (b.r - 1) * GY)) / 2, pos = [];
+    for (let i = 0; i < n; i++) { const row = Math.floor(i / b.c), inRow = Math.min(b.c, n - row * b.c), col = i - row * b.c, st = (W - (inRow * w + (inRow - 1) * gx)) / 2; pos.push({ x: st + col * (w + gx), y: top + row * (h + GY) }); }
+    return { s: w / 220, pos };
+  }
+  function showSummary(keep, btn) {   // btn: sale por inactividad → «Keep searching» ya elegido
+    clearTimers(); busy = null; p = 0; done = false; wasEng = false; readyEl.classList.remove('on');
+    card.classList.remove('on'); screen.classList.add('blur'); setPhase('summary');
+    const L = sumItems(), n = L.filter(it => it.got).length, all = L.every(it => it.got), D = OVAL_PATH();
+    SUMLAY = sumLayout(L.length); sumEl.classList.toggle('done', all);
+    $('sumTitle').textContent = all ? 'Good job!' : 'You found ' + n + ' species';
+    $('sumSub').textContent = all ? 'You’ve seen all the species' : '';
+    $('sumBtn').textContent = all ? 'Play again' : 'Keep searching';
+    $('sumList').innerHTML = L.map((it, i) => { const P = SUMLAY.pos[i], sp = it.sp, img = it.got && sp.img ? sp.img : '';
+      return '<div class="sumItem' + (it.got ? '' : ' miss') + (it.got && !img ? ' noimg' : '') + '" style="left:' + P.x.toFixed(1) + 'px;top:' + P.y.toFixed(1) + 'px;--s:' + SUMLAY.s.toFixed(4) + ';--d:' + (i * Math.min(.12, 1.4 / L.length)).toFixed(3) + 's"><svg viewBox="-132 -113 264 226" aria-hidden="true"><defs><clipPath id="sumClip' + i + '"><path d="' + D + '"/></clipPath><linearGradient id="sumOvG' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a404e" stop-opacity="0"/><stop offset=".45" stop-color="#1a404e" stop-opacity=".78"/><stop offset="1" stop-color="#1a404e" stop-opacity=".94"/></linearGradient></defs>'
+        + (it.got ? '<path d="' + D + '" fill="#8ba78c"/>' + (img ? '<image href="img/' + img + '" x="-112" y="-78" width="224" height="156" preserveAspectRatio="xMidYMid meet" clip-path="url(#sumClip' + i + ')"/><rect class="sumOv" x="-132" y="-36" width="264" height="149" fill="url(#sumOvG' + i + ')" clip-path="url(#sumClip' + i + ')"/>' : '') + '<path d="' + D + '" fill="none" stroke="#cae2ca" stroke-width="7"/>'
+          : '<path class="sumQbg" d="' + D + '"/><text class="sumQ" x="0" y="-4" text-anchor="middle" dominant-baseline="central">?</text>')
+        + '</svg><div class="sumName">' + sp.en.nm + '</div></div>'; }).join('');
+    sumEl.classList.remove('on', 'settled'); void sumEl.offsetWidth; sumEl.classList.add('on');
+    setTimeout(() => sumEl.classList.add('settled'), 900);
+    const f = sumFound(); sumCamY = 0;
+    if (keep && sumSel >= 0) { sumCam = f.indexOf(sumSel) * SUM_STEP; setSumSel(sumSel); }
+    else if (btn) { sumCam = 0; sumCamY = SUM_TILT * 1.5; setSumSel(SUM_BTN); }   // visor «inclinado hacia abajo»: inclinarlo hacia arriba vuelve a las especies
+    else { sumCam = 0; setSumSel(f.length ? f[0] : SUM_BTN); }
+    armSumBack();
+  }
+  function setSumSel(i) {
+    sumSel = i; sumEl.querySelectorAll('.sumItem').forEach((el, k) => el.classList.toggle('sel', k === i));
+    $('sumBtn').classList.toggle('sel', i === SUM_BTN); $('sumArrow').classList.toggle('on', i === SUM_BTN);
+    const pr = $('sumPrompt');
+    if (i >= 0 && SUMLAY.pos[i]) { const P = SUMLAY.pos[i], k = SUMLAY.s, w = pr.offsetWidth || 230;
+      pr.style.left = clamp(P.x + 110 * k - w / 2, 20, W - w - 20) + 'px'; pr.style.top = (P.y + 188.3 * k + (k === 1 ? 25 : 14)) + 'px';
+      pr.classList.remove('on'); void pr.offsetWidth; pr.classList.add('on'); }
+    else pr.classList.remove('on');
+  }
+  function sumMove(dx, dy) {   // girar = elegir especie (150 px por especie); inclinar hacia abajo = «Keep searching»
+    const f = sumFound();
+    sumCam = clamp(sumCam - dx, -SUM_STEP / 2, Math.max(0, f.length - 1) * SUM_STEP + SUM_STEP / 2);
+    sumCamY = clamp(sumCamY - (dy || 0), 0, SUM_TILT * 2);
+    const sel = (sumCamY > SUM_TILT || !f.length) ? SUM_BTN : f[clamp(Math.round(sumCam / SUM_STEP), 0, f.length - 1)];
+    if (sel !== sumSel) setSumSel(sel);
+    armSumBack();
+  }
+  function armSumBack() { clearTimeout(sumBackT); sumBackT = setTimeout(() => { if (phase === 'summary') toIdle(); }, SUM_BACK); }
+  function hideSummary() { clearTimeout(sumBackT); sumEl.classList.remove('on', 'settled'); setSumSel(-1); sumFromCard = false; }
+  function keepSearching() { hideSummary(); screen.classList.remove('blur'); p = 0; done = false; lastMove = performance.now(); setPhase('search'); }
+  function playAgain() { const l = lang; hideSummary(); screen.classList.remove('blur'); got.clear(); Object.values(spotEls).forEach(el => el.classList.remove('got')); onboard = true; cam = { ...VR.start }; clampCam(); startSearch(l); }
+  function sumAction() { sumItems().every(it => it.got) ? playAgain() : keepSearching(); }
+
   // Disparador (botón rojo del asa izquierda), como en el Toolbar
   let nopeT = null;
   function nope() {
@@ -653,6 +794,12 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     goal = null; lastMove = performance.now();
     if (phase === 'idle') { wake(); return; }
     if (phase === 'lang') { if (langSel) startSearch(langSel); return; }   // elige el idioma marcado
+    if (phase === 'summary') {   // «Keep searching» / «Play again»; una especie capturada vuelve a abrir su ficha (sin flash)
+      if (sumSel === SUM_BTN) { sumAction(); return; }
+      if (sumSel < 0) { toIdle(); return; }
+      const it = sumItems()[sumSel]; if (!it || !it.got) return;
+      clearTimeout(sumBackT); sumEl.classList.remove('on'); sumFromCard = true; openCard(it.n); return;
+    }
     if (phase === 'search') {
       if (busy) return;
       if (!done) { nope(); return; }
@@ -670,6 +817,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   // ---------- fases
   function setPhase(p) {
     phase = p; screen.dataset.phase = p;
+    if (p === 'search') lastMove = performance.now();   // el tiempo sin interacción cuenta desde que se vuelve a buscar
     if (p !== 'card') card.classList.remove('on');
     snapshot(); showHint();
   }
@@ -688,9 +836,9 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     screen.classList.remove('blur'); readyEl.classList.remove('on'); $('nopeLayer').classList.remove('on');
   }
   function toIdle() {
-    resetShot(); got.clear(); Object.values(spotEls).forEach(el => el.classList.remove('got'));
+    hideSummary(); resetShot(); got.clear(); Object.values(spotEls).forEach(el => el.classList.remove('got'));
     card.classList.remove('on'); openSpot = 0; prog = 0; progSpot = 0; lang = 'en'; applyLang();
-    goal = { x: VR.idle.x, y: VR.idle.y }; setPhase('idle'); setLang('');
+    goal = { x: VR.idle.x, y: VR.idle.y }; setPhase('idle'); setLang(''); onboard = true;
   }
 
   // ---------- pistas (en inglés)
@@ -703,6 +851,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       : done ? '<b>Ready</b>: «Press the shutter». Press the <b>shutter (space)</b>, the red button on the left handle. Moving away empties the ring. '
       : p > 0 ? '<b>Detected</b>: the ring loads in ' + DWELL + ' s (as in Toolbar Camera). Keep the dot in the target. '
       : '<b>Drag the image</b> (or W A S D) to pan and tilt the viewer. Bring a glowing dot into the target: the ring loads, then press the shutter. Pressing before shows «Nothing to capture yet». ') + 'No touch while searching; the tab at the bottom left goes back to the attract screen.';
+    else if (phase === 'summary') h = '<b>Summary</b> (no interaction for 10 s, as «Not completed» in Toolbar Camera): captured species and «?» for the missing ones. «Keep searching» is chosen: press the <b>shutter (space)</b> to go back to the relief. <b>Drag up/down and sideways</b> to choose a captured species and press the shutter to see its card again. 10 s without doing anything → attract screen.';
     else if (phase === 'card') h = 'Card: <b>' + SPOTS[openSpot].en.nm + '</b>. «Press the shutter» at the top left, with the arrow to the red button: press the <b>shutter (space)</b> to close it, as in Toolbar Camera; the viewer can still move behind it. A seen dot gets smaller and dimmer; it can be opened again (without flash).';
     hint.innerHTML = (extra ? '<b>' + extra + '</b> ' : '') + h;
   }
@@ -718,13 +867,16 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     j.appendChild(new Option('2 · Detected (loading)', 'detect'));
     j.appendChild(new Option('3 · Ready to shoot', 'ready'));
     j.appendChild(new Option('4 · Photo: flash', 'flash'));
-    VR.spots.forEach(n => j.appendChild(new Option('5 · Card · ' + SPOTS[n].en.nm, 'card:' + n)));
+    (VR.base || VR.spots).forEach(n => j.appendChild(new Option('5 · Card · ' + SPOTS[n].en.nm, 'card:' + n)));
     j.appendChild(new Option('6 · Back to search', 'back'));
+    j.appendChild(new Option('7 · Summary (no interaction)', 'summary'));
   }
-  function nextSpot() { const n = VR.spots[cycle % VR.spots.length]; cycle++; return n; }
+  function nextSpot() { const B = VR.base || VR.spots, n = B[cycle % B.length]; cycle++; return n; }
   function goTo(v) {
     goal = null; resetShot(); card.classList.remove('on'); openSpot = 0;
+    hideSummary();
     if (v === 'idle') return toIdle();
+    if (v === 'summary') { if (phase === 'idle' || phase === 'lang') { lang = langSel || 'en'; applyLang(); } const B = VR.base || VR.spots; if (![...got].length) { got.add(B[0]); spotEls[B[0]] && spotEls[B[0]].classList.add('got'); } cam = { ...VR.start }; clampCam(); onboard = false; showSummary(false, true); return; }
     if (v.startsWith('lang')) {   // 0b / 0c: el visor gira solo hacia ese lado y marca el idioma; se confirma con el disparador
       if (phase !== 'idle' && phase !== 'lang') { toIdle(); goal = null; }
       if (phase === 'idle') { cam = { ...VR.idle }; wake(); }
@@ -734,9 +886,9 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       return;
     }
     if (phase === 'idle' || phase === 'lang') { lang = langSel || 'en'; applyLang(); }
-    if (v === 'search') { cam = { ...VR.start }; clampCam(); setPhase('search'); return; }
+    if (v === 'search') { onboard = true; cam = { ...VR.start }; clampCam(); setPhase('search'); return; }
     if (v === 'detect') {   // la cámara llega sola al siguiente punto y el aro se carga
-      const s = SPOTS[nextSpot()]; cam = { x: s.x - 300 / Z, y: s.y + 40 / Z }; clampCam(); setPhase('search'); goal = { x: s.x, y: s.y }; return;
+      onboard = true; const s = SPOTS[nextSpot()]; cam = { x: s.x - 300 / Z, y: s.y + 40 / Z }; clampCam(); setPhase('search'); goal = { x: s.x, y: s.y }; return;
     }
     if (v === 'ready' || v === 'flash') {
       const n = nextSpot(), s = SPOTS[n]; cam = { x: s.x, y: s.y }; clampCam(); setPhase('search');
@@ -744,8 +896,9 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       if (v === 'flash') shutter();
       return;
     }
-    if (v.startsWith('card:')) { const n = +v.slice(5); const s = SPOTS[n]; cam = { x: s.x, y: s.y }; clampCam(); tgt = n; openCard(n); return; }
+    if (v.startsWith('card:')) { onboard = false; const n = +v.slice(5); const s = SPOTS[n]; cam = { x: s.x, y: s.y }; clampCam(); tgt = n; openCard(n); return; }
     if (v === 'back') {   // ficha abierta y se cierra con el disparador
+      onboard = false;
       const n = VR.spots[(cycle + VR.spots.length - 1) % VR.spots.length]; cam = { x: SPOTS[n].x, y: SPOTS[n].y }; clampCam(); tgt = n; openCard(n);
       later(closeCard, 700);
     }
@@ -766,6 +919,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (s.viewerKey !== viewerKey) { setViewer(s.viewerKey, true); }
     lang = s.lang; applyLang(); cam = { ...s.cam };
     card.classList.remove('on'); openSpot = 0; prog = 0; progSpot = 0;
+    hideSummary();
+    if (s.phase === 'summary') { phase = 'search'; showSummary(false, true); cur = s; $('back').disabled = !past.length; return; }
     if (s.phase === 'card') { openSpot = s.openSpot; fillCard(openSpot); phase = 'card'; screen.dataset.phase = 'card'; screen.classList.add('blur'); card.classList.add('on'); }
     else { phase = s.phase; screen.dataset.phase = s.phase; langC = s.langC; }
     setLang('');
@@ -775,14 +930,14 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   // ---------- visor (variable «Viewer»)
   function setViewer(k, keepPhase) {
     viewerKey = k; VR = VIEWERS[k]; usePano(VR.pano); store.set('viewer', k);
-    buildSpots(); buildJump(); applyLang(); got.clear();
+    got.clear(); applySpecies(); buildJump(); applyLang();
     if (!keepPhase) { past = []; cur = null; cycle = 0; toIdle(); cam = { ...VR.idle }; goal = null; }
   }
 
   // ---------- puntero: arrastrar = girar el visor; tocar sin mover = toque en pantalla
   let drag = null;
   screen.addEventListener('pointerdown', e => {
-    if (e.target.closest('.rstBtn')) return;
+    if (e.target.closest('.rstBtn') || e.target.closest('.sumBtn')) return;
     if (phase === 'idle') { goal = null; wake(); return; }   // como en el Toolbar: tocar la attract lleva al idioma
     drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }; goal = null;
     try { screen.setPointerCapture(e.pointerId); } catch (_) {} screen.classList.add('drag');
@@ -792,6 +947,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     const dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     drag.moved = true; drag.x = e.clientX; drag.y = e.clientY;
+    if (phase === 'summary') sumMove(dx, dy);
     cam.x -= dx / Z; cam.y -= dy / Z; clampCam(); lastMove = performance.now();
   });
   const endDrag = () => { drag = null; screen.classList.remove('drag'); };
@@ -856,6 +1012,15 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     screen.style.setProperty('--dotHalo', '0 0 8px 2px ' + d[2] + ', 0 0 24px 9px ' + d[3]); };
   initSel(dotSel, DOT); applyDot();
   dotSel.addEventListener('change', () => { DOT = dotSel.value; store.set('dots2', DOT); applyDot(); });
+  // variables «Species» y «Ending» (como en el Toolbar, Montse 30/11)
+  const spcSel = $('speciesV'); let SPC = (v => ['mb', '4', '6', '8', '18', '26'].includes(v) ? v : 'mb')(store.get('species', 'mb'));
+  initSel(spcSel, SPC);
+  spcSel.addEventListener('change', () => { SPC = spcSel.value; store.set('species', SPC); applySpecies(); if (phase === 'summary') showSummary(true); });
+  const endSel = $('endV'); let ENDING = (v => v === 'none' ? v : 'notdone')(store.get('ending', 'notdone'));
+  initSel(endSel, ENDING);
+  endSel.addEventListener('change', () => { ENDING = endSel.value; store.set('ending', ENDING); lastMove = performance.now(); });
+  $('sumBtn').addEventListener('click', e => { e.stopPropagation(); if (phase === 'summary') sumAction(); });
+  $('sumBtn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (phase === 'summary') sumAction(); } });
   const idleSel = $('idleV'); initSel(idleSel, IDLE);
   idleSel.addEventListener('change', () => { IDLE = idleSel.value; store.set('idle', IDLE); lastMove = performance.now(); });
   // idioma en óvalos (fijo desde el 30/11; en el Toolbar, hexágonos); empiezan a la derecha y van en el sentido del reloj, como el hexágono
@@ -895,7 +1060,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   }
 
   // guía y contador, como en el Toolbar (Montse, 30/11)
-  const guideEl = $('guide'), guideArrow = $('guideArrow'), cntN = $('cntN'), cntT = $('cntT');
+  const instrEl = $('instr'), guideEl = $('guide'), guideArrow = $('guideArrow'), cntN = $('cntN'), cntT = $('cntT');
   let cntLast = -1;
   function guideFrame(t, live, engaged) {
     let show = false;
@@ -925,6 +1090,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (keys.size) {
       const v = 260 / Z * dt;   // px del relieve por segundo
       if (keys.has('a')) cam.x -= v; if (keys.has('d')) cam.x += v; if (keys.has('w')) cam.y -= v; if (keys.has('s')) cam.y += v;
+      if (phase === 'summary') sumMove(((keys.has('a') ? 1 : 0) - (keys.has('d') ? 1 : 0)) * v * Z, ((keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0)) * v * Z);
       lastMove = performance.now();
     }
     // movimiento automático («Go to»)
@@ -984,12 +1150,15 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (phase === 'search') lens.style.opacity = (1 - .85 * f).toFixed(3); else lens.style.opacity = '';
     // «Press the shutter» y flecha al botón; en la ficha, su píldora (por CSS) y la flecha arriba a la izquierda
     const rdy = live && done;
+    if (rdy) onboard = false;
+    instrEl.style.opacity = onboard && !done ? '' : '0';
     readyEl.classList.toggle('on', rdy); screen.classList.toggle('rdy', rdy || busy === 'flash');   // tampoco vuelven durante el flash
     if (rdy || !live) $('nopeLayer').classList.remove('on');
     const aon = rdy || phase === 'card';
     btnArrow.classList.toggle('on', aon);
     aimArrows();
     guideFrame(t, live, engaged); counterFrame();
+    if (ENDING === 'notdone' && live && !engaged && !done && VR.spots.some(n => got.has(n)) && performance.now() - lastMove > SUM_IDLE) showSummary(false, true);   // sin interacción 10 s → resumen
 
     // flechas de los bordes: flecha si aún se puede mover; barra en el límite (lectura provisional del styleframe)
     const b = camBox(), e = .5;
@@ -1013,7 +1182,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   }
 
   // ---------- arranque (esperar a las fuentes: la altura de la ficha depende del texto)
-  buildSpots(); buildJump(); applyLang();
+  applySpecies(); buildJump(); applyLang();
   screen.dataset.phase = 'idle'; snapshot(); $('back').disabled = true; showHint();
   const fonts = document.fonts && document.fonts.load
     ? Promise.all(['700 38px Ilmi', '500 28px Ilmi', '400 21px Ilmi', '700 40px "Noto Sans Arabic"', '400 22px "Noto Sans Arabic"'].map(f => document.fonts.load(f)))
