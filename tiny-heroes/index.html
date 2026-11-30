@@ -106,11 +106,11 @@ canvas.feed { position: absolute; left: 0; top: 0; width: 1280px; height: 800px;
 .screen[data-phase="card"] .veil { background: rgba(38,20,6,0); }
 
 /* puntos ocultos: brillo tenue y fijo (sin parpadeo), como en el styleframe */
-.spot { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.98) 0 7px, rgba(255,255,255,.62) 8px, rgba(255,255,255,.34) 13px, rgba(255,255,255,.12) 19px, rgba(255,255,255,0) 23px); transition: opacity .4s; }
 .screen[data-phase="idle"] .spot, .screen[data-phase="lang"] .spot { opacity: 0; }
 
 /* diana fija en el centro: aro blanco + lente esmerilada (styleframe) */
-.target { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; transition: opacity .35s; transform-origin: 640px 400px; }
+.target { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; transition: opacity .35s; transform-origin: 640px 400px; }   /* visor del Toolbar: 158,1 × 9 (Figma 465:1581, 30/11) */
+.lens { display: none !important; }   /* sin lente, como el Toolbar (lente nítida desde el 23/11) y como 465:1581, donde está oculta */
 #arc { transition: stroke .15s; }
 
 /* ===== Funcionamiento de Toolbar Camera, igual (Montse, 30/11: «debe ser exactamente igual salvo la apariencia, y el disparador está en el
@@ -119,10 +119,19 @@ canvas.feed { position: absolute; left: 0; top: 0; width: 1280px; height: 800px;
    con la flecha hacia el disparador. Si se aparta, se vacía 3 veces más rápido. Disparo: flash blanco 0,5 s, desenfoque a los 0,35 s y ficha
    a los 1,4 s. La ficha se cierra con el disparador. Disparar sin nada listo: «Nothing to capture yet» 2 s. Aspecto de Tiny Heroes (WR2);
    como el disparador está a la izquierda, el aviso y las flechas van en espejo (en el Toolbar, a la derecha) ===== */
-.spot.in { animation: hotPop .35s cubic-bezier(.3,1.7,.5,1); }
-@keyframes hotPop { 0% { scale: 1; } 50% { scale: 1.3; } 100% { scale: 1; } }
-.spot.got { opacity: .45; scale: .7; }   /* punto ya visto: más pequeño y apagado, como en el Toolbar */
-.ripple { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; box-sizing: border-box; border: 4px solid #fff; opacity: 0; pointer-events: none; }
+/* puntos: los de Toolbar Camera, tal cual (Montse, 30/11: «coge exactamente los mismos tipos de puntos, con la misma animación y los mismos colores»):
+   disco de 24 px con degradado y halo, aro que late cada 1,5 s, «pop» al entrar en el visor, onda del mismo color al detectarlo;
+   el visto, más pequeño y apagado, sin latido. Colores: el punto azul del Toolbar (variable «Dots»: también propuestas WR2) */
+.screen { --dot: #5CC8FF; --dotFill: radial-gradient(circle, #FFFFFF 0, #EAFBFF 30%, #93DEFF 62%, #2FA6FF 100%); --dotHalo: 0 0 8px 2px rgba(160,228,255,.95), 0 0 24px 9px rgba(40,150,255,.6); }
+.spot { position: absolute; left: 0; top: 0; width: 96px; height: 96px; margin: -48px 0 0 -48px; pointer-events: none; transition: opacity .4s, scale .4s; }
+.spot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; box-sizing: border-box; background: var(--dotFill); box-shadow: var(--dotHalo); transition: transform .25s; }
+.spot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; box-sizing: border-box; border: 4px solid var(--dot); animation: hotPulse 1.5s ease-out infinite; }
+@keyframes hotPulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+.spot.in::before { animation: hotPop .35s cubic-bezier(.3,1.7,.5,1); }
+@keyframes hotPop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.spot.in::after, .spot.got::after { animation: none; opacity: 0; }
+.spot.got { opacity: .45; scale: .7; }   /* punto ya visto: más pequeño y apagado, sin latido, como en el Toolbar */
+.ripple { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; box-sizing: border-box; border: 4px solid var(--dot); opacity: 0; pointer-events: none; }   /* onda del color del punto, como en el Toolbar */
 .ripple.go { animation: rip .6s ease-out; }
 @keyframes rip { from { opacity: .95; transform: scale(1); } to { opacity: 0; transform: scale(4); } }
 canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, transform .5s, opacity .3s; }
@@ -170,6 +179,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .chev path { fill: #fff; }
 .chev .bar { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
 .screen[data-phase="idle"] .chev, .screen[data-phase="lang"] .chev { opacity: 0; }
+.screen.rdy .chev { opacity: 0; }   /* Montse, 30/11: mientras sale «Press the shutter», sin las flechas del borde */
 
 
 .msg { position: absolute; left: 390px; width: 500px; text-align: center; color: #fff; font-weight: 500; text-shadow: 0 1px 8px rgba(40,20,0,.35); transition: opacity .35s; pointer-events: none; }
@@ -246,13 +256,13 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .hxTop { filter: drop-shadow(0 0 10px rgba(20,50,61,.9)) drop-shadow(0 0 22px rgba(20,50,61,.7)); }
 .lang[data-sel="en"] .hxEn .hxFill, .lang[data-sel="ar"] .hxAr .hxFill { fill: var(--acc); fill-opacity: 1; }
 
-/* Restart en pantalla (componente «Restart button» de Montse, Toolbar Camera 24/11), aquí vuelve al idioma; colores y sitio del Figma 456:1227 (30/11) */
+/* Restart en pantalla (componente «Restart button» de Montse, Toolbar Camera 24/11), aquí vuelve al idioma; sitio del Figma 456:1227; color Gallery/gallery-accent/600 #4E6C4E (Montse, 30/11: «el verde 600 de la galería») */
 .rstBtn { position: absolute; left: -14px; top: 648px; width: 137px; height: 107px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .35s; cursor: pointer; outline: none; }
 .rstBtn svg { display: block; width: 100%; height: 100%; }
 .screen[data-phase="search"] .rstBtn, .screen[data-phase="card"] .rstBtn { opacity: .55; pointer-events: auto; }   /* Montse, 30/11 (Figma 456:1227): marco al 55 %, brand/700 al 90 % */
 .rstBtn:focus-visible { outline: 3px solid #e0f1f3; outline-offset: 2px; border-radius: 0 40px 40px 0; }
 
-@media (prefers-reduced-motion: reduce) { .screen *, .card { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .screen *, .card, .spot::before, .spot::after { transition: none !important; animation: none !important; } }
 </style>
 
 <div class="app">
@@ -269,6 +279,15 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <option value="IA02" title="WR2-202-IA02 · Desert &amp; Wadis (land) · 3 hotspots: mycorrhizal fungus, banded orb-weaving spider, soil nematodes">IA02</option>
         <option value="IA03" title="WR2-202-IA03 · Intertidal &amp; Shallow Waters (sea) · 7 hotspots: polychaete, mud dragon, gastrotrich, tardigrade, foraminifera, phytoplankton, zooplankton">IA03</option>
         <option value="IA04" title="WR2-202-IA04 · Coral Reef &amp; Open Sea (sea) · 5 hotspots: squat anemone shrimp, cryptobenthic goby, banded coral shrimp, phytoplankton, zooplankton">IA04</option>
+      </select></span>
+      <span class="ctl"><label for="dotV">Dots</label><select id="dotV" aria-label="Dots">
+        <option value="toolbar" title="Exactly the dot of Toolbar Camera: same type, pulse, pop and colours (blue of the reference). Montse, 30/11">Toolbar</option>
+        <option value="aqua" title="Proposal (30/11): the Toolbar dot in Gallery/brand WR2 (100 · 200 · 500, ring /400)">Aqua</option>
+        <option value="mint" title="Proposal (30/11): the Toolbar dot in Gallery/gallery-accent WR2 (50 · default · 400)">Mint</option>
+        <option value="sage" title="Proposal (30/11): the Toolbar dot in Gallery/gallery-accent WR2 (default · 400 · 500)">Sage</option>
+        <option value="green" title="Proposal (30/11): the Toolbar dot in Gallery/gallery-accent WR2 (400 · 500 · 600)">Green</option>
+        <option value="teal" title="Proposal (30/11): the Toolbar dot in Gallery/brand WR2 (100 · 600 · 700)">Teal</option>
+        <option value="white" title="Proposal (30/11): the Toolbar dot in white">White</option>
       </select></span>
       <span class="ctl"><label for="idleV">Inactivity</label><select id="idleV" aria-label="Inactivity">
         <option value="off" title="No automatic reset">Off</option>
@@ -300,8 +319,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
           <div class="layer" id="spots"></div>
           <div class="lens" id="lens"></div>
           <svg class="target" id="target" viewBox="0 0 1280 800" aria-hidden="true">
-            <circle id="track" cx="640" cy="400" r="107" fill="none" stroke="#fff" stroke-width="6"/>
-            <circle id="arc" cx="640" cy="400" r="107" fill="none" stroke="#CAE2CA" stroke-width="9" stroke-linecap="round" transform="rotate(-90 640 400)" stroke-dasharray="0 999"/>
+            <circle id="track" cx="640" cy="400" r="74.55" fill="none" stroke="#fff" stroke-width="9"/>
+            <circle id="arc" cx="640" cy="400" r="74.55" fill="none" stroke="#CAE2CA" stroke-width="9" stroke-linecap="round" transform="rotate(-90 640 400)" stroke-dasharray="0 999"/>
           </svg>
           <svg class="chev" id="chev" viewBox="0 0 1280 800" aria-hidden="true">
             <defs><filter id="chSh" x="-1" y="-1" width="3" height="3"><feDropShadow dx="0" dy="4" stdDeviation="9.4" flood-color="#000" flood-opacity="1"/></filter></defs>
@@ -346,7 +365,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
           </div>
           <div class="rstBtn" id="rstBtn" role="button" tabindex="0" aria-label="Back to the language screen"><svg aria-hidden="true" viewBox="0 0 137 107" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g opacity="0.9" filter="url(#rstShadow)">
-<path d="M0 1.83203H92.2188C114.023 1.83203 131.699 19.508 131.699 41.3124V59.3516C131.699 81.1561 114.023 98.832 92.2188 98.832H0V1.83203Z" fill="#257286" shape-rendering="crispEdges"/>
+<path d="M0 1.83203H92.2188C114.023 1.83203 131.699 19.508 131.699 41.3124V59.3516C131.699 81.1561 114.023 98.832 92.2188 98.832H0V1.83203Z" fill="#4E6C4E" shape-rendering="crispEdges"/>
 <path d="M63.905 21.0576C66.9699 20.4526 70.1459 20.7687 73.031 21.9668C75.9161 23.165 78.3823 25.1909 80.1169 27.7891C81.8516 30.3873 82.7776 33.4423 82.7781 36.5664C82.7784 40.7228 81.1414 44.713 78.2224 47.6719C75.3033 50.6307 71.3355 52.321 67.1794 52.377H66.9675V52.376C62.9294 52.3859 59.042 50.8414 56.113 48.0615V48.0605C55.9577 47.9134 55.8323 47.7373 55.7449 47.542C55.6573 47.3462 55.6092 47.1343 55.6033 46.9199C55.5974 46.7057 55.6342 46.4922 55.7107 46.292C55.7872 46.0919 55.9023 45.9086 56.0496 45.7529C56.1969 45.5972 56.3734 45.4713 56.5691 45.3838C56.7647 45.2964 56.9761 45.2482 57.1902 45.2422C57.4045 45.2363 57.6189 45.2731 57.8191 45.3496C58.0192 45.4261 58.2025 45.5413 58.3582 45.6885L58.7 45.999C60.4341 47.5177 62.5562 48.5311 64.8337 48.9238C67.2632 49.3426 69.7628 49.0371 72.0193 48.0439C74.2756 47.0508 76.1892 45.4142 77.5212 43.3398C78.8532 41.2654 79.5453 38.844 79.5095 36.3789C79.4736 33.9138 78.7119 31.5134 77.3201 29.4785C75.9283 27.4437 73.9676 25.8637 71.6833 24.9365C69.3989 24.0094 66.8907 23.7763 64.4744 24.2656C62.0584 24.7551 59.8399 25.9458 58.0964 27.6885L58.0955 27.6875C58.0787 27.7051 58.061 27.7222 58.0427 27.7383L54.4138 31.0664H57.9451C58.3779 31.0665 58.7933 31.2389 59.0994 31.5449C59.4054 31.851 59.5778 32.2664 59.5779 32.6992C59.5779 33.132 59.4053 33.5474 59.0994 33.8535C58.7933 34.1596 58.3779 34.3319 57.9451 34.332H50.2117C49.7787 34.332 49.3635 34.1596 49.0574 33.8535C48.7512 33.5473 48.5789 33.1322 48.5789 32.6992V24.9658C48.5789 24.5329 48.7513 24.1176 49.0574 23.8115C49.3635 23.5056 49.7789 23.333 50.2117 23.333C50.6445 23.3332 51.0599 23.5055 51.366 23.8115C51.672 24.1176 51.8444 24.533 51.8445 24.9658V28.9873L55.8201 25.3564C58.0319 23.1575 60.845 21.6618 63.905 21.0576ZM67.5554 52.0234L67.9226 52.0049C67.9702 52.0019 68.0176 51.9966 68.0652 51.9932C67.8956 52.0054 67.7258 52.017 67.5554 52.0234ZM68.1658 51.9863C68.3351 51.973 68.5042 51.9581 68.6726 51.9395C68.5042 51.9581 68.3351 51.973 68.1658 51.9863ZM71.0417 48.7861C71.1201 48.76 71.1992 48.7357 71.2771 48.708L71.3044 48.6973C71.2173 48.7284 71.1294 48.7569 71.0417 48.7861ZM82.4333 36.5664C82.4334 36.8204 82.4272 37.0737 82.4148 37.3262C82.421 37.2001 82.4263 37.0737 82.4294 36.9473L82.4343 36.5664C82.4343 36.3809 82.4305 36.1957 82.4236 36.0107L82.4333 36.5664ZM58.072 33.9824L58.1814 33.9668C58.1837 33.9664 58.1859 33.9653 58.1882 33.9648C58.1498 33.9722 58.1111 33.9785 58.072 33.9824ZM59.2332 32.6992C59.2332 32.7817 59.2251 32.8635 59.2097 32.9434C59.2171 32.905 59.2234 32.8662 59.2273 32.8271L59.2341 32.6992H59.2332ZM59.0115 31.9766C58.9897 31.9445 58.9668 31.913 58.9421 31.8828L58.9382 31.8789C58.9642 31.9104 58.9887 31.943 59.0115 31.9766ZM51.4998 29.7676L51.5007 29.7666V24.9658H51.4998V29.7676ZM79.8298 27.9805C80.0392 28.2941 80.2365 28.6149 80.4216 28.9414C80.3303 28.7802 80.2367 28.62 80.1394 28.4619L79.8308 27.9805C79.7262 27.8238 79.6175 27.67 79.5076 27.5176C79.6175 27.6699 79.7253 27.8239 79.8298 27.9805ZM58.1755 27.1338C58.0661 27.2356 57.9583 27.3394 57.8523 27.4453H57.8533C57.9591 27.3396 58.0664 27.2356 58.1755 27.1338ZM51.2781 24.2432C51.2563 24.2111 51.2334 24.1796 51.2087 24.1494L51.2048 24.1455C51.2308 24.177 51.2553 24.2096 51.2781 24.2432ZM64.8513 23.8477C64.7026 23.8724 64.5541 23.8987 64.406 23.9287H64.407C64.5547 23.8988 64.703 23.8722 64.8513 23.8477ZM65.8103 23.7236C65.5069 23.7509 65.204 23.7898 64.9021 23.8389C65.0484 23.8152 65.1949 23.794 65.3416 23.7754C65.4976 23.7556 65.6539 23.7387 65.8103 23.7246V23.7236ZM73.9802 22.7842C73.9236 22.7553 73.8664 22.7274 73.8093 22.6992C73.8664 22.7274 73.9236 22.7553 73.9802 22.7842ZM73.5164 22.5586C73.4852 22.544 73.4548 22.528 73.4236 22.5137L73.3689 22.4893C73.4184 22.5118 73.4672 22.5356 73.5164 22.5586Z" fill="#EFFAEF"/>
 <path d="M27.84 64.748H34.1964C35.4997 64.748 36.6195 64.9431 37.556 65.3333C38.5003 65.7235 39.2261 66.301 39.7333 67.0658C40.2406 67.8306 40.4942 68.771 40.4942 69.8869C40.4942 70.8 40.3382 71.5843 40.026 72.2399C39.7216 72.8876 39.2885 73.43 38.7266 73.867C38.1725 74.2962 37.5209 74.6396 36.7717 74.8971L35.6596 75.4824H30.1344L30.111 72.7432H34.2198C34.8363 72.7432 35.3475 72.634 35.7533 72.4154C36.1591 72.1969 36.4635 71.8926 36.6664 71.5024C36.8771 71.1122 36.9824 70.6595 36.9824 70.1445C36.9824 69.5982 36.881 69.1261 36.6781 68.728C36.4752 68.33 36.1669 68.0257 35.7533 67.815C35.3397 67.6043 34.8207 67.4989 34.1964 67.4989H31.3518V81.792H27.84V64.748ZM37.3687 81.792L33.4823 74.1948L37.1931 74.1714L41.1264 81.6281V81.792H37.3687ZM48.8172 82.0261C47.8339 82.0261 46.9521 81.87 46.1717 81.5579C45.3913 81.2379 44.7279 80.797 44.1816 80.2351C43.6432 79.6732 43.2296 79.0216 42.9408 78.2802C42.6521 77.531 42.5077 76.735 42.5077 75.8921V75.4239C42.5077 74.464 42.6442 73.5861 42.9174 72.79C43.1905 71.994 43.5807 71.3034 44.088 70.7181C44.6031 70.1328 45.2274 69.684 45.961 69.3719C46.6945 69.0519 47.5218 68.8919 48.4426 68.8919C49.3401 68.8919 50.1361 69.0402 50.8307 69.3368C51.5252 69.6333 52.1066 70.0547 52.5749 70.601C53.0509 71.1473 53.4099 71.8028 53.6518 72.5676C53.8938 73.3246 54.0147 74.1675 54.0147 75.0961V76.5009H43.9475V74.2533H50.7019V73.9958C50.7019 73.5275 50.6161 73.11 50.4444 72.7432C50.2805 72.3686 50.0308 72.0721 49.6952 71.8536C49.3596 71.635 48.9304 71.5258 48.4075 71.5258C47.9627 71.5258 47.5803 71.6233 47.2603 71.8184C46.9404 72.0135 46.6789 72.2867 46.476 72.6379C46.2809 72.989 46.1327 73.4027 46.0312 73.8787C45.9376 74.3469 45.8907 74.862 45.8907 75.4239V75.8921C45.8907 76.3994 45.961 76.8676 46.1014 77.2969C46.2497 77.7261 46.4565 78.0968 46.7219 78.4089C46.995 78.7211 47.3228 78.963 47.7052 79.1347C48.0954 79.3064 48.5363 79.3923 49.0279 79.3923C49.6367 79.3923 50.2025 79.2752 50.7253 79.0411C51.256 78.7991 51.7125 78.4363 52.0949 77.9524L53.7338 79.7317C53.4684 80.1141 53.1056 80.4809 52.6451 80.8321C52.1925 81.1833 51.6462 81.472 51.0063 81.6983C50.3663 81.9169 49.6367 82.0261 48.8172 82.0261ZM62.7826 78.2919C62.7826 78.05 62.7123 77.8314 62.5718 77.6363C62.4314 77.4412 62.1699 77.2618 61.7875 77.0979C61.4129 76.9262 60.8706 76.7701 60.1604 76.6296C59.5205 76.4892 58.9235 76.3136 58.3694 76.1029C57.8231 75.8843 57.347 75.6229 56.9412 75.3185C56.5432 75.0142 56.2311 74.6552 56.0047 74.2416C55.7784 73.8202 55.6653 73.3402 55.6653 72.8017C55.6653 72.2711 55.7784 71.7716 56.0047 71.3034C56.2389 70.8351 56.5705 70.4215 56.9998 70.0625C57.4368 69.6957 57.9675 69.4109 58.5918 69.208C59.2239 68.9973 59.9341 68.8919 60.7223 68.8919C61.8227 68.8919 62.7669 69.0675 63.5551 69.4187C64.3512 69.7699 64.9599 70.2537 65.3813 70.8703C65.8105 71.479 66.0251 72.1735 66.0251 72.9539H62.6538C62.6538 72.6262 62.5835 72.3335 62.4431 72.076C62.3104 71.8106 62.0997 71.6038 61.8109 71.4556C61.53 71.2995 61.1632 71.2214 60.7106 71.2214C60.336 71.2214 60.0121 71.2878 59.739 71.4204C59.4658 71.5453 59.2551 71.717 59.1068 71.9355C58.9664 72.1462 58.8961 72.3803 58.8961 72.6379C58.8961 72.833 58.9352 73.0086 59.0132 73.1646C59.099 73.3129 59.2356 73.4495 59.4229 73.5743C59.6102 73.6992 59.8521 73.8163 60.1487 73.9255C60.453 74.027 60.8276 74.1206 61.2725 74.2065C62.1855 74.3938 63.0011 74.6396 63.719 74.944C64.437 75.2405 65.0067 75.6463 65.4281 76.1614C65.8495 76.6686 66.0602 77.3359 66.0602 78.1631C66.0602 78.725 65.9354 79.2401 65.6856 79.7083C65.4359 80.1766 65.0769 80.5863 64.6087 80.9375C64.1404 81.2808 63.5786 81.5501 62.923 81.7452C62.2753 81.9325 61.5456 82.0261 60.734 82.0261C59.5556 82.0261 58.5567 81.8154 57.7372 81.394C56.9256 80.9726 56.3091 80.438 55.8877 79.7903C55.4741 79.1347 55.2673 78.4636 55.2673 77.7768H58.463C58.4786 78.2373 58.5957 78.6079 58.8142 78.8889C59.0405 79.1698 59.3254 79.3727 59.6687 79.4976C60.0199 79.6225 60.3984 79.6849 60.8042 79.6849C61.2413 79.6849 61.6041 79.6264 61.8929 79.5093C62.1816 79.3844 62.4002 79.2206 62.5484 79.0177C62.7045 78.8069 62.7826 78.565 62.7826 78.2919ZM74.4535 69.1261V71.5141H67.0787V69.1261H74.4535ZM68.9048 66.0005H72.2762V77.9758C72.2762 78.3426 72.323 78.6236 72.4166 78.8187C72.5181 79.0138 72.6664 79.1503 72.8615 79.2284C73.0566 79.2986 73.3024 79.3337 73.5989 79.3337C73.8096 79.3337 73.9969 79.3259 74.1608 79.3103C74.3325 79.2869 74.4769 79.2635 74.594 79.2401L74.6057 81.7218C74.3169 81.8154 74.0047 81.8895 73.6692 81.9442C73.3336 81.9988 72.9629 82.0261 72.5571 82.0261C71.8157 82.0261 71.168 81.9052 70.6139 81.6632C70.0676 81.4135 69.6462 81.0155 69.3496 80.4692C69.0531 79.9229 68.9048 79.205 68.9048 78.3153V66.0005ZM83.2096 78.9357V73.2934C83.2096 72.8876 83.1433 72.5403 83.0106 72.2516C82.8779 71.955 82.6711 71.7248 82.3902 71.5609C82.117 71.397 81.7619 71.3151 81.3249 71.3151C80.9503 71.3151 80.6265 71.3814 80.3533 71.5141C80.0802 71.6389 79.8695 71.8223 79.7212 72.0643C79.5729 72.2984 79.4988 72.5754 79.4988 72.8954H76.1274C76.1274 72.3569 76.2523 71.8458 76.502 71.3619C76.7518 70.8781 77.1147 70.4527 77.5907 70.0859C78.0667 69.7114 78.6325 69.4187 79.2881 69.208C79.9514 68.9973 80.6928 68.8919 81.5122 68.8919C82.4955 68.8919 83.3696 69.0558 84.1344 69.3836C84.8992 69.7114 85.5001 70.203 85.9371 70.8585C86.3819 71.5141 86.6044 72.3335 86.6044 73.3168V78.7367C86.6044 79.4313 86.6473 80.001 86.7331 80.4458C86.819 80.8828 86.9438 81.2652 87.1077 81.593V81.792H83.7013C83.5374 81.4486 83.4125 81.0194 83.3267 80.5043C83.2486 79.9815 83.2096 79.4586 83.2096 78.9357ZM83.6544 74.0777L83.6778 75.9858H81.7932C81.3483 75.9858 80.962 76.0365 80.6343 76.138C80.3065 76.2394 80.0373 76.3838 79.8266 76.5711C79.6158 76.7506 79.4598 76.9613 79.3583 77.2032C79.2647 77.4451 79.2178 77.7105 79.2178 77.9992C79.2178 78.288 79.2842 78.5494 79.4168 78.7835C79.5495 79.0099 79.7407 79.1893 79.9904 79.322C80.2402 79.4469 80.5328 79.5093 80.8684 79.5093C81.3756 79.5093 81.8166 79.4079 82.1912 79.205C82.5658 79.0021 82.8545 78.7523 83.0574 78.4558C83.2681 78.1592 83.3774 77.8783 83.3852 77.6129L84.2748 79.0411C84.15 79.361 83.9783 79.6927 83.7598 80.0361C83.5491 80.3795 83.2798 80.7033 82.9521 81.0077C82.6243 81.3042 82.2302 81.5501 81.7698 81.7452C81.3093 81.9325 80.763 82.0261 80.1309 82.0261C79.3271 82.0261 78.5974 81.8661 77.9419 81.5462C77.2941 81.2184 76.7791 80.7697 76.3967 80.2C76.0221 79.6225 75.8348 78.9669 75.8348 78.2334C75.8348 77.57 75.9597 76.9808 76.2094 76.4657C76.4591 75.9507 76.8259 75.5176 77.3098 75.1664C77.8014 74.8074 78.414 74.5381 79.1476 74.3587C79.8812 74.1714 80.7318 74.0777 81.6995 74.0777H83.6544ZM92.5744 71.8887V81.792H89.2031V69.1261H92.3754L92.5744 71.8887ZM96.3906 69.0441L96.3321 72.1696C96.1682 72.1462 95.9692 72.1267 95.7351 72.1111C95.5088 72.0877 95.3019 72.076 95.1146 72.076C94.6386 72.076 94.225 72.1384 93.8738 72.2633C93.5304 72.3803 93.2417 72.5559 93.0076 72.79C92.7812 73.0242 92.6096 73.309 92.4925 73.6446C92.3832 73.9802 92.3208 74.3626 92.3052 74.7918L91.6262 74.5811C91.6262 73.7616 91.7082 73.0086 91.8721 72.3218C92.036 71.6272 92.274 71.0224 92.5861 70.5074C92.9061 69.9923 93.2963 69.5943 93.7567 69.3133C94.2172 69.0324 94.7439 68.8919 95.3371 68.8919C95.5244 68.8919 95.7156 68.9075 95.9107 68.9388C96.1058 68.9622 96.2657 68.9973 96.3906 69.0441ZM104.772 69.1261V71.5141H97.3973V69.1261H104.772ZM99.2235 66.0005H102.595V77.9758C102.595 78.3426 102.642 78.6236 102.735 78.8187C102.837 79.0138 102.985 79.1503 103.18 79.2284C103.375 79.2986 103.621 79.3337 103.918 79.3337C104.128 79.3337 104.316 79.3259 104.479 79.3103C104.651 79.2869 104.796 79.2635 104.913 79.2401L104.924 81.7218C104.636 81.8154 104.323 81.8895 103.988 81.9442C103.652 81.9988 103.282 82.0261 102.876 82.0261C102.134 82.0261 101.487 81.9052 100.933 81.6632C100.386 81.4135 99.9649 81.0155 99.6683 80.4692C99.3717 79.9229 99.2235 79.205 99.2235 78.3153V66.0005Z" fill="#EFFAEF"/>
 </g>
@@ -379,13 +398,14 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       </ul>
       <h3>Provisional (to confirm)</h3>
       <ul>
-        <li>Loading as in Toolbar Camera (0.8 s, empties 3× faster when moving away; ripple from the dot, ring pulse when full). The arc is gallery-accent/default (mint) over the white ring (Montse, 30/11) and the frosted lens of the styleframe clears while it loads. Detection zone 78 px (the target is larger than the Toolbar one) plus 16 px to leave, as in the Toolbar. Texts «Press the shutter», «Press the shutter to close», «Nothing to capture yet» from Toolbar Camera; Arabic drafts except «Press the shutter to select» (Toolbar Figma).</li>
+        <li>Loading as in Toolbar Camera (0.8 s, empties 3× faster when moving away; ripple from the dot, ring pulse when full). Viewer as in Toolbar Camera (Montse, 30/11, Figma 465:1581, component «Visor · solo círculo, 30 % menor»): white ring 158 px wide and 9 px thick, the loading arc on top in gallery-accent/default (mint), no frosted lens. Detection zone 50 px plus 16 px to leave, as in the Toolbar. Texts «Press the shutter», «Press the shutter to close», «Nothing to capture yet» from Toolbar Camera; Arabic drafts except «Press the shutter to select» (Toolbar Figma).</li>
         <li>Card: closes with the shutter. Montse’s Figma «5 · Card» (465:1383, 30/11): card in gallery-accent/50, photo circle gallery-accent/400 with a /50 ring, 51 px lower, and «Press the shutter» in a gallery-accent/500 pill at the top left with the ↖ arrow (no shadow, like the Ready one); it replaces «Rotate the screen to see other species». The seen dot gets smaller and dimmer and can be opened again without flash, as in the Toolbar v1 (this MB: any hotspot, as many times as wanted). No counter or summary.</li>
         <li>The card closes when the hotspot is about 170 px from the centre. The card stays fixed on the screen while the viewer moves.</li>
-        <li>Edge arrows: read as “you can still move this way”; at the rotation limit the arrow becomes a straight bar (as the left side of the search styleframe).</li>
+        <li>Edge arrows: read as “you can still move this way”; at the rotation limit the arrow becomes a straight bar (as the left side of the search styleframe). They hide while «Press the shutter» is shown (Montse, 30/11).</li>
         <li>Rotation limits: IA01 30° left, 20° right, 20° up (EM brief at 60 %). IA02–IA04 have no figures: same values used.</li>
         <li>Exhibits IA03 and IA04 (sea): sea bas-relief «BassRelief SEA proyectado5» from the Tiny Heroes Figma; hotspots 7–18 placed by eye by zone (shoreline, shallow water, coral reef, open sea), as the image of slide 25 of the 60 % MB is not available. Phytoplankton and zooplankton appear in both, with different species (comment #251). Texts from the 60 % MB; Mud Dragon from Montse’s card, the only sea illustration.</li>
         <li>Land background: the redesigned mural «After» from slide 13 of the Bi-weekly #7 deck (Montse, 27/11), cropped to the mural; the bottom edge is continued so the low hotspots can reach the target. Zone labels («Gravel plains», «Mountains», «Wadis», «Desert») removed from the image (Montse, 30/11). Hotspots 1–6 placed by eye on the new mural (tick on a gravel-plain plant, mosquito and termite on the mountain, spider in a wadi bush, nematodes by the wadi stream, fungus on a desert plant).</li>
+        <li>Dots: exactly the Toolbar Camera dot (Montse, 30/11): 24 px disc with gradient and halo, a ring that pulses every 1.5 s, a pop when it enters the viewer and a ripple of the same colour when detected; a seen dot is smaller and dimmer, without pulse. Variable «Dots»: Toolbar (default, its blue) or the same dot in WR2 gallery colours as proposals (Aqua, Mint, Sage, Green, Teal, White).</li>
         <li>Only the termite has an illustration (cropped from the styleframe). The rest show “Illustration pending”.</li>
         <li>Card: Montse’s card in the Tiny Heroes Figma with the DS text styles and colours (355:191, 27/11): name Bold 52, scientific name 3XL/SemiBold, description XL/SemiBold, «Rotate» 2XL/SemiBold; color/neutral/900 and /600. The Arabic card (355:223) is not updated yet: it keeps its sizes (mirrored) with the same DS colours.</li>
         <li>Card texts: names from slide 43, descriptions from the 60 % MB (termite: styleframe). Most are longer than the 160-character limit, so long descriptions get a slightly smaller size to fit the card.</li>
@@ -395,7 +415,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <li>Language: turning the viewer marks the language on that side, as in Toolbar Camera. It is selected with the shutter («Press the shutter to select» and the arrow appear once marked, as in Toolbar Camera), or by tapping the language button: touch screen (Montse, 27/11). Unselected buttons: brand/950 at 25 % (Montse, 30/11).</li>
         <li>Arabic texts of the cards and instructions are draft translations.</li>
         <li>RFID: enters in English (profile language, placeholder). Where the reader is and whether there is an on-screen cue are open.</li>
-        <li>Return-to-language icon: Montse’s Restart tab from Toolbar Camera, bottom left, in WR2 colours (Montse, 30/11, Figma 456:1227): Gallery/brand/700 at 90 % inside a frame at 55 %, icon and text gallery-accent/50, half off the left edge.</li>
+        <li>Return-to-language icon: Montse’s Restart tab from Toolbar Camera, bottom left, in WR2 colours (Montse, 30/11, Figma 456:1227): Gallery/gallery-accent/600 #4E6C4E (the gallery green 600, Montse 30/11) at 90 % inside a frame at 55 %, icon and text gallery-accent/50, half off the left edge.</li>
         <li>Inactivity: 30 s without moving the viewer goes back to the language screen, without warning (MB). Off by default.</li>
       </ul>
       <h3>Open points in the deck</h3>
@@ -431,7 +451,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 
   // ===== tiempos y distancias (provisionales salvo los del MB) =====
   const T = { idle: 30000 };   // idle: 30 s (MB). Sin espera para elegir: solo el pulsador (Montse, 27/11)
-  const R_DETECT = 78, R_CLOSE = 170;
+  const R_DETECT = 50, R_CLOSE = 170;   // zona de detección del Toolbar (TOL 50, Montse 23/11); antes 78 con el aro grande
   const MAXH = 418;                               // alto de la card del Figma; si no cabe, se reduce la descripción y luego crece (provisional)             // px de pantalla: punto dentro de la lente · distancia para cerrar la ficha (provisional)
 
   // ===== visores: tramo del relieve que cubre cada uno, límites de giro (EM brief 60 %) y texto de instrucción (MB 60 %) =====
@@ -806,6 +826,21 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const initSel = (sel, val) => { sel.value = val; };
   const viewerSel = $('viewerV'); initSel(viewerSel, viewerKey);
   viewerSel.addEventListener('change', () => setViewer(viewerSel.value));
+  // color de los puntos (variable «Dots»): «Toolbar» = el punto azul del Toolbar tal cual (Montse, 30/11); el resto, el mismo punto en colores WR2
+  const DOTS = {
+    toolbar: ['#5CC8FF', '#FFFFFF 0, #EAFBFF 30%, #93DEFF 62%, #2FA6FF 100%', 'rgba(160,228,255,.95)', 'rgba(40,150,255,.6)'],
+    aqua:  ['#53BDD9', '#FFFFFF 0, #C9E7EF 30%, #9AD3E6 62%, #39B8D8 100%', 'rgba(154,211,230,.95)', 'rgba(57,184,216,.6)'],
+    mint:  ['#CAE2CA', '#FFFFFF 0, #EFFAEF 30%, #CAE2CA 62%, #8BA78C 100%', 'rgba(239,250,239,.95)', 'rgba(202,226,202,.6)'],
+    sage:  ['#8BA78C', '#FFFFFF 0, #CAE2CA 30%, #8BA78C 62%, #6C896C 100%', 'rgba(202,226,202,.9)', 'rgba(139,167,140,.6)'],
+    green: ['#6C896C', '#EFFAEF 0, #8BA78C 30%, #6C896C 62%, #4E6C4E 100%', 'rgba(139,167,140,.9)', 'rgba(78,108,78,.6)'],
+    teal:  ['#3694AE', '#FFFFFF 0, #C9E7EF 30%, #3694AE 62%, #257286 100%', 'rgba(201,231,239,.9)', 'rgba(37,114,134,.6)'],
+    white: ['#FFFFFF', '#FFFFFF 0, #FFFFFF 30%, #F4F4F4 62%, #E2E2E2 100%', 'rgba(255,255,255,.95)', 'rgba(255,255,255,.55)']
+  };
+  const dotSel = $('dotV'); let DOT = (v => DOTS[v] ? v : 'toolbar')(store.get('dots2', 'toolbar'));
+  const applyDot = () => { const d = DOTS[DOT]; screen.style.setProperty('--dot', d[0]); screen.style.setProperty('--dotFill', 'radial-gradient(circle, ' + d[1] + ')');
+    screen.style.setProperty('--dotHalo', '0 0 8px 2px ' + d[2] + ', 0 0 24px 9px ' + d[3]); };
+  initSel(dotSel, DOT); applyDot();
+  dotSel.addEventListener('change', () => { DOT = dotSel.value; store.set('dots2', DOT); applyDot(); });
   const idleSel = $('idleV'); initSel(idleSel, IDLE);
   idleSel.addEventListener('change', () => { IDLE = idleSel.value; store.set('idle', IDLE); lastMove = performance.now(); });
   // idioma en óvalos (fijo desde el 30/11; en el Toolbar, hexágonos); empiezan a la derecha y van en el sentido del reloj, como el hexágono
@@ -873,7 +908,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     let best = 0, bd = 1e9;
     VR.spots.forEach(n => {
       const q = toScreen(SPOTS[n]), el = spotEls[n];
-      el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)';
+      el.style.translate = q.x.toFixed(1) + 'px ' + q.y.toFixed(1) + 'px';   // con «translate» y no «transform»: así el «scale» del pop y del punto visto escala el punto en su sitio (antes lo desplazaba; Montse, 30/11: «cuando reconoce el punto, se mueve»)
       if (!live) return;
       const d = Math.hypot(q.x - W / 2, q.y - H / 2);
       if (n === reSkip) { if (d > R_DETECT + 16) reSkip = 0; return; }   // la ficha recién cerrada no se vuelve a detectar hasta salir de ella
@@ -900,7 +935,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     // carga: el arco se llena (en accent/default; blanco al vaciarse), el aro blanco baja al 30 % mientras carga, la lente se aclara
     // y el visor se encoge un 5 %; al llenarse, un latido (Toolbar)
     const f = easeIO(p);
-    arc.setAttribute('stroke-dasharray', (2 * Math.PI * 107 * p).toFixed(1) + ' 999');
+    arc.setAttribute('stroke-dasharray', (2 * Math.PI * 74.55 * p).toFixed(1) + ' 999');
     arc.style.opacity = p > 0 ? '1' : '0';
     arc.style.stroke = engaged || done ? '#cae2ca' : '#fff';   // accent/default (Montse, 30/11, Figma 456:1218)
     const wantTrack = (engaged || p > 0) && !done ? .3 : 1;
@@ -911,7 +946,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (phase === 'search') lens.style.opacity = (1 - .85 * f).toFixed(3); else lens.style.opacity = '';
     // «Press the shutter» y flecha al botón; en la ficha, su píldora (por CSS) y la flecha arriba a la izquierda
     const rdy = live && done;
-    readyEl.classList.toggle('on', rdy);
+    readyEl.classList.toggle('on', rdy); screen.classList.toggle('rdy', rdy || busy === 'flash');   // tampoco vuelven durante el flash
     if (rdy || !live) $('nopeLayer').classList.remove('on');
     const aon = rdy || phase === 'card';
     btnArrow.classList.toggle('on', aon);
