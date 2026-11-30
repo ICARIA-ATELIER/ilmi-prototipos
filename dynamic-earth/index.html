@@ -287,12 +287,17 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #fact{position:absolute;left:1100px;width:760px;z-index:3;background:#fff;color:var(--g1);border:4px solid var(--g1);border-radius:0 40px 40px 40px;padding:24px 34px 28px;box-shadow:0 6px 14px rgba(0,0,0,.18);animation:cardin .6s ease-out}
 #fact b{display:inline-block;background:var(--g1);color:#fff;border-radius:99px;padding:6px 18px;font-size:20px;line-height:26px;font-weight:var(--fw-bold);letter-spacing:2px;text-transform:uppercase}
 #fact span{display:block;margin-top:12px;font-size:24px;line-height:30px;font-weight:var(--fw-medium)}
+/* v2.5: el fun fact entra cuando se ve la fumarola, con un pulso de halo (una sola vez, sin parpadeo) */
+#fact{animation:factin .7s cubic-bezier(.2,.9,.3,1.2) both, facthalo 1.6s .5s ease-out 1}
+@keyframes factin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes facthalo{0%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 0 rgba(38,38,38,.45)}100%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 26px rgba(38,38,38,0)}}
+@media (prefers-reduced-motion:reduce){#fact{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v2.4 of 30/11 (client review texts), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
+    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.1 of 30/11 (heat diagram: forest split, the Earth turns to an ocean ridge + hydrothermal vents), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Forward →</button></span>
@@ -367,35 +372,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   </div>
 
   <div class="overlay card" id="motor" hidden>
-<svg viewBox="0 -165 1500 775" role="img" aria-label="Animation: heat from inside the Earth rises, pulls two plates apart and splits the forest that grew on them">
-  <defs>
-    <radialGradient id="core" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d4d4d4"/><stop offset="1" stop-color="#8c8c8c"/></radialGradient>
-    <radialGradient id="mantle" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#6e6e6e"/><stop offset=".6" stop-color="#545454"/><stop offset="1" stop-color="#3c3c3c"/></radialGradient>
-    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffffff"/></marker>
-    <marker id="arc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a8a8"/></marker>
-    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffffff"/></marker>
-  </defs>
-  <path d="M150 600 A600 600 0 0 1 1350 600 Z" fill="url(#mantle)"/>
-  <path d="M520 600 A230 230 0 0 1 980 600 Z" fill="url(#core)"/>
-  <path class="flow" d="M750 365 L750 70" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="14 26" marker-end="url(#ar)"/>
-  <path class="flow" d="M735 62 Q 500 80 350 250" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#ar)"/>
-  <path class="flow" d="M765 62 Q 1000 80 1150 250" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#ar)"/>
-  <path class="flow" d="M330 290 Q 340 460 545 500" fill="none" stroke="#a8a8a8" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#arc)"/>
-  <path class="flow" d="M1170 290 Q 1160 460 955 500" fill="none" stroke="#a8a8a8" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#arc)"/>
-  <path d="M645.8 9.1 A600 600 0 0 1 854.2 9.1" fill="none" stroke="#cfcfcf" stroke-width="28"><animate attributeName="stroke" values="#cfcfcf;#ffffff;#cfcfcf" dur="1.6s" repeatCount="indefinite"/></path>
-  <path d="M645.8 9.1 A600 600 0 0 1 854.2 9.1" fill="none" stroke="#ffffff" stroke-width="10" transform="translate(0 -10)" opacity="0"><animate attributeName="opacity" values="0;0;.2;1;1" keyTimes="0;.18;.45;.95;1" dur="10s" repeatCount="indefinite"/></path>
-  <g><animateTransform attributeName="transform" type="rotate" values="0 750 600;0 750 600;-9 750 600;-9 750 600" keyTimes="0;.18;.8;1" dur="10s" repeatCount="indefinite"/><path d="M150 600 A600 600 0 0 1 750 0" fill="none" stroke="#b8b8b8" stroke-width="28"/><path d="M651.0 8.2 A600 600 0 0 1 750 0" fill="none" stroke="#9a9a9a" stroke-width="9" transform="translate(0 -11)"/><g transform="rotate(-1.3 750 600) translate(750 -14) scale(1.00)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#d0d0d0"/></g><g transform="rotate(-3.3 750 600) translate(750 -14) scale(0.80)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#bcbcbc"/></g><g transform="rotate(-5.2 750 600) translate(750 -14) scale(1.10)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#e0e0e0"/></g><g transform="rotate(-7.4 750 600) translate(750 -14) scale(0.85)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#d0d0d0"/></g></g><g><animateTransform attributeName="transform" type="rotate" values="0 750 600;0 750 600;9 750 600;9 750 600" keyTimes="0;.18;.8;1" dur="10s" repeatCount="indefinite"/><path d="M750 0 A600 600 0 0 1 1350 600" fill="none" stroke="#a3a3a3" stroke-width="28"/><path d="M750 0 A600 600 0 0 1 849.0 8.2" fill="none" stroke="#9a9a9a" stroke-width="9" transform="translate(0 -11)"/><g transform="rotate(1.3 750 600) translate(750 -14) scale(1.00)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#d0d0d0"/></g><g transform="rotate(3.3 750 600) translate(750 -14) scale(0.80)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#bcbcbc"/></g><g transform="rotate(5.2 750 600) translate(750 -14) scale(1.10)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#e0e0e0"/></g><g transform="rotate(7.4 750 600) translate(750 -14) scale(0.85)"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="#d0d0d0"/></g></g>
-  <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.18;.45;.95;1" dur="10s" repeatCount="indefinite"/><path d="M690 -92 L560 -74" stroke="#ffffff" stroke-width="5" marker-end="url(#arw)"/><path d="M810 -92 L940 -74" stroke="#ffffff" stroke-width="5" marker-end="url(#arw)"/></g>
-  <g style="font-family:var(--font-label)" font-size="50" fill="#ffffff">
-    <text x="750" y="560" text-anchor="middle" fill="#1c1c1c" font-weight="700"><tspan data-tx="svgCore"></tspan></text>
-    <text x="772" y="300" fill="#ffffff" font-weight="700"><tspan data-tx="svgRises"></tspan></text>
-    <text x="470" y="390" text-anchor="middle" fill="#c4c4c4"><tspan data-tx="svgSinks1"></tspan><tspan x="470" dy="58" data-tx="svgSinks2"></tspan></text>
-    <text x="250" y="150" text-anchor="end"><tspan data-tx="svgPlate"></tspan></text><text x="1250" y="150"><tspan data-tx="svgPlate"></tspan></text>
-    <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgForest1"></tspan><animate attributeName="opacity" values="1;1;0;0;0" keyTimes="0;.18;.45;.95;1" dur="10s" repeatCount="indefinite"/></text>
-    <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgForest2"></tspan><animate attributeName="opacity" values="0;0;0;1;1" keyTimes="0;.18;.45;.95;1" dur="10s" repeatCount="indefinite"/></text>
-    <text x="750" y="50" text-anchor="middle" font-size="38" fill="#e6e6e6" opacity="0"><tspan data-tx="svgCrust"></tspan><animate attributeName="opacity" values="0;0;.3;1;1" keyTimes="0;.18;.45;.95;1" dur="10s" repeatCount="indefinite"/></text>
-  </g>
-</svg>
+<!-- v2.5: el diagrama del calor + fumarolas lo genera heatSVG() (ver script) -->
   </div>
 
   <div id="fact" hidden><b data-tx="funFactLabel"></b><span data-tx="funFact"></span></div>
@@ -481,7 +458,7 @@ const $ = id => document.getElementById(id);
 const KEY = 'proto-wr1-406';              // localStorage prefix
 
 // ===== Timings (ms). Copied from prototype v3; none is fixed by a design yet: ALL PROVISIONAL =====
-const T = { introPlates: 6000, introHeat: 10000, introAsk: 9000, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishPangaea: 3000, finishMsg: 5200, finishRead: 6000,
+const T = { introPlates: 6000, introHeat: 10000 /* sin uso desde v2.5 */, heatP1: 7000, heatRot: 2600, heatOpen: 2600, heatZoom: 1600, heatP2: 9000, heatBack: 1000, heatFact: 0.55 /* fracción de heatP2 */, introAsk: 9000, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishPangaea: 3000, finishMsg: 5200, finishRead: 6000,
   tlAutoplay: 1600, tlSpeed: 20 /* Ma per second */, tlStop: 6000, tlEndToEnd: 12000, compareSpeed: 140 /* Ma per second */, redSeaReturn: 45000, rsReturn: 3000, idle: 120000, toastFit: 2800, toast: 3200, compareHighlight: 4000 };
 
 // ===== Texts (English only for now). Edit here. =====
@@ -491,8 +468,8 @@ const TX = {
   motorBubble: "Earth's crust is made of giant tectonic plates", motorBubbleS: 'Scientists named them and control their movement - a few centimeters a year.', whatMoves: 'What moves them?',
   motorTitle: 'Heat from deep inside Earth drives their motion', motorTitleS: 'Where plates pull apart, magma rises and creates new seafloor.',
   funFactLabel: 'Fun fact', funFact: 'As magma rises and cools below the seabed, it heats seawater and powers hydrothermal vents.', continue: 'Continue',
-  svgCore: 'Very hot core', svgRises: 'Hot rock rises', svgSinks1: 'It cools', svgSinks2: 'and sinks', svgPlate: 'Plate',
-  svgForest1: 'One single forest', svgForest2: 'The same forest, now on two continents', svgCrust: 'New crust and vents',
+  svgCore: 'Very hot core', svgRises: 'Hot rock rises' /* sin uso desde v2.6 */, svgRises1: 'Hot rock', svgRises2: 'rises', svgSinks1: 'It cools', svgSinks2: 'and sinks', svgPlate: 'Plate' /* sin uso desde v2.6 */, svgCont: 'Continent', svgIslands: 'Islands', svgMount: 'Mountains', svgSlab1: 'Old seafloor', svgSlab2: 'sinks', svgOcean1: 'Ocean', svgOcean2: 'floor',
+  svgForest1: 'One single forest', svgForest2: 'The same forest,', svgForest3: 'now on two continents', svgOceanic: 'Two ocean plates move apart', svgForest4: 'Same forest,', svgForest5: 'two continents', svgCrust: 'New seafloor', svgSeep1: 'Cold seawater', svgSeep2: 'seeps in', svgMagma: 'Magma', svgVent: 'Hydrothermal vent',
   askTitle: 'Continents were once joined together', askP: 'Scientists work it out by comparing evidence found on places separated by oceans.',
   ask1: 'Same fossils', ask1s: 'The same animal or plant, on both sides.', ask2: 'Same rocks', ask2s: 'The same mountain range, cut by the sea.',
   ask3: 'Coastlines that fit', ask3s: 'Like two pieces of a puzzle.', findEvidence: "Let's find evidence",
@@ -548,7 +525,7 @@ const ORDER = [['attract','1 · Idle (wristband or tap)'],['motor','2 · Intro �
 // Review hint for each screen
 const HINT = {
   attract: '<b>Tap anywhere</b> to start (in the museum, scanning the wristband also works). Idle screen still to be defined: for now it follows the other ILMI prototypes.',
-  motor: 'Intro 1 and 2 of 3: the plates (real boundaries, PB2002; names with the <b>Plate names</b> selector). <b>Tap "What moves them?"</b>, then the heat diagram: <b>Continue</b>. The globe can be turned on every intro screen.',
+  motor: 'Intro 1 and 2 of 3: the plates (real boundaries, PB2002; names with the <b>Plate names</b> selector). <b>Tap "What moves them?"</b>, then the heat diagram (the forest splits into two continents, the Earth turns to a ridge between two ocean plates, zoom into its hydrothermal vents; the fun fact appears with the vents): <b>Continue</b>. The globe can be turned on every intro screen.',
   ask: 'Intro 3 of 3: how scientists know. <b>Tap "Let\'s find evidence"</b>.',
   evid: '<b>Tap the glowing markers on the globe</b> (drag to turn it). Each clue lights up its sites in its colour and opens its card. All 5 are needed; then <b>Rebuild Pangaea</b>. After ' + T.evidHelp/1000 + ' s without a touch the globe turns to a clue not seen yet.',
   puzle: '<b>Drag the glowing piece</b> along the arrow to its outline. 7 moves, one continent at a time: South America, Arabia, North America (with Greenland), Europe, India, Antarctica, Australia. A hand shows the gesture on the first piece, and again after ' + T.puzzleHelp/1000 + ' s without success. At the end it moves on by itself.',
@@ -558,6 +535,141 @@ const HINT = {
 const V = { idle: 'off', tips: 'off', names: 'off' };
 try { V.idle = localStorage.getItem(KEY + '-idle') === 'on' ? 'on' : 'off'; V.tips = localStorage.getItem(KEY + '-tips') === 'on' ? 'on' : 'off'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; } catch (e) {}
 let paused = false;
+
+// ===== v2.5: diagrama del calor (fase 1, la de siempre) + zoom a la dorsal + fumarola hidrotermal (fase 2). Grises estrictos =====
+function heatSVG(){
+  const P1=T.heatP1+T.heatRot+T.heatOpen,Z=T.heatZoom,P2=T.heatP2,BK=T.heatBack,D=P1+Z+P2,ds=(D/1000).toFixed(2)+'s';
+  const f=x=>+x.toFixed(5), a=P1/D, b=(P1+Z)/D, m=a+(b-a)*.45, e=(D-BK)/D, E=1e-4;
+  const q=k=>f(b+k*P2/D);
+  const kf=(vals,kts)=>{const K=kts.map(k=>f(k*a)),V=vals.slice();K.push(f(b),f(b+E),1);V.push(V[V.length-1],vals[0],vals[0]);return `values="${V.join(';')}" keyTimes="${K.join(';')}" dur="${ds}" repeatCount="indefinite"`;};
+  const an=(attr,vals,kts)=>`<animate attributeName="${attr}" ${kf(vals,kts)}/>`;
+  const show=(k0,k1)=>`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${q(k0)};${q(k1)};1" dur="${ds}" repeatCount="indefinite"/>`;
+  // geometría del corte: ángulo t en grados desde la vertical (negativo a la izquierda), radio r desde el centro (750,600)
+  const R=Math.PI/180, pt=(t,r)=>(750+r*Math.sin(t*R)).toFixed(1)+' '+(600-r*Math.cos(t*R)).toFixed(1);
+  const arc=(t1,t2,r)=>`M${pt(t1,r)} A${r} ${r} 0 0 ${t2>t1?1:0} ${pt(t2,r)}`;
+  const band=(t1,t2,r1,r2)=>`M${pt(t1,r1)} A${r1} ${r1} 0 0 1 ${pt(t2,r1)} L${pt(t2,r2)} A${r2} ${r2} 0 0 0 ${pt(t1,r2)}Z`;
+  const TL=-35, TR=35, DL=8;                       // rift continental (izq.), dorsal oceánica (dcha.), apertura en grados
+  const CI=584, CO=622, OI=591, OO=607, WO=640;     // corteza continental (gruesa), oceánica (fina), techo del mar
+  const rotT=s=>`<animateTransform attributeName="transform" type="rotate" ${kf(['0 750 600','0 750 600',s+' 750 600',s+' 750 600'],[0,.18,.8,1])}/>`;
+  const tree=(t,s,c)=>`<g transform="rotate(${t} 750 600) translate(750 ${600-CO+4}) scale(${s})"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="${c}"/></g>`;
+  const trees=(sg)=>[[1.5,1,'#d0d0d0'],[3.5,.8,'#bcbcbc'],[5.5,1.1,'#e0e0e0'],[7.5,.85,'#d0d0d0']].map(x=>tree((TL+sg*x[0]).toFixed(1),x[1].toFixed(2),x[2])).join('');
+  const flowW=(d,w)=>`<path class="flow" d="${d}" fill="none" stroke="#ffffff" stroke-width="${w}" stroke-dasharray="14 26" marker-end="url(#ar)"/>`;
+  const flowG=(d)=>`<path class="flow" d="${d}" fill="none" stroke="#a8a8a8" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#arc)"/>`;
+  const fadeIn=an('opacity',[0,0,.3,1,1],[0,.18,.45,.95,1]);
+  const moveArrows=an('opacity',[0,0,1,1,0],[0,.18,.45,.95,1]);
+  const pulse=`<animate attributeName="fill" values="#cfcfcf;#ffffff;#cfcfcf" dur="1.6s" repeatCount="indefinite"/>`;
+  const rtext=(t,r,key,extra)=>{const [x,y]=pt(t,r).split(' ');return `<text x="${x}" y="${y}" text-anchor="middle" transform="rotate(${t} ${x} ${y})" ${extra||''}><tspan data-tx="${key}"></tspan>`;};
+  // zoom: centro de la dorsal ya abierta, se endereza y se amplía
+  const ZC=pt(TR+DL/2,OO).split(' ').map(Number), ZS=6, ZR=-(TR+DL/2);
+  const zk=`keyTimes="0;${f(a)};${f(b)};${f(b+E)};1" calcMode="spline" keySplines="0 0 1 1;.6 0 .3 1;0 0 1 1;0 0 1 1" dur="${ds}" repeatCount="indefinite"`;
+  const puff=(x,y,r0,r1,dx,rise,dur,i,n)=>{const bg=(-i*dur/n).toFixed(2);return `<circle cx="${x}" cy="${y}" r="${r0}" fill="#262626"><animate attributeName="cy" values="${y};${y-rise}" dur="${dur}s" begin="${bg}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x+dx}" dur="${dur}s" begin="${bg}s" repeatCount="indefinite"/><animate attributeName="r" values="${r0};${r1}" dur="${dur}s" begin="${bg}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".95;.8;0" dur="${dur}s" begin="${bg}s" repeatCount="indefinite"/></circle>`;};
+  let plume='';for(let i=0;i<12;i++)plume+=puff(750,246,18,78,(i%3-1)*16+36+i*3,340,3.6,i,12);
+  for(let i=0;i<5;i++)plume+=puff(716,262,8,34,-18-i*3,200,3,i,5);
+  for(let i=0;i<5;i++)plume+=puff(788,266,8,32,-8+i*2,190,2.8,i,5);
+  return `<svg id="heatSvg" viewBox="0 -165 1500 775" role="img" aria-label="Animation: heat from inside the Earth rises and pulls two plates apart. First a continent splits and the forest that grew on it ends up on two continents. Then the Earth turns to a place where two ocean plates move apart and new seafloor appears. Then a close-up of that ridge: cold seawater seeps into cracks, magma heats it and it gushes out of short hydrothermal vent chimneys">
+  <defs>
+    <radialGradient id="core" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d4d4d4"/><stop offset="1" stop-color="#8c8c8c"/></radialGradient>
+    <radialGradient id="mantle" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#6e6e6e"/><stop offset=".6" stop-color="#545454"/><stop offset="1" stop-color="#3c3c3c"/></radialGradient>
+    <radialGradient id="magma" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e2e2e2"/><stop offset="1" stop-color="#b4b4b4"/></radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c7c7c"/><stop offset="1" stop-color="#686868"/></linearGradient>
+    <filter id="smoke" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <clipPath id="clip2"><rect x="0" y="-165" width="1500" height="775" rx="44"/></clipPath>
+    <radialGradient id="mantle2" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#7c7c7c"/><stop offset=".5" stop-color="#565656"/><stop offset="1" stop-color="#3a3a3a"/></radialGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffffff"/></marker>
+    <marker id="arc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a8a8"/></marker>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffffff"/></marker>
+    <marker id="ard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#262626"/></marker>
+  </defs>
+  <g id="hp1" clip-path="url(#clip2)"><animate attributeName="opacity" values="1;1;1;0;0;0;1" keyTimes="0;${f(a)};${f(m)};${f(b)};${f(e)};${f((e+1)/2)};1" dur="${ds}" repeatCount="indefinite"/>
+  <g transform="translate(750 0)"><animateTransform attributeName="transform" type="translate" values="750 0;750 0;750 300;750 0;750 0" ${zk}/>
+  <g><animateTransform attributeName="transform" type="scale" values="1;1;6;1;1" ${zk}/>
+  <g transform="translate(-750 0)">
+  ${(()=>{
+    // tiempos: a1 = fin de la animación del bosque, a2 = fin del giro, a = fin de la apertura de la dorsal (empieza el zoom)
+    const a1=T.heatP1/D, a2=(T.heatP1+T.heatRot)/D;
+    const ks=k=>f(k*a1);
+    // animación en la escala del bosque (keyTimes 0-1 sobre heatP1, los mismos de la v2.4); se mantiene y vuelve al inicio oculta
+    const an1=(attr,vals,kts)=>`<animate attributeName="${attr}" values="${vals.concat([vals[vals.length-1],vals[0],vals[0]]).join(';')}" keyTimes="${kts.map(ks).concat([f(b),f(b+E),1]).join(';')}" dur="${ds}" repeatCount="indefinite"/>`;
+    const full=(attr,vals,kts)=>`<animate attributeName="${attr}" values="${vals.join(';')}" keyTimes="${kts.map(f).join(';')}" dur="${ds}" repeatCount="indefinite"/>`;
+    const rot=(vals,kts,spl)=>`<animateTransform attributeName="transform" type="rotate" values="${vals.map(v=>v+' 750 600').join(';')}" keyTimes="${kts.map(f).join(';')}" ${spl?`calcMode="spline" keySplines="${spl}"`:''} dur="${ds}" repeatCount="indefinite"/>`;
+    const Rd=Math.PI/180, pp=(t,r)=>(750+r*Math.sin(t*Rd)).toFixed(1)+' '+(600-r*Math.cos(t*Rd)).toFixed(1);
+    const bd=(t1,t2,r1,r2)=>`M${pp(t1,r1)} A${r1} ${r1} 0 0 1 ${pp(t2,r1)} L${pp(t2,r2)} A${r2} ${r2} 0 0 0 ${pp(t1,r2)}Z`;
+    const ar=(t1,t2,r)=>`M${pp(t1,r)} A${r} ${r} 0 0 1 ${pp(t2,r)}`;
+    // corteza continental: gruesa y clara. Corteza oceánica: fina y oscura, con el mar encima
+    const cont=(t1,t2,c)=>`<path d="${bd(t1,t2,584,618)}" fill="${c}"/><path d="${ar(t1,t2,615)}" fill="none" stroke="#e2e2e2" stroke-width="5"/>`;
+    const ocean=(t1,t2)=>`<path d="${bd(t1,t2,588,600)}" fill="#5a5a5a"/><path d="${ar(t1,t2,599)}" fill="none" stroke="#a0a0a0" stroke-width="3"/><path d="${bd(t1,t2,601,610)}" fill="#858585"/><path d="${ar(t1,t2,610)}" fill="none" stroke="#c4c4c4" stroke-width="3"/>`;
+    const tree=(t,s,c)=>`<g transform="rotate(${t} 750 600) translate(750 -18) scale(${s})"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="${c}"/></g>`;
+    const trees=sg=>[[1.3,'1.00','#d0d0d0'],[3.3,'0.80','#bcbcbc'],[5.2,'1.10','#e0e0e0'],[7.4,'0.85','#d0d0d0']].map(x=>tree(sg*x[0],x[1],x[2])).join('');
+    const RIDGE=100, TURN=-(RIDGE+9);            // la dorsal oceánica está a 100° del bosque; tras separarse las placas queda a 109°
+    // grupos de placas. L: a la izquierda del bosque. M: entre el bosque y la dorsal. N: al otro lado de la dorsal
+    const kL=rot([0,0,-9,-9,0,0],[0,ks(.18),ks(.8),b,b+E,1]);
+    const kM=rot([0,0,9,9,4,4,0,0],[0,ks(.18),ks(.8),a2,a,b,b+E,1]);
+    const kN=rot([0,0,9,9,14,14,0,0],[0,ks(.18),ks(.8),a2,a,b,b+E,1]);
+    const pulse=`<animate attributeName="fill" values="#cfcfcf;#ffffff;#cfcfcf" dur="1.6s" repeatCount="indefinite"/>`;
+    return `
+  <clipPath id="half"><rect x="-200" y="-400" width="1900" height="1000"/></clipPath>
+  <path d="M150 600 A600 600 0 0 1 1350 600 Z" fill="url(#mantle)"/>
+  <path d="M520 600 A230 230 0 0 1 980 600 Z" fill="url(#core)"/>
+  <path class="flow" d="M750 365 L750 70" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+  <path class="flow" d="M735 62 Q 500 80 350 250" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+  <path class="flow" d="M765 62 Q 1000 80 1150 250" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+  <path class="flow" d="M330 290 Q 340 460 545 500" fill="none" stroke="#a8a8a8" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#arc)"/>
+  <path class="flow" d="M1170 290 Q 1160 460 955 500" fill="none" stroke="#a8a8a8" stroke-width="6" stroke-dasharray="14 26" marker-end="url(#arc)"/>
+  <!-- anillo de placas: gira entero para llevar la dorsal oceánica arriba -->
+  <g clip-path="url(#half)"><g>${rot([0,0,TURN,TURN,0,0],[0,a1,a2,b,b+E,1],'0 0 1 1;.5 0 .3 1;0 0 1 1;0 0 1 1;0 0 1 1')}
+    <!-- corteza nueva: en la grieta del continente y en la dorsal oceánica -->
+    <path d="${bd(-10,10,586,614)}" fill="#cfcfcf">${pulse}</path>
+    <path d="${ar(-10,10,610)}" fill="none" stroke="#ffffff" stroke-width="10" opacity="0">${an1('opacity',[0,0,.2,1,1],[0,.18,.45,.95,1])}</path>
+    <path d="${bd(RIDGE+2,RIDGE+16,588,600)}" fill="#cfcfcf">${pulse}</path><path d="${bd(RIDGE+2,RIDGE+16,601,610)}" fill="#858585"/>
+    <g>${kL}${ocean(-200,-50)}${cont(-50,0,'#b8b8b8')}${trees(-1)}</g>
+    <g>${kN}${ocean(RIDGE,145)}${cont(145,200,'#b0b0b0')}</g>
+    <g>${kM}${cont(0,32,'#a3a3a3')}${ocean(32,RIDGE)}${trees(1)}</g>
+  </g></g>
+  <!-- flechas de separación: primero sobre el bosque y luego sobre la dorsal -->
+  <g opacity="0">${full('opacity',[0,0,1,1,0,0,1,1,0,0],[0,ks(.18),ks(.45),ks(.95),a1,a2,a2+(a-a2)*.5,b,b+E,1])}<path d="M690 -92 L560 -74" stroke="#ffffff" stroke-width="5" marker-end="url(#arw)"/><path d="M810 -92 L940 -74" stroke="#ffffff" stroke-width="5" marker-end="url(#arw)"/></g>
+  <g style="font-family:var(--font-label)" font-size="50" fill="#ffffff"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;${f(a)};${f(a+(b-a)*.3)};${f((e+1)/2)};1" dur="${ds}" repeatCount="indefinite"/>
+    <text x="750" y="560" text-anchor="middle" fill="#1c1c1c" font-weight="700"><tspan data-tx="svgCore"></tspan></text>
+    <text x="772" y="300" fill="#ffffff" font-weight="700"><tspan data-tx="svgRises"></tspan></text>
+    <text x="470" y="390" text-anchor="middle" fill="#c4c4c4"><tspan data-tx="svgSinks1"></tspan><tspan x="470" dy="58" data-tx="svgSinks2"></tspan></text>
+    <text x="250" y="150" text-anchor="end"><tspan data-tx="svgPlate"></tspan></text><text x="1250" y="150"><tspan data-tx="svgPlate"></tspan></text>
+    <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgForest1"></tspan>${full('opacity',[1,1,0,0,1,1],[0,ks(.18),ks(.45),b,b+E,1])}</text>
+    <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgForest2"></tspan> <tspan data-tx="svgForest3"></tspan>${full('opacity',[0,0,1,1,0,0],[0,ks(.45),ks(.95),a1,a1+(a2-a1)*.3,1])}</text>
+    <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgOceanic"></tspan>${full('opacity',[0,0,1,1,0,0],[0,a2,a2+(a-a2)*.4,b,b+E,1])}</text>
+    <text x="750" y="50" text-anchor="middle" font-size="38" fill="#e6e6e6" opacity="0"><tspan data-tx="svgCrust"></tspan>${full('opacity',[0,0,.3,1,1,0,0,1,1,0,0],[0,ks(.18),ks(.45),ks(.95),a1,a1+(a2-a1)*.3,a2,a,b,b+E,1])}</text>
+  </g>`;})()}
+  </g></g></g></g>
+  <g id="hp2" opacity="0" clip-path="url(#clip2)"><animate attributeName="opacity" values="0;0;0;1;1;0;0" keyTimes="0;${f(a)};${f(m)};${f(b)};${f(e)};${f((e+1)/2)};1" dur="${ds}" repeatCount="indefinite"/>
+    <rect x="0" y="-165" width="1500" height="640" fill="#858585"/>
+    <g fill="none" stroke="#a0a0a0" stroke-width="3" stroke-dasharray="40 30"><path d="M0 -60 H1500"/><path d="M-30 60 H1500" stroke-dasharray="26 34"/><path d="M-10 170 H1500" stroke-dasharray="34 40"/></g>
+    <rect x="0" y="360" width="1500" height="250" fill="#3e3e3e"/>
+    <path d="M0 380 Q 375 330 640 304 L 690 318 L 810 318 L 860 304 Q 1125 330 1500 380 L1500 480 Q 1150 430 900 412 L 600 412 Q 350 430 0 480 Z" fill="#6a6a6a"/>
+    <path d="M0 380 Q 375 330 640 304 L 690 318 L 810 318 L 860 304 Q 1125 330 1500 380" fill="none" stroke="#b4b4b4" stroke-width="6"/>
+    <g fill="none" stroke="#525252" stroke-width="4" stroke-linecap="round"><path d="M330 346 L350 372 L344 392"/><path d="M470 326 L486 356 L516 378"/><path d="M1170 346 L1150 372 L1156 392"/><path d="M1030 326 L1014 356 L984 378"/><path d="M640 304 L656 336 L650 366"/><path d="M860 304 L844 336 L850 366"/></g>
+    <ellipse cx="750" cy="468" rx="235" ry="58" fill="url(#magma)"><animate attributeName="ry" values="58;62;58" dur="1.6s" repeatCount="indefinite"/></ellipse>
+    <g opacity="0">${show(.08,.2)}
+      <path class="flow" d="M210 236 C 290 330 450 396 598 418" fill="none" stroke="#262626" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ard)"/>
+      <path class="flow" d="M1290 236 C 1210 330 1050 396 902 418" fill="none" stroke="#262626" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ard)"/>
+    </g>
+    <g opacity="0">${show(.38,.5)}
+      <path class="flow" d="M640 414 C 690 392 728 360 742 308" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+      <path class="flow" d="M860 414 C 810 392 772 360 758 308" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+    </g>
+    <!-- montículo de sulfuros con un grupo de chimeneas bajas (como el TAG de la Dorsal Mesoatlántica) -->
+    <g transform="translate(750 320) scale(1.5) translate(-750 -320)">
+    <path d="M652 320 C 680 290 714 280 750 279 C 786 280 820 290 848 320 Z" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="4"/>
+    <path d="M734 284 L738 266 L735 256 L741 246 L759 246 L765 256 L762 266 L766 284 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/>
+    <path d="M706 290 L710 276 L708 266 L724 266 L722 276 L726 290 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/>
+    <path d="M778 292 L782 280 L780 270 L796 270 L794 280 L798 292 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/>
+    <g opacity="0">${show(.48,.58)}<g filter="url(#smoke)">${plume}</g></g>
+    </g>
+    <g style="font-family:var(--font-label)" font-size="50" fill="#ffffff">
+      <text x="60" y="100" opacity="0"><tspan data-tx="svgSeep1"></tspan><tspan x="60" dy="58" data-tx="svgSeep2"></tspan>${show(.1,.22)}</text>
+      <text x="750" y="486" text-anchor="middle" fill="#1c1c1c" font-weight="700" opacity="0"><tspan data-tx="svgMagma"></tspan>${show(.26,.36)}</text>
+      <text x="852" y="200" font-weight="700" opacity="0"><tspan data-tx="svgVent"></tspan>${show(.5,.6)}</text>
+    </g>
+  </g>
+</svg>`;}
+document.getElementById('motor').insertAdjacentHTML('afterbegin',heatSVG());
 document.querySelectorAll('[data-tx]').forEach(el => { const v = TX[el.dataset.tx]; if (typeof v === 'string') el.textContent = v; });
 TX.steps.forEach((s, i) => { const li = document.createElement('li'); const n = document.createElement('i'); n.textContent = i + 1; li.append(n, s); $('steps').append(li); });
 $('rsMarkT').textContent = TX.tapRedSea;
@@ -898,6 +1010,10 @@ function toast(msg,pos,ms){const el=$('toast');$('toastT').textContent=msg;el.hi
   el.style.left=clamp(x,380,1540)+'px';el.style.top=clamp(y,90,1000)+'px';clearTimeout(S.toastT);S.toastT=setTimeout(()=>el.hidden=true,ms||T.toast);}
 function setBubble(a,b){$('dock').hidden=false;$('bubble').hidden=false;$('bT').textContent=a;$('bS').textContent=b||'';$('bS').hidden=!b;}
 function showFact(){const m=$('motor'),f=$('fact');f.hidden=false;f.style.top=(m.offsetTop+m.offsetHeight+24)+'px';}
+// v2.5: la animación empieza de cero cada vez y el fun fact sale cuando se ve la fumarola (y se queda)
+function heatStart(){const s=$('heatSvg');clearTimeout(S.factT);$('fact').hidden=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.pauseAnimations();s.setCurrentTime((T.heatP1+T.heatRot+T.heatOpen+T.heatZoom+T.heatP2*.8)/1000);showFact();return;}
+  s.unpauseAnimations();s.setCurrentTime(0);S.factT=setTimeout(()=>{if(S.scene==='motor'&&S.heat)showFact();},T.heatP1+T.heatRot+T.heatOpen+T.heatZoom+T.heatP2*T.heatFact);}
 let ctaFn=null;function setCta(t,fn){$('cta').hidden=!t;$('ctaT').textContent=t||'';ctaFn=fn;}
 $('cta').addEventListener('click',()=>{if(ctaFn)ctaFn();});
 
@@ -970,13 +1086,13 @@ const LAY={intro:{x:540,y:70,s:960},intro2:{x:450,y:190,s:640},heat:{x:30,y:240,
 const HDR=TX.hdr;
 const ALLH=['attract','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
 function fullPangea(v){KEYS.forEach(k=>{S.pf[k]=S.pfTo[k]=k==='africa'?0:v;});S.gf=S.gfTo=v;S.paleo=S.paleoTo=v;S.fill=S.fillTo=v;}
-function showHeat(){clearTimeout(S.motorT);if(S.scene!=='motor')return;S.heat=true;showHint();$('motor').hidden=false;gA.rectTo=Object.assign({},LAY.intro2);setBubble(TX.motorTitle,TX.motorTitleS);showFact();introDots(1);setCta(TX.continue,()=>go('ask'));}
+function showHeat(){clearTimeout(S.motorT);if(S.scene!=='motor')return;S.heat=true;showHint();$('motor').hidden=false;gA.rectTo=Object.assign({},LAY.intro2);setBubble(TX.motorTitle,TX.motorTitleS);heatStart();introDots(1);setCta(TX.continue,()=>go('ask'));}
 function introDots(n){const d=$('dots');d.hidden=false;d.textContent='';for(let i=0;i<3;i++){const e=document.createElement('i');e.className=i<n?'ok':i===n?'now':'';d.append(e);}}
 function intro(n,ms,next){clearTimeout(S.motorT);S.introNext=next;$('introNav').hidden=false;$('skip').hidden=false;
   [...document.querySelectorAll('#introNav .bars i')].forEach((b,i)=>{b.className='';void b.offsetWidth;b.style.setProperty('--d',ms+'ms');b.className=i<n?'done':i===n&&!paused?'run':'';});
   S.motorT=setTimeout(()=>{if(!paused&&S.introNext===next){S.introNext=null;next();}},ms);}
 function setSteps(sc){const i={evid:0,puzle:1,tiempo:2,redsea:3}[sc];$('steps').hidden=sc==='attract'||sc==='redsea';[...$('steps').children].forEach((li,j)=>{li.className=i===undefined?'':j<i?'done':j===i?'now':'';});}
-function go(sc,fromHistory){clearTimeout(S.motorT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
+function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
   ALLH.forEach(id=>$(id).hidden=true);canvas.classList.toggle('dim',false);
   S.hi=null;S.sel=null;S.rotTarget=null;S.auto=false;S.done=false;gA.distTo=5.05;gA.features=false;setPlay(false);ctaFn=null;
   S.boundTo=0;S.redTo=0;S.edgeTo=0;
