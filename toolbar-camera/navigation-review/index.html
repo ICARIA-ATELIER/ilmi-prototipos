@@ -654,12 +654,6 @@ body[data-view="screen"] .screen { border-radius: 10px; }
           <option value="26" title="Summary with 26 species: rows of 9, 8 and 9, staggered (118 px). The extra ones are placeholders (30/11)">26</option>
           <option value="40" title="Maximum that fits inside the safe area with hexagons of at least 100 px (below that the name inside does not fit): 4 rows of 10, 103 px. The extra ones are placeholders (30/11)">40 (max)</option>
         </select></span>
-      <span class="ctl"><label for="counterV">Counter</label><select id="counterV" aria-label="Counter">
-          <option value="dots" title="One hollow blue dot per species; it turns into the seen-dot check when the photo is taken (25/11)">Dots</option>
-          <option value="num" title="Number of species photographed out of the total, e.g. 1/4 (25/11)">Number</option>
-          <option value="hex" title="One hexagon per species, like the card; it fills in peach with a check (25/11)">Hexagons</option>
-          <option value="none" title="No counter">None</option>
-        </select></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
       <button id="bReset" type="button">Reset</button>
       <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Client comments<span class="cp-badge" id="cbadge">0</span></button>
@@ -1434,13 +1428,11 @@ function applyVer(){VER=verSel.value==='v1'?'v1':'cur';const v1=isV1();
   buildJump();reSkip=-1;if(v1&&phase==='summary'&&!sumItems().every(it=>it.got))keepSearching();hideStill();showHint()}
 applyVer();
 verSel.addEventListener('change',()=>{store.set('version',verSel.value);applyVer()});
-const cntEl=$('counter'),cntSel=$('counterV'),NSP=SPECIES.length;
+const cntEl=$('counter'),NSP=SPECIES.length;
 cntEl.querySelector('.cnt-dots').innerHTML='<i></i>'.repeat(NSP);
 cntEl.querySelector('.cnt-hex').innerHTML=('<svg viewBox="-16 -14 32 28"><path class="hx" d="M13.5 0L6.75 11.7L-6.75 11.7L-13.5 0L-6.75 -11.7L6.75 -11.7Z"/><path class="ck" d="M-6 0.5l3.8 3.8 8-8.6"/></svg>').repeat(NSP);
 $('cntT').textContent=NSP;
-initSel(cntSel,store.get('contador','dots'),'dots');
-const applyCnt=()=>{cntEl.dataset.k=cntSel.value};applyCnt();
-cntSel.addEventListener('change',()=>{store.set('contador',cntSel.value);applyCnt()});
+cntEl.dataset.k='num';   // contador fijo en números, p. ej. 1/4 (Montse, 30/11: sin la variable «Counter»)
 let cntLast=-1;
 /* flecha hacia el botón rojo (Montse, 25/11): en «Press the shutter» (04) y en la ficha (06), siempre en ↘ como en su Figma.
    04: donde la puso ella en la página v5 (justo debajo de la punta del panel, en 960,8 × 457,8); 06: debajo a la derecha del panel alargado.
