@@ -588,6 +588,11 @@ body[data-view="screen"] .screen { border-radius: 10px; }
 #lensAmb{position:absolute;left:0;top:0;width:174px;height:174px}
 .fishLayer .fish,.lensFish .fish{visibility:hidden}
 .fishLayer.sch .fish,.lensFish.sch .fish{visibility:visible}
+/* todas las especies vistas (Montse, 30/11): «Good job!» (4XL/Bold) y debajo «You’ve seen all the species» (2XL/SemiBold);
+   el título sube 26 px para que la rejilla no cambie de sitio ni de tamaño */
+.sumSub{position:absolute;left:0;right:0;top:143px;text-align:center;color:#FFF4F0;font-size:28.26px;font-weight:600;line-height:33px;letter-spacing:-.32px;opacity:0}
+.summary.done .sumTitle{top:92px}
+.summary.done .sumSub{opacity:1}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -625,17 +630,18 @@ body[data-view="screen"] .screen { border-radius: 10px; }
           <option value="pulse" title="The panel pulses gently and the arrow moves (as before)">Pulsing</option>
         </select></span>
       <span class="ctl"><label for="endV">Ending</label><select id="endV" aria-label="Ending">
-          <option value="idle" title="After 12 s without moving the camera (with at least one photo), a photo summary ends the session, as in the WR1-103-IA01 Media Brief (25/11)">After inactivity</option>
-          <option value="notdone" title="Not completed: after 10 s without moving the camera (with at least one photo), the summary shows the species photographed so far. Choose one to see its card again, or «Keep searching»; the missing ones show a «?» (25/11)">Not completed</option>
-          <option value="all" title="Completed: when the card of the last species is closed, the summary shows all the species and «Play again», which starts again from screen 2 (25/11; screen 1 removed 30/11)">Completed</option>
+          <option value="idle" title="After 12 s without moving the camera (with at least one photo; also with a card open, counted from when it opens, 30/11), a photo summary ends the session, as in the WR1-103-IA01 Media Brief (25/11)">After inactivity</option>
+          <option value="notdone" title="Not completed: after 10 s without moving the camera (with at least one photo; also with a card open, 30/11), the summary shows the species photographed so far. Choose one to see its card again, or «Keep searching»; the missing ones show a «?» (25/11)">Not completed</option>
+          <option value="all" title="Completed: when the card of the last species is closed, the summary shows «Good job!», «You’ve seen all the species», all the species and «Play again» (30/11), which starts again from screen 2 (25/11; screen 1 removed 30/11)">Completed</option>
           <option value="none" title="No ending: the visitor keeps exploring (as before)">None</option>
         </select></span>
       <span class="ctl"><label for="sumNV">Species</label><select id="sumNV" aria-label="Species in the summary">
           <option value="4" title="The 4 species of the prototype (as until 30/11)">4</option>
-          <option value="6" title="Summary with 6 species: 2 rows of 3. The extra ones are placeholders (30/11)">6</option>
-          <option value="8" title="Summary with 8 species: 2 rows of 4. The extra ones are placeholders (30/11)">8</option>
-          <option value="18" title="Summary with 18 species: 3 rows of 6, smaller hexagons. The extra ones are placeholders (30/11)">18</option>
-          <option value="26" title="Summary with 26 species: 3 rows of 9, smaller hexagons. The extra ones are placeholders (30/11)">26</option>
+          <option value="6" title="Summary with 6 species: 2 rows of 3 (209 px). The extra ones are placeholders (30/11)">6</option>
+          <option value="8" title="Summary with 8 species: 2 rows of 4 (209 px). The extra ones are placeholders (30/11)">8</option>
+          <option value="18" title="Summary with 18 species: 3 rows of 6 (135 px). The extra ones are placeholders (30/11)">18</option>
+          <option value="26" title="Summary with 26 species: rows of 9, 8 and 9, staggered (129 px). The extra ones are placeholders (30/11)">26</option>
+          <option value="44" title="Maximum that fits with hexagons of at least 100 px (below that the photo and the name inside get too small): 4 rows of 11. The extra ones are placeholders (30/11)">44 (max)</option>
         </select></span>
       <span class="ctl"><label for="counterV">Counter</label><select id="counterV" aria-label="Counter">
           <option value="dots" title="One hollow blue dot per species; it turns into the seen-dot check when the photo is taken (25/11)">Dots</option>
@@ -763,7 +769,7 @@ body[data-view="screen"] .screen { border-radius: 10px; }
         <!-- contador de especies fotografiadas (25/11): lo rellena counterFrame() -->
         <div class="counter" id="counter" data-k="dots" aria-hidden="true"><span class="cnt-dots"></span><span class="cnt-num"><b id="cntN">0</b>/<span id="cntT">4</span></span><span class="cnt-hex"></span></div>
         <!-- resumen final (variante «Ending», 25/11): lo rellena showSummary() -->
-        <div class="summary" id="summary" aria-live="polite"><div class="sumTitle" id="sumTitle"></div><div class="sumList" id="sumList"></div><div class="sumPrompt" id="sumPrompt">Press to select</div><div class="sumBtn" id="sumBtn" role="button" tabindex="0">Keep searching</div><svg class="sumArrow" id="sumArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M3.93048 3.93059L47.5771 47.5772M3.93049 47.5772L47.5771 47.5772L47.5771 3.93059" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#EDA481"/></svg></div>
+        <div class="summary" id="summary" aria-live="polite"><div class="sumTitle" id="sumTitle"></div><div class="sumSub" id="sumSub"></div><div class="sumList" id="sumList"></div><div class="sumPrompt" id="sumPrompt">Press to select</div><div class="sumBtn" id="sumBtn" role="button" tabindex="0">Keep searching</div><svg class="sumArrow" id="sumArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M3.93048 3.93059L47.5771 47.5772M3.93049 47.5772L47.5771 47.5772L47.5771 3.93059" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#EDA481"/></svg></div>
         <!-- Restart (Figma de Montse, 24/11): el componente «Restart button» tal cual (texto en contornos) -->
         <!-- «Are you still there?» (variante v1, 26/11): lo enseña showStill() -->
         <div class="still" id="still" aria-hidden="true"><div id="stillMsg" role="alert"></div><svg class="stillRing" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="cd" id="stillCd" cx="60" cy="60" r="52"/><text id="stillN" x="60" y="62" text-anchor="middle" dominant-baseline="central">20</text></svg></div>
@@ -1022,7 +1028,13 @@ function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
 function fillCard(){const sp=SPECIES[cur]||{name:'Species '+(cur+1),sci:'Scientific name pending',desc:'Placeholder species to test the summary layout.'};/* relleno de «Species» */$('cTtl').textContent=sp.name;$('cSci').textContent=sp.sci;$('cDesc').textContent=sp.desc}
-function openCard(){readyEl.classList.remove('on');phase='card';card.classList.add('on');scene.classList.add('dark')}
+function openCard(){readyEl.classList.remove('on');phase='card';card.classList.add('on');scene.classList.add('dark');lastMoveT=performance.now()}   // la inactividad de la ficha cuenta desde que se abre
+/* inactividad con la ficha abierta (Montse, 30/11: «el periodo de inactividad es siempre»): la ficha se cierra como si se hubiera
+   pulsado (la especie cuenta como vista y empiezan las animaciones de ambiente) y sale el resumen con «Keep searching» elegido */
+function cardToSummary(){
+  if(!cardFromSum&&SPECIES[cur]){captured=true;onboarding=false;SPECIES[cur].got=true;SPECIES[cur].el.classList.add('got')}
+  cardFromSum=false;if(!fishOn)startFish();
+  showSummary(false,true)}
 function closeCard(){
   if(cardFromSum){cardFromSum=false;card.classList.remove('on');showSummary(true);return}   // ficha abierta desde el resumen: vuelve al resumen
   card.classList.remove('on');scene.classList.remove('blur','dark');
@@ -1080,10 +1092,10 @@ const HINTS={
   '03':'Animal detected: <b>hold the camera still</b> while the ring fills. It then moves to “Ready” on its own.',
   '04':'<b>Press the shutter</b>: the red button (on the right handle in View · Simulation, next to the screen in View · Screen), or the space bar.',
   '05':'Flash. The species card opens on its own.',
-  '06':'<b>Press the shutter</b> to close the card.',
+  '06':'<b>Press the shutter</b> to close the card. With Ending <b>After inactivity</b> or <b>Not completed</b>, if the camera does not move for 12 s / 10 s after the card opens, the card closes and the summary opens with <b>Keep searching</b> selected (inactivity counts always, also with a card open, 30/11).',
   '07':'No more arrows or instruction. From the first card closed on (never before), ambient animations appear at random, not related to the species photographed: a school of fish, a big fish, a small group or a jellyfish, with the fish of the attract screen (proposal; at most two at a time). <b>Find another dot</b> or reset.',
   '09':'<b>Are you still there?</b> (Version v1) It appears after 20 s without moving the camera while exploring, or 60 s with a card open (time to read). <b>Move the camera</b> (drag), touch the screen or press the shutter to go on where you were. If nobody answers in 20 s it goes back to the attract screen and the photos are cleared. The countdown ring is a proposal.',
-  '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species («Press to select» appears under it, without sliding) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) it is <b>Play again</b>: the photos are cleared and it starts again from screen 2, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. When it opens after inactivity, <b>Keep searching</b> comes already selected (tilt the camera up to choose a species). Variable <b>Species</b>: 6, 8, 18 or 26 species to test the layout; the grid fills the screen and the hexagons get smaller with more species (the extra ones are placeholders, found only with Ending Completed). Title provisional, from the client’s example (#413). Back to the attract screen after 10 s without moving.'};
+  '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species («Press to select» appears under it, without sliding) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) the title is <b>Good job!</b> with «You’ve seen all the species» under it, and the button is <b>Play again</b>: the photos are cleared and it starts again from screen 2, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. When it opens after inactivity, <b>Keep searching</b> comes already selected (tilt the camera up to choose a species). Variable <b>Species</b>: 6, 8, 18 or 26 species to test the layout; the grid fills the screen and the hexagons get smaller with more species (the extra ones are placeholders, found only with Ending Completed). Title provisional, from the client’s example (#413). Back to the attract screen after 10 s without moving.'};
 function screenOf(){
   if(phase==='idle')return '00';if(stillOn)return '09';if(phase==='lang')return langSel==='en'?'0b':langSel==='ar'?'0c':'0a';if(phase==='flash')return '05';if(phase==='card')return '06';if(phase==='closing')return '07';if(phase==='summary')return '08';
   if(done)return '04';if(wasEng)return '03';return captured?'07':'02';
@@ -1157,6 +1169,7 @@ function frame(now){
   stepSeq(dt);
   const live=phase==='explore';
   if(live&&(ending()==='idle'||ending()==='notdone')&&captured&&!wasEng&&!done&&now-lastMoveT>(ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE)){showSummary(false,true);return requestAnimationFrame(frame)}   // final por inactividad
+  if(phase==='card'&&(ending()==='idle'||ending()==='notdone')&&now-lastMoveT>(ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE)){cardToSummary();return requestAnimationFrame(frame)}   // también con la ficha abierta (30/11)
   /* detecta si el punto está dentro de la zona de detección; al que ya está detectado se le deja salir 16 px más */
   let best=-1,bd=1e9;
   if(live)SPECIES.forEach((sp,i)=>{if(sp.got&&!isV1())return;const d=Math.hypot(sp.x+tx-640,sp.y+ty-400);
@@ -1333,23 +1346,26 @@ sumNSel.addEventListener('change',()=>{store.set('sum-n',sumNSel.value);if(phase
 function sumItems(){const all=SPECIES.every(sp=>sp.got),L=SPECIES.map(sp=>({name:sp.name,got:sp.got}));
   for(let i=SPECIES.length;i<Math.max(SPECIES.length,+sumNSel.value||0);i++)L.push({name:'Species '+(i+1),got:all});return L}
 const sumFound=()=>sumItems().map((it,i)=>it.got?i:-1).filter(i=>i>=0);
-/* rejilla: con 4, la fila del Figma (220 px, separación 60, arriba en 250). Con más, el tamaño mayor que cabe entre el título y
-   «Keep searching» (x 40–1240, y 190–580) sin pasar de 220; separación 25 % del ancho; entre filas, 87 px para que quepa
-   «Press to select» debajo de la elegida sin tapar la fila de abajo; la última fila, centrada */
+/* rejilla: con 4, la fila del Figma (220 px, separación 60, arriba en 250). Con más (Montse, 30/11, «algo más así»): hexágonos
+   grandes que llenan el hueco entre el título y «Keep searching» (x 20–1260, y 190–590), sin pasar de 220; «más grandes, con
+   algo de espacio pero no tanto»: separación 8 % del ancho y 20 % del alto entre filas; las filas se reparten a partes iguales y la de más va en las filas 1, 3… (9-8-9),
+   centradas, así quedan al tresbolillo. «Press to select» va debajo de la elegida, encima de la fila siguiente */
 let SUMLAY={k:1,pos:[]};
 function sumLayout(n){
   if(n<=4){const st=(W-(n*220+(n-1)*60))/2;return{k:1,pos:[...Array(n)].map((_,i)=>({x:st+i*280,y:250}))}}
-  const AW=1200,AH=390,Y0=190,GY=87;let b=null;
-  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min(AW/(c+(c-1)*.25),(AH-(r-1)*GY)/r*220/191,220);if(!b||w>b.w+.01)b={w,c,r}}
-  const w=b.w,h=w*191/220,gx=.25*w,gy=GY,top=Y0+(AH-(b.r*h+(b.r-1)*gy))/2,pos=[];
-  for(let i=0;i<n;i++){const row=Math.floor(i/b.c),inRow=Math.min(b.c,n-row*b.c),col=i-row*b.c,st=(W-(inRow*w+(inRow-1)*gx))/2;
-    pos.push({x:st+col*(w+gx),y:top+row*(h+gy)})}
-  return{k:w/220,pos}}
+  const AW=1240,AH=400,Y0=190,GX=.08,GYR=.2;let b=null;
+  for(let r=1;r<=n;r++){const base=Math.floor(n/r),ex=n%r,rows=Array(r).fill(base),ks=[...Array(r).keys()];
+    ks.filter(i=>i%2===0).concat(ks.filter(i=>i%2===1)).slice(0,ex).forEach(i=>rows[i]++);
+    const cm=Math.max(...rows),w=Math.min(AW/(cm+(cm-1)*GX),AH/(r+(r-1)*GYR)*220/191,220);
+    if(!b||w>b.w+.01)b={w,rows}}
+  const w=b.w,h=w*191/220,gx=GX*w,gy=GYR*h,r=b.rows.length,top=Y0+(AH-(r*h+(r-1)*gy))/2,pos=[];
+  b.rows.forEach((cnt,ri)=>{const st=(W-(cnt*w+(cnt-1)*gx))/2;for(let j=0;j<cnt;j++)pos.push({x:st+j*(w+gx),y:top+ri*(h+gy)})});
+  return{k:w/220,pos,rows:b.rows}}
 function armSumBack(){clearTimeout(sumBackT);sumBackT=setTimeout(()=>{if(phase==='summary')go('00')},SUM_BACK)}
 function setSumSel(i){sumSel=i;sumEl.querySelectorAll('.sumItem').forEach((el,k)=>el.classList.toggle('sel',k===i));
   $('sumBtn').classList.toggle('sel',i===SUM_BTN);$('sumArrow').classList.toggle('on',i===SUM_BTN);   // es un aviso del disparador: lleva su flecha
   const pr=$('sumPrompt');
-  if(i>=0&&SUMLAY.pos[i]){const P=SUMLAY.pos[i],k=SUMLAY.k,x=clamp(P.x+110*k-151.5,20,W-323)+'px',y=(P.y+191*k+(k===1?25:14))+'px';   // debajo de la elegida (con 4, en 466 como en el Figma)
+  if(i>=0&&SUMLAY.pos[i]){const P=SUMLAY.pos[i],k=SUMLAY.k,x=clamp(P.x+110*k-151.5,20,W-323)+'px',y=(P.y+191*k+(k===1?25:10))+'px';   // debajo de la elegida (con 4, en 466 como en el Figma)
     if(pr.style.left!==x||pr.style.top!==y||!pr.classList.contains('on')){pr.style.transition='none';pr.classList.remove('on');pr.style.left=x;pr.style.top=y;
       void pr.offsetWidth;pr.style.transition='';pr.classList.add('on')}}   // sin deslizarse: se funde en su sitio, bajo la especie elegida
   else pr.classList.remove('on')}
@@ -1371,7 +1387,9 @@ function showSummary(keep,btn){   // btn: sale por inactividad → «Keep search
   clearTimers();seq=null;phase='summary';
   card.classList.remove('on');readyEl.classList.remove('on');scene.classList.add('blur','dark');
   const L=sumItems(),n=L.filter(it=>it.got).length;SUMLAY=sumLayout(L.length);
-  $('sumTitle').textContent='You found '+n+' species';
+  const allSeen=L.every(it=>it.got);sumEl.classList.toggle('done',allSeen);   // todas vistas (Montse, 30/11): «Good job!» + subtítulo y «Play again»
+  $('sumTitle').textContent=allSeen?'Good job!':'You found '+n+' species';
+  $('sumSub').textContent=allSeen?'You’ve seen all the species':'';
   $('sumBtn').textContent=L.every(it=>it.got)?'Play again':'Keep searching';   // «Play again» solo con todas (Montse, 25/11)   // final completado: volver a jugar (Montse, 25/11)   // provisional: del ejemplo del cliente (#413)
   $('sumList').innerHTML=L.map((sp,i)=>'<div class="sumItem'+(sp.got?'':' miss')+'" style="left:'+SUMLAY.pos[i].x.toFixed(1)+'px;top:'+SUMLAY.pos[i].y.toFixed(1)+'px;--k:'+SUMLAY.k.toFixed(4)+';--d:'+(i*Math.min(.12,1.4/L.length)).toFixed(3)+'s"><svg viewBox="0 0 220 191" aria-hidden="true"><defs><clipPath id="sumClip'+i+'"><path d="'+SUM_HEX+'"/></clipPath><linearGradient id="sumOvG'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1124" stop-opacity="0"/><stop offset=".45" stop-color="#0F1124" stop-opacity=".78"/><stop offset="1" stop-color="#0F1124" stop-opacity=".94"/></linearGradient></defs>'+(sp.got?'<image width="220" height="191" preserveAspectRatio="xMidYMid slice" clip-path="url(#sumClip'+i+')"/><rect class="sumOv" y="64" width="220" height="127" fill="url(#sumOvG'+i+')" clip-path="url(#sumClip'+i+')"/><path d="'+SUM_HEX+'" fill="none" stroke="#EDA481" stroke-width="6"/>'
       :'<path class="sumQbg" d="'+SUM_HEX+'"/><text class="sumQ" x="110" y="98" text-anchor="middle" dominant-baseline="central">?</text>')+'</svg><div class="sumName">'+sp.name+'</div></div>').join('');
