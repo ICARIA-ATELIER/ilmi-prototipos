@@ -292,19 +292,27 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 @keyframes factin{from{opacity:0;transform:translateY(24px) scale(.96)}}
 @keyframes facthalo{0%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 0 rgba(38,38,38,.45)}100%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 26px rgba(38,38,38,0)}}
 @media (prefers-reduced-motion:reduce){#fact{animation:none}}
+/* v3.2 (30/11): aviso de inactividad «Still there?», común a los prototipos ILMI (como Camera Trapping) */
+#still{position:absolute;inset:0;z-index:8;background:rgba(17,17,17,.55);display:grid;place-items:center;cursor:pointer;animation:stillin .4s ease-out}
+#still[hidden]{display:none}
+#still .box{width:760px;background:var(--g1);color:#fff;border-radius:74px 0 74px 74px;padding:52px 60px 56px;box-shadow:0 8px 20px rgba(0,0,0,.3);text-align:center}
+#still h2{margin:0 0 14px;font-family:var(--font-title);font-size:56px;line-height:64px;font-weight:var(--fw-bold);color:#fff}
+#still p{margin:0;font-family:var(--font-text);font-size:30px;line-height:38px;font-weight:var(--fw-regular);color:var(--g5)}
+@keyframes stillin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#still{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.1 of 30/11 (heat diagram: forest split, the Earth turns to an ocean ridge + hydrothermal vents), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
+    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.2 of 30/11 (inactivity: "Still there?" after 30 s without a touch, back to idle 30 s later, as in Camera Trapping), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Forward →</button></span>
       <span class="ctl"><label for="vIdle">Variants</label>
         <select id="vIdle" aria-label="Variants: inactivity">
-          <option value="off">Inactivity · no return to attract (24/11)</option>
-          <option value="on">Inactivity · returns to attract, provisional times (24/11)</option>
+          <option value="on">Inactivity · on: "Still there?" after 30 s, idle 30 s later (30/11)</option>
+          <option value="off">Inactivity · off (review only)</option>
         </select>
         <select id="vTips" aria-label="Variants: puzzle error tips">
           <option value="off">Puzzle tips · off (24/11)</option>
@@ -384,6 +392,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       <div class="colm"><b>3</b><div><h3 data-tx="ask3"></h3><span data-tx="ask3s"></span></div></div>
     </div>
   </div>
+
+  <div id="still" role="alertdialog" aria-labelledby="stillT" hidden><div class="box"><h2 id="stillT" data-tx="stillTitle"></h2><p data-tx="stillText"></p></div></div>
 </div>
 </div>
 </div>
@@ -459,10 +469,11 @@ const KEY = 'proto-wr1-406';              // localStorage prefix
 
 // ===== Timings (ms). Copied from prototype v3; none is fixed by a design yet: ALL PROVISIONAL =====
 const T = { introPlates: 6000, introHeat: 10000 /* sin uso desde v2.5 */, heatP1: 7000, heatRot: 2600, heatOpen: 2600, heatZoom: 1600, heatP2: 9000, heatBack: 1000, heatFact: 0.55 /* fracción de heatP2 */, introAsk: 9000, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishPangaea: 3000, finishMsg: 5200, finishRead: 6000,
-  tlAutoplay: 1600, tlSpeed: 20 /* Ma per second */, tlStop: 6000, tlEndToEnd: 12000, compareSpeed: 140 /* Ma per second */, redSeaReturn: 45000, rsReturn: 3000, idle: 120000, toastFit: 2800, toast: 3200, compareHighlight: 4000 };
+  tlAutoplay: 1600, tlSpeed: 20 /* Ma per second */, tlStop: 6000, tlEndToEnd: 12000, compareSpeed: 140 /* Ma per second */, redSeaReturn: 45000, rsReturn: 3000, idleAsk: 30000 /* sin tocar → «Still there?» */, idleReset: 30000 /* sin respuesta → Idle */, toastFit: 2800, toast: 3200, compareHighlight: 4000 };
 
 // ===== Texts (English only for now). Edit here. =====
 const TX = {
+  stillTitle: 'Still there?', stillText: 'Tap the screen to keep exploring.',
   attractTitle: 'Continents are always moving. Why?', scan: 'Scan your wristband or tap to start', skip: 'Tap anywhere to skip',
   steps: ['Find the evidence', 'Rebuild Pangaea', 'Travel through time'],
   motorBubble: "Earth's crust is made of giant tectonic plates", motorBubbleS: 'Scientists named them and control their movement - a few centimeters a year.', whatMoves: 'What moves them?',
@@ -530,10 +541,10 @@ const HINT = {
   evid: '<b>Tap the glowing markers on the globe</b> (drag to turn it). Each clue lights up its sites in its colour and opens its card. All 5 are needed; then <b>Rebuild Pangaea</b>. After ' + T.evidHelp/1000 + ' s without a touch the globe turns to a clue not seen yet.',
   puzle: '<b>Drag the glowing piece</b> along the arrow to its outline. 7 moves, one continent at a time: South America, Arabia, North America (with Greenland), Europe, India, Antarctica, Australia. A hand shows the gesture on the first piece, and again after ' + T.puzzleHelp/1000 + ' s without success. At the end it moves on by itself.',
   tiempo: 'Not automatic: <b>drag along the line</b> or <b>tap a milestone</b>. Each milestone shows its image and text in a different place (images and texts provisional). At "Today" the evidence leaves the globe and it turns to the Red Sea: <b>tap the glowing ring or the pill</b> to go to the ending. You can still turn the globe: if the Red Sea is hidden, an arrow on the rim points to it, and after ' + T.rsReturn/1000 + ' s without a touch the globe turns back.',
-  redsea: '<b>Tap "Start again"</b>. With inactivity on, it returns to the idle screen after ' + T.redSeaReturn/1000 + ' s.'
+  redsea: '<b>Tap "Start again"</b>. With no touch it returns to the idle screen after ' + T.redSeaReturn/1000 + ' s (no "Still there?" here).'
 };
-const V = { idle: 'off', tips: 'off', names: 'off' };
-try { V.idle = localStorage.getItem(KEY + '-idle') === 'on' ? 'on' : 'off'; V.tips = localStorage.getItem(KEY + '-tips') === 'on' ? 'on' : 'off'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; } catch (e) {}
+const V = { idle: 'on', tips: 'off', names: 'off' };
+try { V.idle = localStorage.getItem(KEY + '-idle2') === 'off' ? 'off' : 'on'; V.tips = localStorage.getItem(KEY + '-tips') === 'on' ? 'on' : 'off'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; } catch (e) {}
 let paused = false;
 
 // ===== v2.5: diagrama del calor (fase 1, la de siempre) + zoom a la dorsal + fumarola hidrotermal (fase 2). Grises estrictos =====
@@ -1084,7 +1095,7 @@ $('play').addEventListener('click',()=>{S.lastTouch=performance.now();const agai
 // ---------- escenas ----------
 const LAY={intro:{x:540,y:70,s:960},intro2:{x:450,y:190,s:640},heat:{x:30,y:240,s:760},attract:{x:960,y:40,s:820},center:{x:510,y:90,s:900},evid:{x:420,y:44,s:860},tl:{x:560,y:36,s:820},cA:{x:200,y:110,s:700},cB:{x:1020,y:110,s:700},off:{x:2000,y:130,s:760},rs:{x:-230,y:-60,s:1200}};
 const HDR=TX.hdr;
-const ALLH=['attract','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
+const ALLH=['still','attract','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
 function fullPangea(v){KEYS.forEach(k=>{S.pf[k]=S.pfTo[k]=k==='africa'?0:v;});S.gf=S.gfTo=v;S.paleo=S.paleoTo=v;S.fill=S.fillTo=v;}
 function showHeat(){clearTimeout(S.motorT);if(S.scene!=='motor')return;S.heat=true;showHint();$('motor').hidden=false;gA.rectTo=Object.assign({},LAY.intro2);setBubble(TX.motorTitle,TX.motorTitleS);heatStart();introDots(1);setCta(TX.continue,()=>go('ask'));}
 function introDots(n){const d=$('dots');d.hidden=false;d.textContent='';for(let i=0;i<3;i++){const e=document.createElement('i');e.className=i<n?'ok':i===n?'now':'';d.append(e);}}
@@ -1092,7 +1103,7 @@ function intro(n,ms,next){clearTimeout(S.motorT);S.introNext=next;$('introNav').
   [...document.querySelectorAll('#introNav .bars i')].forEach((b,i)=>{b.className='';void b.offsetWidth;b.style.setProperty('--d',ms+'ms');b.className=i<n?'done':i===n&&!paused?'run':'';});
   S.motorT=setTimeout(()=>{if(!paused&&S.introNext===next){S.introNext=null;next();}},ms);}
 function setSteps(sc){const i={evid:0,puzle:1,tiempo:2,redsea:3}[sc];$('steps').hidden=sc==='attract'||sc==='redsea';[...$('steps').children].forEach((li,j)=>{li.className=i===undefined?'':j<i?'done':j===i?'now':'';});}
-function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
+function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.anyT=performance.now();S.stillPreview=false;if(typeof hideStill==='function')hideStill();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
   ALLH.forEach(id=>$(id).hidden=true);canvas.classList.toggle('dim',false);
   S.hi=null;S.sel=null;S.rotTarget=null;S.auto=false;S.done=false;gA.distTo=5.05;gA.features=false;setPlay(false);ctaFn=null;
   S.boundTo=0;S.redTo=0;S.edgeTo=0;
@@ -1119,9 +1130,17 @@ $('back').addEventListener('click',back);$('fwd').addEventListener('click',fwd);
 $('reset').addEventListener('click',()=>{HIST.length=0;paused=false;go('attract',true);$('back').disabled=true;});
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('select'))return;if(e.key==='ArrowLeft'){e.preventDefault();back();}else if(e.key==='ArrowRight'){e.preventDefault();fwd();}});
 const jump=$('jump');ORDER.forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;jump.appendChild(o);});
-jump.addEventListener('change',()=>{const v=jump.value;jump.value='';if(v){paused=false;go(v);}});
-[['vIdle','idle'],['vTips','tips'],['vNames','names']].forEach(([el,k])=>{const s=$(el);s.value=V[k];s.addEventListener('change',()=>{V[k]=s.value;try{localStorage.setItem(KEY+'-'+k,V[k]);}catch(e){}S.lastTouch=performance.now();});});
+{const o=document.createElement('option');o.value='__still';o.textContent='U · Inactivity: "Still there?" (over Step 1)';jump.appendChild(o);}
+jump.addEventListener('change',()=>{const v=jump.value;jump.value='';if(v==='__still'){paused=false;go('evid');S.anyT=performance.now()-T.idleAsk;return;}if(v){paused=false;go(v);}});
+[['vIdle','idle'],['vTips','tips'],['vNames','names']].forEach(([el,k])=>{const s=$(el);s.value=V[k];s.addEventListener('change',()=>{V[k]=s.value;try{localStorage.setItem(KEY+'-'+k+(k==='idle'?'2':''),V[k]);}catch(e){}S.lastTouch=performance.now();S.anyT=performance.now();hideStill();});});
 
+// v3.2: inactividad. Cualquier toque reinicia la cuenta; el toque sobre el aviso solo lo cierra (no llega a lo de debajo)
+S.anyT=performance.now();S.stillAt=0;
+function hideStill(){$('still').hidden=true;S.stillAt=0;}
+function showStill(){if(!$('still').hidden)return;$('still').hidden=false;S.stillAt=performance.now();}
+$('stage').addEventListener('pointerdown',()=>{S.anyT=performance.now();},true);
+$('still').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();hideStill();S.anyT=performance.now();S.lastTouch=performance.now();});
+$('still').addEventListener('click',e=>e.stopPropagation());
 $('attract').addEventListener('click',()=>go('motor'));$('again').addEventListener('click',()=>go('attract'));
 $('skip').addEventListener('click',()=>{const f=S.introNext;if(f){S.introNext=null;f();}});
 
@@ -1165,7 +1184,9 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   const ku=1-Math.exp(-dt*3.5);S.bound+=(S.boundTo-S.bound)*ku;S.red+=(S.redTo-S.red)*ku;S.edge+=(S.edgeTo-S.edge)*ku;
   if(S.scene==='evid'&&!paused&&!drag&&t-Math.max(S.lastTouch,S.helpAt||0)>T.evidHelp){S.helpAt=t;const c=CLUES.find(c=>!S.on.has(c.id));if(c){const s=[0,0,0];c.blobs.forEach(b=>{const v=vec(b[1],b[2]);s[0]+=v[0];s[1]+=v[1];s[2]+=v[2];});lookAt(norm(s));}}
   if(V.idle==='on'&&S.scene==='redsea'&&t-Math.max(S.rsStart,S.lastTouch)>T.redSeaReturn)go('attract');
-  if(V.idle==='on'&&S.scene!=='attract'&&t-S.lastTouch>T.idle)go('attract');
+  // Sin tocar idleAsk → «Still there?»; sin respuesta idleReset más → Idle. No en Idle ni en el cierre (vuelve solo a Idle a los redSeaReturn), ni con la revisión en pausa
+  if(V.idle==='on'&&S.scene!=='attract'&&S.scene!=='redsea'&&!paused){if(!S.stillAt&&t-S.anyT>T.idleAsk)showStill();else if(S.stillAt&&t-S.stillAt>T.idleReset){hideStill();go('attract');}}
+  else if(S.stillAt&&!S.stillPreview)hideStill();
   renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
   for(const g of [gA,gB]){g.update(t,dt);if(!g.show||!ready)continue;const r=g.rect;const y=1080-r.y-r.s;renderer.setViewport(r.x,y,r.s,r.s);renderer.setScissor(Math.max(0,r.x),Math.max(0,y),r.s,r.s);renderer.clearDepth();renderer.render(g.scene,g.cam);}
   $('lA').style.left=(gA.rect.x+gA.rect.s/2)+'px';$('lB').style.left=(gB.rect.x+gB.rect.s/2)+'px';
