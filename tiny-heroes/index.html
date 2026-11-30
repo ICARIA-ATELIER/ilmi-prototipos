@@ -23,7 +23,7 @@
   --ex: "Ilmi", "Roboto", system-ui, sans-serif;
   --ar: "Noto Sans Arabic", "Geeza Pro", "Segoe UI", sans-serif;
   /* colores de los styleframes (diap. 48): ficha azul claro, círculo azul petróleo, textos casi negros y gris */
-  --cardBg: #c9e7ef; --cardRing: #c9e7ef; --cardDisc: #3694ae; --ink: #141414; --inkSoft: #545454;   /* = Gallery/brand/100 y brand/600 de WR2 */
+  --cardBg: #effaef; --cardRing: #effaef; --cardDisc: #8ba78c; --ink: #141414; --inkSoft: #545454;   /* Montse, 30/11 (Figma 465:1383): gallery-accent/50 y /400 de WR2 (antes brand/100 y brand/600) */
   /* galería WR2 de ILMI World DS Lite, colección «Gallery» (propuesta de KTF). En el Toolbar (WR1): #EDA481 · #D68862 · #220900 */
   --acc: #cae2ca; --acc400: #8ba78c; --acc950: #011703;   /* gallery-accent/default · /400 · /950 */
   --n900: #1e1e1e; --n600: #444444;   /* color/neutral/900 y /600 (DS Lite): textos de la card 355:191 */
@@ -137,9 +137,13 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
    texto accent/50, ilmi SemiBold 36,69/40,47 (Beta 03) centrado */
 .ready { position: absolute; left: 211px; top: 400px; width: 288px; height: 70.1px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #effaef; font-weight: 600; font-size: calc(36.69px * var(--k)); line-height: 40.47px; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; border-radius: 0 35.05px 35.05px 35.05px; background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #215e70; z-index: 22; }   /* sin sombra ni movimiento (Montse, 30/11) */
 .ready.on { opacity: 1; }
+/* en la ficha (Montse, 30/11, Figma 465:1383): la misma píldora en (198, 135), gallery-accent/500 + el mismo degradado; sin sombra, como la de Ready */
+.cardPress { left: 198px; top: 135px; background: linear-gradient(180deg, rgba(202,226,202,.2), rgba(54,148,174,.2)), #6c896c; }
+.screen[data-phase="card"] .cardPress { opacity: 1; }
+.screen[data-lang="ar"] .cardPress,
 .screen[data-lang="ar"] .ready { font-family: var(--ar); font-weight: 600; font-size: 30px; line-height: 42px; letter-spacing: 0; direction: rtl; }
 /* flecha hacia el botón rojo (Montse, 30/11, Figma 456:1232): ↖ en accent/default, fija en (149,66, 350,62); va y viene hacia el botón.
-   En la ficha se coloca junto a «Press the shutter to close» y se gira hacia el botón */
+   En la ficha, en (123, 83), junto a su «Press the shutter» (Figma 465:1383) */
 .btnArrow { position: absolute; left: 149.66px; top: 350.62px; width: 52px; height: 52px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 40; overflow: visible; }
 .btnArrow.on { opacity: 1; }
 .btnArrow path { animation: toBtnL .9s ease-in-out infinite; }
@@ -172,7 +176,6 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .msg.instr { top: 640px; font-size: 35.1px; line-height: 31px; }   /* tamaños medidos en los styleframes (ancho de línea y altura de mayúscula) */
 .msg.rot { left: 313px; width: 654px; top: 681px; font-weight: 600; font-size: calc(32px * var(--k)); line-height: 33px; letter-spacing: -.01em; text-shadow: none; opacity: 0; }   /* Figma 355:222: «2XL/SemiBold» 32/33 −1 % */
 .screen[data-phase="idle"] .msg.instr, .screen[data-phase="lang"] .msg.instr, .screen[data-phase="card"] .msg.instr { opacity: 0; }
-.screen[data-phase="card"] .msg.rot { opacity: 1; }
 .screen[data-lang="ar"] .msg { font-family: var(--ar); direction: rtl; font-weight: 500; letter-spacing: 0; }
 .screen[data-lang="ar"] .msg.instr { font-size: 31px; line-height: 46px; top: 622px; }
 .screen[data-lang="ar"] .msg.rot { left: 446px; width: 387px; top: 668px; font-size: 32px; line-height: 68px; }   /* Figma: Noto Sans Arabic Medium 32 */
@@ -182,7 +185,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
    de 10,69 y sombra; título ilmi Bold 52 + nombre científico SemiBold 40 (árabe: 42) al 100 %; texto SemiBold 28/30 (árabe 30/32) */
 .card { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: scale(.25); transform-origin: 640px 400px; transition: opacity .3s ease, transform .3s ease; }
 .card.on { opacity: 1; transform: none; transition: opacity .45s ease, transform .5s cubic-bezier(.2,.8,.25,1); }
-.pill { position: absolute; left: 401px; top: 184px; width: 700px; min-height: 418px; box-sizing: border-box; padding: 24px 72px 24px 273px; border-radius: 0 200px 200px 0; background: var(--cardBg); color: var(--n900); box-shadow: inset 0 0 0 1.16px #ebe6de, 0 13.91px 27.82px -4.64px rgba(26,18,11,.10), 0 4.64px 9.27px rgba(0,0,0,.05); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.pill { position: absolute; left: 401px; top: 235px; width: 700px; min-height: 418px; box-sizing: border-box; padding: 24px 72px 24px 273px; border-radius: 0 200px 200px 0; background: var(--cardBg); color: var(--n900); box-shadow: inset 0 0 0 1.16px #ebe6de, 0 13.91px 27.82px -4.64px rgba(26,18,11,.10), 0 4.64px 9.27px rgba(0,0,0,.05); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 /* card 355:191 (27/11) con los estilos del DS: nombre Bold 52 al 100 %; científico «3XL/SemiBold» 41/39 −1 %; texto «XL/SemiBold» 27/29.
    El título y el científico se solapan 6,5 px como en el Figma (el científico empieza 47 px por debajo del título) */
 .pill .nm { width: 332px; font-weight: 700; font-size: calc(52px * var(--k)); line-height: 52px; margin-top: 1.5px; }
@@ -192,17 +195,17 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .card[dir="rtl"] .nm { width: 382px; font-family: "Ilmi", var(--ar); font-size: calc(52px * var(--k)); text-align: right; margin-top: 0; }   /* árabe: tamaños de la card 344:76 / 355:223, colores del DS */
 .card[dir="rtl"] .sci { width: 382px; font-size: calc(42px * var(--k)); line-height: 42px; letter-spacing: 0; margin-top: 0; text-align: right; direction: ltr; }
 .card[dir="rtl"] .ds { width: 382px; font-family: "Ilmi", var(--ar); font-size: calc(30px * var(--k)); line-height: 32px; margin-top: 18px; text-align: right; }
-.disc { position: absolute; left: 178px; top: 168px; width: 450px; height: 450px; border-radius: 50%; overflow: hidden; background: var(--cardDisc); box-shadow: 0 21.38px 42.76px rgba(0,0,0,.2); }
+.disc { position: absolute; left: 178px; top: 219px; width: 450px; height: 450px; border-radius: 50%; overflow: hidden; background: var(--cardDisc); box-shadow: 0 21.38px 42.76px rgba(0,0,0,.2); }
 .card[dir="rtl"] .disc { left: 634px; }
 .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 10.69px var(--cardRing); }
 .disc .in { position: absolute; inset: 0; background: center / cover no-repeat; }
 .disc .in img.wide { position: absolute; left: -20px; top: 64px; width: 482px; height: 321px; object-fit: cover; }   /* como la imagen del mud dragon en el Figma */
+.disc .in img.cut { position: absolute; left: 20px; top: 118px; width: 410px; height: 210px; object-fit: contain; }   /* termita recortada, centrada en el círculo (provisional) */
 .disc .pend { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #fff; }
 .disc .pend b { font-size: 34px; font-weight: 700; max-width: 300px; line-height: 34px; }
 .disc .pend span { font: 600 18px var(--ui); color: #ffd3c9; border: 2px dashed rgba(255,211,201,.8); border-radius: 999px; padding: 6px 14px; }
 /* sombra difusa detrás de «Rotate the screen…» (Figma: «Frame 2», #121212 al 52 % con desenfoque 38,9) */
 .rotShade { position: absolute; left: 398px; top: 694px; width: 507px; height: 32px; background: #121212; opacity: 0; filter: blur(19.45px); transition: opacity .35s; pointer-events: none; }
-.screen[data-phase="card"] .rotShade { opacity: .52; }
 
 /* attract y elección de idioma: las de Toolbar Camera (Figma de Montse, Toolbar Mockup página v4, «UI screen» 74:3954, 24/11;
    hexágonos en fila del 25/11), mismas medidas y comportamiento, con los colores de la galería WR2 en lugar de los de WR1 */
@@ -314,6 +317,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
           <div class="rotShade" aria-hidden="true"></div>
           <div class="msg rot" id="rot"></div>
           <div class="ready" id="ready"><span id="readyTxt">Press the shutter</span></div>
+          <div class="ready cardPress" id="cardPress"><span id="cardPressTxt">Press the shutter</span></div>
           <div class="nopeLayer" id="nopeLayer"><div class="nopeBox" id="nope" aria-live="polite">Nothing to capture yet</div></div>
           <div class="flash" id="flash"></div>
           <svg class="btnArrow" id="btnArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M48.2227 47.9151L4.27242 4.57424M47.918 4.26953L4.27242 4.57424L4.57713 48.2198" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#CAE2CA"/></svg>
@@ -376,7 +380,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       <h3>Provisional (to confirm)</h3>
       <ul>
         <li>Loading as in Toolbar Camera (0.8 s, empties 3× faster when moving away; ripple from the dot, ring pulse when full). The arc is gallery-accent/default (mint) over the white ring (Montse, 30/11) and the frosted lens of the styleframe clears while it loads. Detection zone 78 px (the target is larger than the Toolbar one) plus 16 px to leave, as in the Toolbar. Texts «Press the shutter», «Press the shutter to close», «Nothing to capture yet» from Toolbar Camera; Arabic drafts except «Press the shutter to select» (Toolbar Figma).</li>
-        <li>Card: closes with the shutter («Press the shutter to close» replaces «Rotate the screen to see other species» of the card design). The seen dot gets smaller and dimmer and can be opened again without flash, as in the Toolbar v1 (this MB: any hotspot, as many times as wanted). No counter or summary.</li>
+        <li>Card: closes with the shutter. Montse’s Figma «5 · Card» (465:1383, 30/11): card in gallery-accent/50, photo circle gallery-accent/400 with a /50 ring, 51 px lower, and «Press the shutter» in a gallery-accent/500 pill at the top left with the ↖ arrow (no shadow, like the Ready one); it replaces «Rotate the screen to see other species». The seen dot gets smaller and dimmer and can be opened again without flash, as in the Toolbar v1 (this MB: any hotspot, as many times as wanted). No counter or summary.</li>
         <li>The card closes when the hotspot is about 170 px from the centre. The card stays fixed on the screen while the viewer moves.</li>
         <li>Edge arrows: read as “you can still move this way”; at the rotation limit the arrow becomes a straight bar (as the left side of the search styleframe).</li>
         <li>Rotation limits: IA01 30° left, 20° right, 20° up (EM brief at 60 %). IA02–IA04 have no figures: same values used.</li>
@@ -451,7 +455,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     2: { x: 455, y: 330, img: null,
       en: { nm: 'Mosquito', sci: 'Culex pipiens', ds: 'Culex pipiens — Mosquito. Its young develop in pockets of standing or slow-moving water, where they become food for other animals. Their larvae are a source of food for other animals, making even a small pool of water part of a larger food web.' },
       ar: { nm: 'البعوض', ds: '<bdi>Culex pipiens</bdi> — البعوض. تنمو صغاره في برك المياه الراكدة أو بطيئة الجريان، حيث تصبح غذاءً لحيوانات أخرى. ويرقاته مصدر غذاء لحيوانات أخرى، ما يجعل حتى بركة ماء صغيرة جزءًا من شبكة غذائية أكبر.' } },
-    3: { x: 805, y: 410, img: 'termite.png',
+    3: { x: 805, y: 410, img: 'termite-cut.png', cut: true,   // recorte sin el fondo azul del styleframe, para el círculo verde (30/11)
       en: { nm: 'Termite', sci: 'Anacanthotermes ochraceus', ds: 'Anacanthotermes ochraceus — Harvester Termite. Breaks down dead plant material and returns nutrients to the soil. Its underground activity helps create fertile patches where plants can grow.' },
       ar: { nm: 'النمل الأبيض', ds: '<bdi>Anacanthotermes ochraceus</bdi> — النمل الأبيض الحاصد. يحلّل المواد النباتية الميتة ويعيد المغذّيات إلى التربة. ويساعد نشاطه تحت الأرض على تكوين بقع خصبة يمكن أن تنمو فيها النباتات.' } },
     4: { x: 1435, y: 435, img: null,
@@ -553,7 +557,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     screen.dataset.lang = lang;
     $('instr').textContent = VR.instr[lang];
     $('rot').innerHTML = '<span id="rotTxt">' + TX[lang].rot + '</span>';
-    $('readyTxt').textContent = TX[lang].ready; $('nope').textContent = TX[lang].nope;
+    $('readyTxt').textContent = TX[lang].ready; $('cardPressTxt').textContent = TX[lang].ready; $('nope').textContent = TX[lang].nope;
     $('instr').lang = $('rot').lang = lang;
     if (openSpot) fillCard(openSpot);
   }
@@ -579,7 +583,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     $('cSci').textContent = s.en.sci;
     $('cDs').innerHTML = t.ds;
     const im = $('cImg');
-    if (s.img && s.wide) { im.style.backgroundImage = ''; im.innerHTML = '<img class="wide" alt="" src="img/' + s.img + '">'; }
+    if (s.img && (s.wide || s.cut)) { im.style.backgroundImage = ''; im.innerHTML = '<img class="' + (s.cut ? 'cut' : 'wide') + '" alt="" src="img/' + s.img + '">'; }
     else if (s.img) { im.style.backgroundImage = 'url("img/' + s.img + '")'; im.innerHTML = ''; }
     else { im.style.backgroundImage = ''; im.innerHTML = '<div class="pend"><b>' + s.en.nm + '</b><span>' + TX.en.pending + '</span></div>'; }
     pill.style.height = 'auto';
@@ -588,7 +592,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     let fs = parseFloat(getComputedStyle(ds).fontSize), lh = parseFloat(getComputedStyle(ds).lineHeight);
     while (pill.scrollHeight > MAXH && fs > 22) { fs -= .5; lh -= .55; ds.style.fontSize = fs + 'px'; ds.style.lineHeight = lh + 'px'; }
     const h = Math.max(418, pill.scrollHeight);
-    pill.style.height = h + 'px'; pill.style.top = Math.round(393 - h / 2) + 'px';
+    pill.style.height = h + 'px'; pill.style.top = Math.round(444 - h / 2) + 'px';   // centrada en el círculo (219 + 225; Figma 465:1383)
   }
   function openCard(n) {
     clearTimers(); busy = null;
@@ -664,7 +668,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       : done ? '<b>Ready</b>: «Press the shutter». Press the <b>shutter (space)</b>, the red button on the left handle. Moving away empties the ring. '
       : p > 0 ? '<b>Detected</b>: the ring loads in ' + DWELL + ' s (as in Toolbar Camera). Keep the dot in the target. '
       : '<b>Drag the image</b> (or W A S D) to pan and tilt the viewer. Bring a glowing dot into the target: the ring loads, then press the shutter. Pressing before shows «Nothing to capture yet». ') + 'No touch while searching; the tab at the bottom left goes back to the attract screen.';
-    else if (phase === 'card') h = 'Card: <b>' + SPOTS[openSpot].en.nm + '</b>. Press the <b>shutter (space)</b> to close it, as in Toolbar Camera; the viewer can still move behind it. A seen dot gets smaller and dimmer; it can be opened again (without flash).';
+    else if (phase === 'card') h = 'Card: <b>' + SPOTS[openSpot].en.nm + '</b>. «Press the shutter» at the top left, with the arrow to the red button: press the <b>shutter (space)</b> to close it, as in Toolbar Camera; the viewer can still move behind it. A seen dot gets smaller and dimmer; it can be opened again (without flash).';
     hint.innerHTML = (extra ? '<b>' + extra + '</b> ' : '') + h;
   }
 
@@ -834,20 +838,10 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   // ---------- flechas que señalan el botón rojo (Montse, 30/11: «el press the shutter debe señalar al botón rojo del mango de la izquierda»).
   //            Cada flecha sale del aviso y gira hacia el centro del botón: en Simulation, encima del asa izquierda; en Screen, a la izquierda
   //            de la pantalla. Las flechas están dibujadas en ↙ (135°): se giran lo que falte
-  const BTN = { sim: { x: -300, y: -92 }, screen: { x: -102, y: 52 } };
-  // Montse, 30/11: la flecha de «Press the shutter» y la del idioma van fijas, como en su Figma (456:1218 y 456:1242), las dos en ↖.
-  // En la ficha, la flecha se pone junto a «Press the shutter to close» y se gira hacia el botón (base: la flecha ↖ apunta a −135°)
-  function aimFrom(el, size, ox, oy, dist) {
-    const b = BTN[viewMode] || BTN.sim, a = Math.atan2(b.y - oy, b.x - ox);
-    const cx = ox + Math.cos(a) * dist, cy = oy + Math.sin(a) * dist;
-    el.style.left = (cx - size / 2).toFixed(1) + 'px'; el.style.top = (cy - size / 2).toFixed(1) + 'px';
-    el.style.transform = 'rotate(' + (a * 180 / Math.PI + 135).toFixed(1) + 'deg)';
-  }
+  // Montse, 30/11: las flechas van fijas y en ↖, como en su Figma: Ready (456:1218), idioma (456:1242) y ficha (465:1383, en (123, 83))
   function aimArrows() {
-    if (phase === 'card') {
-      const r = $('rot'), t = $('rotTxt');
-      if (t) aimFrom(btnArrow, 52, r.offsetLeft + t.offsetLeft - 8, r.offsetTop + t.offsetTop + t.offsetHeight / 2, 40);
-    } else if (btnArrow.style.left) { btnArrow.style.left = ''; btnArrow.style.top = ''; btnArrow.style.transform = ''; }
+    const L = phase === 'card' ? '123px' : '', T = phase === 'card' ? '83px' : '';
+    if (btnArrow.style.left !== L) { btnArrow.style.left = L; btnArrow.style.top = T; }
   }
 
   // ---------- bucle
@@ -915,7 +909,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (pulseT >= 0) { pulseT += dt; const k = Math.min(pulseT / .35, 1); rs += Math.sin(Math.PI * k) * .08; if (k >= 1) pulseT = -1; }
     target.style.transform = 'scale(' + rs.toFixed(4) + ')'; lens.style.transform = 'scale(' + rs.toFixed(4) + ')';
     if (phase === 'search') lens.style.opacity = (1 - .85 * f).toFixed(3); else lens.style.opacity = '';
-    // «Press the shutter», flecha al botón y manchas (04 Listo); en la ficha, la flecha junto a «Press the shutter to close»
+    // «Press the shutter» y flecha al botón; en la ficha, su píldora (por CSS) y la flecha arriba a la izquierda
     const rdy = live && done;
     readyEl.classList.toggle('on', rdy);
     if (rdy || !live) $('nopeLayer').classList.remove('on');
