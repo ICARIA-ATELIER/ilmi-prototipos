@@ -577,6 +577,17 @@ body[data-view="screen"] .screen { border-radius: 10px; }
 .stillS{font-size:36.2px;line-height:39px;letter-spacing:-.41px}   /* 3XL/SemiBold */
 .stillRing text{font-size:45.4px}   /* 4XL/Bold una vez escalado el anillo (112/120) */
 .rstBtn{top:638px;width:158px;height:129px}
+/* «Species» (Montse, 30/11): rejilla del resumen colocada desde el código; a más especies, hexágonos más pequeños (--k = ancho/220).
+   El nombre de la elegida baja con el hexágono, pero no de 17 px */
+.sumList{top:0;bottom:0;display:block}
+.sumItem{position:absolute;width:calc(220px*var(--k,1))}
+.sumItem svg{width:calc(220px*var(--k,1));height:calc(191px*var(--k,1))}
+.sumItem .sumName{left:calc(30px*var(--k,1));right:calc(30px*var(--k,1));top:calc(112px*var(--k,1));height:calc(62px*var(--k,1));font-size:max(17px,calc(23.84px*var(--k,1)));line-height:1.05}
+/* animaciones de ambiente (30/11): lienzo para los peces y medusas del attract; el banco de peces solo se ve mientras cruza */
+#ambCv{position:absolute;left:0;top:0;width:1280px;height:800px}
+#lensAmb{position:absolute;left:0;top:0;width:174px;height:174px}
+.fishLayer .fish,.lensFish .fish{visibility:hidden}
+.fishLayer.sch .fish,.lensFish.sch .fish{visibility:visible}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -602,7 +613,7 @@ body[data-view="screen"] .screen { border-radius: 10px; }
         </select></span>
       <span class="ctl"><label for="attractBgV">Attract screen</label><select id="attractBgV" aria-label="Attract screen">
           <option value="wca" title="“Water, Camera, Action!”, from Montse’s Figma (24/11)">Water, Camera, Action!</option>
-          <option value="scene" title="The whole scene, slow pan with the dots and the fish (proposal, 24/11)">Whole scene</option>
+          <option value="scene" title="The whole scene, slow pan with the dots (proposal, 24/11; without fish since 30/11)">Whole scene</option>
           <option value="gallery" title="WR1 gallery style with triangles, like Guano Pile (23/11)">Gallery</option>
         </select></span>
       <span class="ctl"><label for="whaleV">Attract animation</label><select id="whaleV" aria-label="Attract animation">
@@ -616,8 +627,15 @@ body[data-view="screen"] .screen { border-radius: 10px; }
       <span class="ctl"><label for="endV">Ending</label><select id="endV" aria-label="Ending">
           <option value="idle" title="After 12 s without moving the camera (with at least one photo), a photo summary ends the session, as in the WR1-103-IA01 Media Brief (25/11)">After inactivity</option>
           <option value="notdone" title="Not completed: after 10 s without moving the camera (with at least one photo), the summary shows the species photographed so far. Choose one to see its card again, or «Keep searching»; the missing ones show a «?» (25/11)">Not completed</option>
-          <option value="all" title="Completed: when the card of the last species is closed, the summary shows all the species and «Play again», which starts again from screen 1 (25/11)">Completed</option>
+          <option value="all" title="Completed: when the card of the last species is closed, the summary shows all the species and «Play again», which starts again from screen 2 (25/11; screen 1 removed 30/11)">Completed</option>
           <option value="none" title="No ending: the visitor keeps exploring (as before)">None</option>
+        </select></span>
+      <span class="ctl"><label for="sumNV">Species</label><select id="sumNV" aria-label="Species in the summary">
+          <option value="4" title="The 4 species of the prototype (as until 30/11)">4</option>
+          <option value="6" title="Summary with 6 species: 2 rows of 3. The extra ones are placeholders (30/11)">6</option>
+          <option value="8" title="Summary with 8 species: 2 rows of 4. The extra ones are placeholders (30/11)">8</option>
+          <option value="18" title="Summary with 18 species: 3 rows of 6, smaller hexagons. The extra ones are placeholders (30/11)">18</option>
+          <option value="26" title="Summary with 26 species: 3 rows of 9, smaller hexagons. The extra ones are placeholders (30/11)">26</option>
         </select></span>
       <span class="ctl"><label for="counterV">Counter</label><select id="counterV" aria-label="Counter">
           <option value="dots" title="One hollow blue dot per species; it turns into the seen-dot check when the photo is taken (25/11)">Dots</option>
@@ -673,10 +691,10 @@ body[data-view="screen"] .screen { border-radius: 10px; }
         <div class="scene" id="scene">
           <img id="bg" alt="">
           <div class="dim"></div>
-          <div class="fishLayer" id="fishLayer"></div>
+          <div class="fishLayer" id="fishLayer"><canvas id="ambCv" width="2560" height="1600"></canvas></div>
           <div class="visor">
             <div class="scope" id="scopeA">
-              <div class="lens"><img id="lensImg" alt=""><div class="lensFish" id="lensFish"></div><div class="frost" id="frost"></div></div>
+              <div class="lens"><img id="lensImg" alt=""><div class="lensFish" id="lensFish"><canvas id="lensAmb" width="348" height="348"></canvas></div><div class="frost" id="frost"></div></div>
               <svg class="ring" id="ring" viewBox="0 0 222 222" aria-hidden="true">
                 <circle id="track" cx="111" cy="111" r="106.5" fill="none" stroke="#fff" stroke-width="9"/>
                 <circle id="prog" cx="111" cy="111" r="106.5" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" transform="rotate(-90 111 111)"/>
@@ -902,7 +920,7 @@ function attractAt(t){
 }
 /* flecha (k=0) → línea recta del tope (k=1): las alas se abren hasta la altura de la punta */
 function chevD(k){const b=(26-22*k).toFixed(2);return 'M'+(4-18*k).toFixed(2)+' '+b+' L28 4 L'+(52+18*k).toFixed(2)+' '+b}
-/* Peces: banco que entra al cerrar la primera ficha y se queda nadando, anclado a la sala */
+/* Peces: banco de peces (una de las animaciones de ambiente, ver ambFrame), anclado a la sala */
 const BODY='M22 24 C30 12 52 8 74 9 C92 10 106 16 114 23 C107 31 92 37 74 38 C52 39 30 36 22 24 Z';
 function fishSVG(d){return '<svg class="fish" viewBox="0 0 120 48" style="--d:'+d+'s" aria-hidden="true">'+
   '<path class="tail" d="M25 24 L4 7 Q11 17 9 24 Q11 31 4 41 Z" fill="url(#fTail)"/>'+
@@ -920,8 +938,8 @@ FISH.forEach((f,i)=>{f.ph=i*1.7;const d=(-i*.13).toFixed(2);
   lensFish.insertAdjacentHTML('beforeend',fishSVG(d));f.le=lensFish.lastElementChild});
 let FX0=HOT.x-1000,FX1=HOT.x+1000;const FSPD=210;
 let fishOn=false,fishT=0,schX=0,schDir=1,face=1,lane=0;
-function startFish(){fishOn=true;fishT=0;schX=HOT.x-760;schDir=1;face=1;lane=0;fishLayer.classList.add('on');lensFish.classList.add('on')}
-function stopFish(){fishOn=false;fishLayer.classList.remove('on');lensFish.classList.remove('on')}
+function startFish(){fishOn=true;amb=[];schoolOn=false;ambWait=.6;ambLast='';fishLayer.classList.add('on');lensFish.classList.add('on')}
+function stopFish(){fishOn=false;amb=[];schoolOn=false;fishLayer.classList.remove('on','sch');lensFish.classList.remove('on','sch');ambClear()}
 function atEdge(s){return s.n==='left'?tx>=-.5:s.n==='right'?tx<=W-BW+.5:s.n==='up'?ty>=-.5:ty<=H-BH+.5}
 function clearChevInline(){SIDES.forEach(s=>{s.el.style.transform='';s.el.style.opacity=''})}
 /* 0 → 0a: la attract screen espera a que toquen la pantalla o pulsen el disparador (Montse, 23/11) y pasa a elegir el idioma
@@ -949,7 +967,7 @@ function coralFrame(dt){
   if(corSnap){corX=tg.x;corY=tg.y;corSnap=false}
   else{const k=1-Math.exp(-dt*(drag&&phase==='lang'?20:4.5));corX+=(tg.x-corX)*k;corY+=(tg.y-corY)*k}
   coralEl.style.transform='translate('+corX.toFixed(2)+'px,'+corY.toFixed(2)+'px)'}
-function enterMove(){if(phase!=='lang')return;phase='attract';attractT=0;if(!captured)stopFish();resetMoveTrack()}
+function enterMove(){if(phase!=='lang')return;phase='attract';attractT=0;if(!captured)stopFish();resetMoveTrack();start()}   // sin la pantalla 1 «Move the camera to explore» (Montse, 30/11): del idioma se pasa directamente a explorar
 function start(){
   if(phase!=='attract')return;
   phase='explore';startedAt=performance.now();
@@ -1003,7 +1021,7 @@ new ResizeObserver(fit).observe(viewport);fit();
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
-function fillCard(){const sp=SPECIES[cur];$('cTtl').textContent=sp.name;$('cSci').textContent=sp.sci;$('cDesc').textContent=sp.desc}
+function fillCard(){const sp=SPECIES[cur]||{name:'Species '+(cur+1),sci:'Scientific name pending',desc:'Placeholder species to test the summary layout.'};/* relleno de «Species» */$('cTtl').textContent=sp.name;$('cSci').textContent=sp.sci;$('cDesc').textContent=sp.desc}
 function openCard(){readyEl.classList.remove('on');phase='card';card.classList.add('on');scene.classList.add('dark')}
 function closeCard(){
   if(cardFromSum){cardFromSum=false;card.classList.remove('on');showSummary(true);return}   // ficha abierta desde el resumen: vuelve al resumen
@@ -1049,7 +1067,7 @@ function resetAll(){
 
 /* ===== Pantallas del Figma (Toolbar Mockup, página v3). La pieza es una simulación continua: cada pantalla es un
    momento del recorrido. «Go to», «← Back» y «Next →» llevan la simulación a ese momento ===== */
-const ORDER=[['00','0 · Attract screen'],['0a','0a · Language: move to select'],['0b','0b · Language: English selected'],['0c','0c · Language: Arabic selected'],['01','1 · Move the camera'],['02','2 · Instructions'],['03','3 · Detected'],['04','4 · Ready to shoot'],
+const ORDER=[['00','0 · Attract screen'],['0a','0a · Language: move to select'],['0b','0b · Language: English selected'],['0c','0c · Language: Arabic selected'],['02','2 · Instructions'],['03','3 · Detected'],['04','4 · Ready to shoot'],
   ['05','5 · Photo: flash'],['06','6 · Species card'],['07','7 · Fish, after the photo'],['08','8 · Photo summary (Ending)'],['09','9 · Are you still there? (v1)']];
 /* pantallas de la versión elegida: el resumen (08) no existe en v1 y el aviso (09) solo existe en v1 */
 const ORD=()=>ORDER.filter(o=>isV1()?o[0]!=='08':o[0]!=='09');
@@ -1058,17 +1076,16 @@ const HINTS={
   '0a':'Choose the language: <b>drag the image</b> to turn the camera, as with the dots. The language on the side the camera faces lights up (camera facing left = the reef moves right).',
   '0b':'English selected. <b>Press the shutter</b> to confirm, or turn the camera to the other side for Arabic.',
   '0c':'Arabic selected. <b>Press the shutter</b> to confirm, or turn the camera to the other side for English. The prototype continues in English.',
-  '01':'The camera sweeps on its own to the four rotation stops. <b>Drag the image</b> to start.',
   '02':'<b>Drag the image</b> to move the camera and bring a blue dot inside the viewfinder.',
   '03':'Animal detected: <b>hold the camera still</b> while the ring fills. It then moves to “Ready” on its own.',
   '04':'<b>Press the shutter</b>: the red button (on the right handle in View · Simulation, next to the screen in View · Screen), or the space bar.',
   '05':'Flash. The species card opens on its own.',
   '06':'<b>Press the shutter</b> to close the card.',
-  '07':'No more arrows or instruction; the fish swim around the room. <b>Find another dot</b> or reset.',
+  '07':'No more arrows or instruction. From the first card closed on (never before), ambient animations appear at random, not related to the species photographed: a school of fish, a big fish, a small group or a jellyfish, with the fish of the attract screen (proposal; at most two at a time). <b>Find another dot</b> or reset.',
   '09':'<b>Are you still there?</b> (Version v1) It appears after 20 s without moving the camera while exploring, or 60 s with a card open (time to read). <b>Move the camera</b> (drag), touch the screen or press the shutter to go on where you were. If nobody answers in 20 s it goes back to the attract screen and the photos are cleared. The countdown ring is a proposal.',
-  '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species («Press to select» appears under it, without sliding) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) it is <b>Play again</b>: the photos are cleared and it starts again from screen 1, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. Title provisional, from the client’s example (#413). Back to the attract screen after 10 s without moving.'};
+  '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species («Press to select» appears under it, without sliding) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) it is <b>Play again</b>: the photos are cleared and it starts again from screen 2, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. When it opens after inactivity, <b>Keep searching</b> comes already selected (tilt the camera up to choose a species). Variable <b>Species</b>: 6, 8, 18 or 26 species to test the layout; the grid fills the screen and the hexagons get smaller with more species (the extra ones are placeholders, found only with Ending Completed). Title provisional, from the client’s example (#413). Back to the attract screen after 10 s without moving.'};
 function screenOf(){
-  if(phase==='idle')return '00';if(stillOn)return '09';if(phase==='lang')return langSel==='en'?'0b':langSel==='ar'?'0c':'0a';if(phase==='attract')return '01';if(phase==='flash')return '05';if(phase==='card')return '06';if(phase==='closing')return '07';if(phase==='summary')return '08';
+  if(phase==='idle')return '00';if(stillOn)return '09';if(phase==='lang')return langSel==='en'?'0b':langSel==='ar'?'0c':'0a';if(phase==='flash')return '05';if(phase==='card')return '06';if(phase==='closing')return '07';if(phase==='summary')return '08';
   if(done)return '04';if(wasEng)return '03';return captured?'07':'02';
 }
 /* pone la simulación en el momento de esa pantalla (cámara como en el Figma) */
@@ -1078,9 +1095,7 @@ function place(id){
   wake();
   if(id==='0a')return;
   if(id==='0b'||id==='0c'){const l=id==='0b'?'en':'ar';camL={x:langX(l),y:0};setLang(l,true);return}
-  setLang('en',true);enterMove();
-  if(id==='01')return;
-  start();
+  setLang('en',true);enterMove();   // enterMove ya arranca la exploración (sin pantalla 1)
   if(id==='02'){setCam(A2.x,A2.y);return}
   setCam(FIG.x,FIG.y);
   if(id==='03')return;
@@ -1091,14 +1106,13 @@ function place(id){
   if(id==='06'){scene.classList.add('blur');openCard();return}
   closeCard();
   if(id==='09'){later(showStill,0);return}   // v1: aviso de inactividad sobre la pantalla 7 (después de go(), que pone la actividad a cero)
-  if(id==='08'){(ending()==='all'?SPECIES:[SPECIES[2]]).forEach(sp=>{sp.got=true;sp.el.classList.add('got')});showSummary()}   // ejemplo: dos especies; con «Completed», todas   // ejemplo: dos especies fotografiadas
+  if(id==='08'){(ending()==='all'?SPECIES:[SPECIES[2]]).forEach(sp=>{sp.got=true;sp.el.classList.add('got')});showSummary(false,ending()!=='all')}   // por inactividad, con «Keep searching» elegido   // ejemplo: dos especies; con «Completed», todas   // ejemplo: dos especies fotografiadas
 }
 /* Avance solo al empezar: guion de cada pantalla. Se para con Back/Next, el disparador o al arrastrar; «Go to» y «Reset» lo reanudan */
 const DEMO={
   '0a':()=>[{w:1.3},{lpan:{x:LSEL,y:-14},d:1.6}],
   '0b':()=>[{lpan:{x:langX('en'),y:-14},d:.8},{w:2.0},{shot:1}],   // termina el giro que empezó en 0a
   '0c':()=>[{lpan:{x:langX('ar'),y:-14},d:.8},{w:2.0},{shot:1}],
-  '01':()=>[{w:attractMode==='icon'?6:ALOOP+.3},{start:1}],
   '02':()=>[{w:.4},{pan:A2,d:.9},{w:2.2},{pan:T,d:1.6}],
   '04':()=>[{w:1.2},{shot:1}],
   '06':()=>[{w:3.2},{shot:1}],
@@ -1142,7 +1156,7 @@ function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
   stepSeq(dt);
   const live=phase==='explore';
-  if(live&&(ending()==='idle'||ending()==='notdone')&&captured&&!wasEng&&!done&&now-lastMoveT>(ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE)){showSummary();return requestAnimationFrame(frame)}   // final por inactividad
+  if(live&&(ending()==='idle'||ending()==='notdone')&&captured&&!wasEng&&!done&&now-lastMoveT>(ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE)){showSummary(false,true);return requestAnimationFrame(frame)}   // final por inactividad
   /* detecta si el punto está dentro de la zona de detección; al que ya está detectado se le deja salir 16 px más */
   let best=-1,bd=1e9;
   if(live)SPECIES.forEach((sp,i)=>{if(sp.got&&!isV1())return;const d=Math.hypot(sp.x+tx-640,sp.y+ty-400);
@@ -1169,7 +1183,7 @@ function frame(now){
     SIDES.forEach(s=>{const on=s===st;s.target=on?1:0;s.el.classList.toggle('stop',on);
       s.el.style.transform=on?'translate('+(s.dx*5*bump).toFixed(2)+'px,'+(s.dy*5*bump).toFixed(2)+'px)':''});
   }else if(phase==='attract'||phase==='idle'){   // attract screen e inicio con icono: la cámara no se mueve sola
-    if(phase==='idle'&&isScene()){sceneT+=dt;const u=.5-.5*Math.cos(2*Math.PI*sceneT/SCENE_T);tx=u*(W/SCENE_K-BW);ty=0;if(!fishOn)startFish()}   // barrido lento
+    if(phase==='idle'&&isScene()){sceneT+=dt;const u=.5-.5*Math.cos(2*Math.PI*sceneT/SCENE_T);tx=u*(W/SCENE_K-BW);ty=0}   // barrido lento (sin peces: solo salen tras la primera ficha, Montse 30/11)
     else{tx=A.x;ty=A.y}
     SIDES.forEach(s=>{s.target=0;s.el.classList.remove('stop');s.el.style.transform=''});
   }else{
@@ -1214,20 +1228,7 @@ function frame(now){
   lensImg.style.width=(BW*z)+'px';lensImg.style.height=(BH*z)+'px';
   lensImg.style.left=(87-px*z)+'px';lensImg.style.top=(87-py*z)+'px';
   lensImg.style.filter='blur('+(7*(1-f)).toFixed(2)+'px)';
-  if(fishOn){
-    fishT+=dt;schX+=schDir*FSPD*dt;
-    if(schDir>0&&schX>FX1){schDir=-1;lane=lane?0:-80}else if(schDir<0&&schX<FX0){schDir=1;lane=lane?0:-80}
-    face+=(schDir-face)*Math.min(dt*4,1);
-    const cy=HOT.y+40+lane+34*Math.sin(fishT*.8),fs=face<0?-1:1;
-    lensFish.style.filter=lensImg.style.filter;
-    FISH.forEach(f=>{
-      const wx=schX+f.x*schDir+8*Math.sin(fishT*1.1+f.ph),wy=cy+f.y+7*Math.sin(fishT*1.9+f.ph);
-      const vy=34*.8*Math.cos(fishT*.8)+7*1.9*Math.cos(fishT*1.9+f.ph);
-      const rot=(Math.atan2(vy,FSPD)*180/Math.PI*fs).toFixed(2),sx=f.s*face;
-      f.el.style.transform='translate('+(wx+tx).toFixed(1)+'px,'+(wy+ty).toFixed(1)+'px) rotate('+rot+'deg) scale('+sx.toFixed(3)+','+f.s+')';
-      f.le.style.transform='translate('+(87+(wx-px)*z).toFixed(1)+'px,'+(87+(wy-py)*z).toFixed(1)+'px) rotate('+rot+'deg) scale('+(sx*z).toFixed(3)+','+(f.s*z).toFixed(3)+')';
-    });
-  }
+  if(fishOn){lensFish.style.filter=lensImg.style.filter;ambFrame(dt,px,py,z)}
   frost.style.opacity=(1-f).toFixed(3);
   const wantTrack=(engaged||p>0)&&!done?.3:1;
   trackOp+=(wantTrack-trackOp)*Math.min(dt*14,1);
@@ -1305,7 +1306,7 @@ $('devIcon').dataset.k='front';   // icono fijo: alzado frontal del aparato en c
  $('galTop').setAttribute('d',roundPoly([[250,-90],[640,-40],[300,120]],34));$('galBot').setAttribute('d',roundPoly([[230,700],[520,770],[190,930]],34));
  $('galImg').setAttribute('href',BALLENA)}
 /* Pantalla 1 fija con el icono del aparato (Montse, 23/11: sin la variante del barrido automático de la cámara) */
-const attractMode='icon';HINTS['01']='The device icon rocks to invite visitors to move the camera. <b>Drag the image</b> to start.';
+const attractMode='icon';
 /* Ballena que sale del triángulo grande (propuesta, 23/11): nada por una curva desde dentro (pequeña, lejos) hasta salir de la pantalla
    abajo a la izquierda, creciendo; bucle de 9 s. Solo en la attract screen con el estilo de la galería */
 /* Attract screen: la escena entera con barrido (24/11, por defecto) o el estilo de la galería. En la versión de navegación, galería quieta */
@@ -1325,19 +1326,37 @@ const sumEl=$('summary'),endSel=$('endV');initSel(endSel,store.get('final','idle
 const SUM_PHOTO=document.querySelector('#card .hexG image').getAttribute('href');
 const SUM_HEX=roundPoly([[55,0],[165,0],[220,95.5],[165,191],[55,191],[0,95.5]],18);
 let sumSel=-1,sumCam=0,sumCamY=0,cardFromSum=false,sumBackT=null;const SUM_STEP=150,SUM_BTN=-2,SUM_TILT=90;
-const sumFound=()=>SPECIES.map((sp,i)=>sp.got?i:-1).filter(i=>i>=0);
+/* «Species» (Montse, 30/11): especies del resumen. Las de la pieza y, si hay más, huecos de relleno para probar la maquetación;
+   los de relleno solo salen encontrados cuando están todas las de la pieza (final completado) */
+const sumNSel=$('sumNV');initSel(sumNSel,store.get('sum-n','4'),'4');
+sumNSel.addEventListener('change',()=>{store.set('sum-n',sumNSel.value);if(phase==='summary')showSummary()});
+function sumItems(){const all=SPECIES.every(sp=>sp.got),L=SPECIES.map(sp=>({name:sp.name,got:sp.got}));
+  for(let i=SPECIES.length;i<Math.max(SPECIES.length,+sumNSel.value||0);i++)L.push({name:'Species '+(i+1),got:all});return L}
+const sumFound=()=>sumItems().map((it,i)=>it.got?i:-1).filter(i=>i>=0);
+/* rejilla: con 4, la fila del Figma (220 px, separación 60, arriba en 250). Con más, el tamaño mayor que cabe entre el título y
+   «Keep searching» (x 40–1240, y 190–580) sin pasar de 220; separación 25 % del ancho; entre filas, 87 px para que quepa
+   «Press to select» debajo de la elegida sin tapar la fila de abajo; la última fila, centrada */
+let SUMLAY={k:1,pos:[]};
+function sumLayout(n){
+  if(n<=4){const st=(W-(n*220+(n-1)*60))/2;return{k:1,pos:[...Array(n)].map((_,i)=>({x:st+i*280,y:250}))}}
+  const AW=1200,AH=390,Y0=190,GY=87;let b=null;
+  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min(AW/(c+(c-1)*.25),(AH-(r-1)*GY)/r*220/191,220);if(!b||w>b.w+.01)b={w,c,r}}
+  const w=b.w,h=w*191/220,gx=.25*w,gy=GY,top=Y0+(AH-(b.r*h+(b.r-1)*gy))/2,pos=[];
+  for(let i=0;i<n;i++){const row=Math.floor(i/b.c),inRow=Math.min(b.c,n-row*b.c),col=i-row*b.c,st=(W-(inRow*w+(inRow-1)*gx))/2;
+    pos.push({x:st+col*(w+gx),y:top+row*(h+gy)})}
+  return{k:w/220,pos}}
 function armSumBack(){clearTimeout(sumBackT);sumBackT=setTimeout(()=>{if(phase==='summary')go('00')},SUM_BACK)}
 function setSumSel(i){sumSel=i;sumEl.querySelectorAll('.sumItem').forEach((el,k)=>el.classList.toggle('sel',k===i));
   $('sumBtn').classList.toggle('sel',i===SUM_BTN);$('sumArrow').classList.toggle('on',i===SUM_BTN);   // es un aviso del disparador: lleva su flecha
   const pr=$('sumPrompt');
-  if(i>=0){const n=SPECIES.length,start=(W-(n*220+(n-1)*60))/2,x=(start+110+i*280-151.5)+'px';
-    if(pr.style.left!==x||!pr.classList.contains('on')){pr.style.transition='none';pr.classList.remove('on');pr.style.left=x;pr.style.top='466px';
+  if(i>=0&&SUMLAY.pos[i]){const P=SUMLAY.pos[i],k=SUMLAY.k,x=clamp(P.x+110*k-151.5,20,W-323)+'px',y=(P.y+191*k+(k===1?25:14))+'px';   // debajo de la elegida (con 4, en 466 como en el Figma)
+    if(pr.style.left!==x||pr.style.top!==y||!pr.classList.contains('on')){pr.style.transition='none';pr.classList.remove('on');pr.style.left=x;pr.style.top=y;
       void pr.offsetWidth;pr.style.transition='';pr.classList.add('on')}}   // sin deslizarse: se funde en su sitio, bajo la especie elegida
   else pr.classList.remove('on')}
 /* «Keep searching»: vuelve a explorar con las fotos que ya tiene; la cuenta de inactividad empieza de cero */
-/* botón naranja del resumen: con todas las especies, «Play again» (fotos a cero, pantalla 1, mismo idioma); si no, «Keep searching» */
-function sumAction(){SPECIES.every(sp=>sp.got)?playAgain():keepSearching()}
-function playAgain(){const L=langSel||'en';go('01');setLang(L,true)}
+/* botón naranja del resumen: con todas las especies, «Play again» (fotos a cero, pantalla 2, mismo idioma); si no, «Keep searching» */
+function sumAction(){sumItems().every(it=>it.got)?playAgain():keepSearching()}
+function playAgain(){const L=langSel||'en';go('02');setLang(L,true)}   // sin pantalla 1 (30/11): vuelve a la 2
 function keepSearching(){clearTimeout(sumBackT);cardFromSum=false;sumEl.classList.remove('on','settled');setSumSel(-1);sumCamY=0;
   scene.classList.remove('blur','dark');phase='explore';p=0;done=false;resetMoveTrack();
   $('readyTxt').textContent='Press the shutter';readyEl.classList.remove('msg','msgC')}
@@ -1348,20 +1367,22 @@ function sumMove(dx,dy){const f=sumFound();
   sumCamY=clamp(sumCamY-(dy||0),0,SUM_TILT*2);
   const s=(sumCamY>SUM_TILT||!f.length)?SUM_BTN:f[clamp(Math.round(sumCam/SUM_STEP),0,f.length-1)];
   if(s!==sumSel)setSumSel(s);armSumBack()}
-function showSummary(keep){
+function showSummary(keep,btn){   // btn: sale por inactividad → «Keep searching» ya elegido (Montse, 30/11)
   clearTimers();seq=null;phase='summary';
   card.classList.remove('on');readyEl.classList.remove('on');scene.classList.add('blur','dark');
-  const n=SPECIES.filter(sp=>sp.got).length;
+  const L=sumItems(),n=L.filter(it=>it.got).length;SUMLAY=sumLayout(L.length);
   $('sumTitle').textContent='You found '+n+' species';
-  $('sumBtn').textContent=SPECIES.every(sp=>sp.got)?'Play again':'Keep searching';   // «Play again» solo con todas (Montse, 25/11)   // final completado: volver a jugar (Montse, 25/11)   // provisional: del ejemplo del cliente (#413)
-  $('sumList').innerHTML=SPECIES.map((sp,i)=>'<div class="sumItem'+(sp.got?'':' miss')+'" style="--d:'+(i*.12)+'s"><svg viewBox="0 0 220 191" aria-hidden="true"><defs><clipPath id="sumClip'+i+'"><path d="'+SUM_HEX+'"/></clipPath><linearGradient id="sumOvG'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1124" stop-opacity="0"/><stop offset=".45" stop-color="#0F1124" stop-opacity=".78"/><stop offset="1" stop-color="#0F1124" stop-opacity=".94"/></linearGradient></defs>'+(sp.got?'<image width="220" height="191" preserveAspectRatio="xMidYMid slice" clip-path="url(#sumClip'+i+')"/><rect class="sumOv" y="64" width="220" height="127" fill="url(#sumOvG'+i+')" clip-path="url(#sumClip'+i+')"/><path d="'+SUM_HEX+'" fill="none" stroke="#EDA481" stroke-width="6"/>'
+  $('sumBtn').textContent=L.every(it=>it.got)?'Play again':'Keep searching';   // «Play again» solo con todas (Montse, 25/11)   // final completado: volver a jugar (Montse, 25/11)   // provisional: del ejemplo del cliente (#413)
+  $('sumList').innerHTML=L.map((sp,i)=>'<div class="sumItem'+(sp.got?'':' miss')+'" style="left:'+SUMLAY.pos[i].x.toFixed(1)+'px;top:'+SUMLAY.pos[i].y.toFixed(1)+'px;--k:'+SUMLAY.k.toFixed(4)+';--d:'+(i*Math.min(.12,1.4/L.length)).toFixed(3)+'s"><svg viewBox="0 0 220 191" aria-hidden="true"><defs><clipPath id="sumClip'+i+'"><path d="'+SUM_HEX+'"/></clipPath><linearGradient id="sumOvG'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1124" stop-opacity="0"/><stop offset=".45" stop-color="#0F1124" stop-opacity=".78"/><stop offset="1" stop-color="#0F1124" stop-opacity=".94"/></linearGradient></defs>'+(sp.got?'<image width="220" height="191" preserveAspectRatio="xMidYMid slice" clip-path="url(#sumClip'+i+')"/><rect class="sumOv" y="64" width="220" height="127" fill="url(#sumOvG'+i+')" clip-path="url(#sumClip'+i+')"/><path d="'+SUM_HEX+'" fill="none" stroke="#EDA481" stroke-width="6"/>'
       :'<path class="sumQbg" d="'+SUM_HEX+'"/><text class="sumQ" x="110" y="98" text-anchor="middle" dominant-baseline="central">?</text>')+'</svg><div class="sumName">'+sp.name+'</div></div>').join('');
   sumEl.querySelectorAll('image').forEach(im=>im.setAttribute('href',SUM_PHOTO));
   sumEl.classList.remove('on','settled');void sumEl.offsetWidth;sumEl.classList.add('on');
   setTimeout(()=>sumEl.classList.add('settled'),900);
   const f=sumFound();
   sumCamY=0;
-  if(keep&&sumSel>=0){sumCam=f.indexOf(sumSel)*SUM_STEP;setSumSel(sumSel)}else{sumCam=0;setSumSel(f.length?f[0]:SUM_BTN)}
+  if(keep&&sumSel>=0){sumCam=f.indexOf(sumSel)*SUM_STEP;setSumSel(sumSel)}
+  else if(btn){sumCam=0;sumCamY=SUM_TILT*1.5;setSumSel(SUM_BTN)}   // cámara «inclinada hacia abajo»: inclinarla hacia arriba vuelve a las especies
+  else{sumCam=0;setSumSel(f.length?f[0]:SUM_BTN)}
   armSumBack();
 }
 /* «Are you still there?» (v1) */
@@ -1394,7 +1415,7 @@ let cntLast=-1;
 function aimArrow(el,card){el.style.left=(card?1184:960.8)+'px';el.style.top=(card?670:457.8)+'px';el.style.transform=''}
 function counterFrame(){
   stage.classList.toggle('cntOn',phase==='explore'||phase==='flash'||phase==='card'||phase==='closing');
-  let n=SPECIES.filter(sp=>sp.got).length;if((phase==='flash'||phase==='card')&&!SPECIES[cur].got)n++;
+  let n=SPECIES.filter(sp=>sp.got).length;if((phase==='flash'||phase==='card')&&SPECIES[cur]&&!SPECIES[cur].got)n++;
   if(n===cntLast)return;
   const grew=cntLast>=0&&n>cntLast;cntLast=n;
   const num=$('cntN');num.textContent=n;
@@ -1465,6 +1486,51 @@ function wcaFishFrame(dt){
   FISHS.forEach(s=>{if(!FISH_ANIM||s.t==='s')c.drawImage(fishAtlas,s.ax,s.ay,s.w,s.h,s.x,s.y,s.w,s.h);
     else if(s.t==='f')drawFish(c,s,wfT,dt);else drawJelly(c,s,wfT)});
   wfDrawn=true}
+/* Animaciones de ambiente (Montse, 30/11): empiezan al cerrar la primera ficha de la primera foto, nunca antes; varias, al azar y
+   sin relación con las especies. Propuesta: banco de peces, un pez grande, un grupo pequeño o una medusa (peces y medusas de su
+   attract). Cruzan la vista a una altura al azar, ancladas a la sala; como mucho dos a la vez, una nueva cada 3–6,5 s */
+const ambCv=$('ambCv'),actx=ambCv.getContext('2d'),lensAmb=$('lensAmb'),lctx=lensAmb.getContext('2d'),AMB_R=2;
+const SPR_BIG=FISHS.filter(s=>s.t==='f'&&s.w>=100),SPR_SM=FISHS.filter(s=>s.t==='f'&&s.w<100),SPR_J=FISHS.filter(s=>s.t==='j');
+let amb=[],ambWait=0,ambLast='',schoolOn=false;
+const rndR=(a,b)=>a+Math.random()*(b-a),pickR=a=>a[Math.floor(Math.random()*a.length)];
+function ambClear(){actx.setTransform(1,0,0,1,0,0);actx.clearRect(0,0,ambCv.width,ambCv.height);lctx.setTransform(1,0,0,1,0,0);lctx.clearRect(0,0,lensAmb.width,lensAmb.height)}
+function sprClone(s,ox,oy){const c=Object.assign({},s,{ox:ox||0,oy:oy||0,g:0,ph:Math.random()*6.283,p1:Math.random()*6.283,p2:Math.random()*6.283});
+  c.cv=document.createElement('canvas');c.cv.width=s.cv.width;c.cv.height=s.cv.height;c.oc=c.cv.getContext('2d');return c}
+function ambSpawn(){
+  const t=pickR(['school','big','group','jelly'].filter(k=>k!==ambLast&&!(k==='school'&&schoolOn)));ambLast=t;
+  const dir=Math.random()<.5?1:-1,vx0=-tx,vy0=-ty;   // la vista de ahora, en coordenadas de la sala
+  if(t==='jelly'){amb.push({t,dir:1,s:[sprClone(pickR(SPR_J))],x:vx0+rndR(180,1100),y:vy0+H+120,vx:rndR(-14,14),vy:-rndR(42,56),k:rndR(.9,1.2),T:0});return}
+  const y=vy0+rndR(150,560),x=dir>0?vx0-330:vx0+W+330;
+  if(t==='school'){schoolOn=true;amb.push({t,x,y,dir,spd:FSPD,T:0,end:W+980});return}
+  if(t==='big'){amb.push({t,x,y,dir,spd:rndR(105,145),k:rndR(1.25,1.6),T:0,end:W+900,s:[sprClone(pickR(SPR_BIG))]});return}
+  const off=[[0,0],[-92,-40],[-104,38],[-186,-4]],n=3+(Math.random()<.5?1:0);
+  amb.push({t,x,y,dir,spd:rndR(170,215),k:rndR(.8,1),T:0,end:W+1000,s:off.slice(0,n).map(o=>sprClone(pickR(SPR_SM),o[0],o[1]))});
+}
+function schoolFrame(a,px,py,z){
+  const cy=a.y+34*Math.sin(a.T*.8);
+  FISH.forEach(f=>{
+    const wx=a.x+f.x*a.dir+8*Math.sin(a.T*1.1+f.ph),wy=cy+f.y+7*Math.sin(a.T*1.9+f.ph);
+    const vy=34*.8*Math.cos(a.T*.8)+7*1.9*Math.cos(a.T*1.9+f.ph);
+    const rot=(Math.atan2(vy,FSPD)*180/Math.PI*a.dir).toFixed(2),sx=f.s*a.dir;
+    f.el.style.transform='translate('+(wx+tx).toFixed(1)+'px,'+(wy+ty).toFixed(1)+'px) rotate('+rot+'deg) scale('+sx.toFixed(3)+','+f.s+')';
+    f.le.style.transform='translate('+(87+(wx-px)*z).toFixed(1)+'px,'+(87+(wy-py)*z).toFixed(1)+'px) rotate('+rot+'deg) scale('+(sx*z).toFixed(3)+','+(f.s*z).toFixed(3)+')'})}
+function ambFrame(dt,px,py,z){
+  ambWait-=dt;if(ambWait<=0&&amb.length<2&&fishAtlas.complete){ambSpawn();ambWait=rndR(3,6.5)}
+  ambClear();const lr=lensAmb.width/174;
+  amb=amb.filter(a=>{a.T+=dt;
+    if(a.t==='school'){a.x+=a.dir*a.spd*dt;schoolFrame(a,px,py,z);if(a.T*a.spd>a.end){schoolOn=false;return false}return true}
+    if(a.t==='jelly'){a.x+=a.vx*dt;a.y+=a.vy*dt;if(a.y+ty<-300)return false}
+    else{a.x+=a.dir*a.spd*dt;if(a.T*a.spd>a.end)return false}
+    [[actx,[AMB_R,0,0,AMB_R,AMB_R*tx,AMB_R*ty],dt],[lctx,[lr*z,0,0,lr*z,lr*(87-px*z),lr*(87-py*z)],0]].forEach(([c,M,adv])=>{
+      c.setTransform(...M);
+      a.s.forEach(s=>{c.save();
+        const wy=a.t==='group'?6*Math.sin(a.T*2+s.p1):0;
+        c.translate(a.x+s.ox*a.dir*a.k,a.y+s.oy*a.k+wy);
+        if(a.t==='jelly'){c.scale(a.k,a.k);s.x=-s.w/2;s.y=-s.h/2;drawJelly(c,s,a.T)}
+        else{c.scale(a.k*a.dir,a.k);c.rotate(-s.ang*Math.PI/180);s.x=-s.cx;s.y=-s.cy;drawFish(c,s,a.T,adv)}   // el recorte viene inclinado «ang»: se endereza
+        c.restore()})});
+    return true});
+  fishLayer.classList.toggle('sch',schoolOn);lensFish.classList.toggle('sch',schoolOn)}
 /* el aparato gira con la cámara (Montse, 24/11: «que me mueva el dispositivo también, así funciona realmente»): cuando la cámara mira
    a la izquierda (el mundo se desplaza a la derecha), el lado izquierdo se acerca; cuando mira arriba, se acerca el borde de arriba.
    0,03° por px del escenario, como mucho 20° a los lados y 9° arriba/abajo (aproximado). En la attract, quieto y recto */
