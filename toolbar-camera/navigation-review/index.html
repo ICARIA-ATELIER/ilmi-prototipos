@@ -648,11 +648,11 @@ body[data-view="screen"] .screen { border-radius: 10px; }
         </select></span>
       <span class="ctl"><label for="sumNV">Species</label><select id="sumNV" aria-label="Species in the summary">
           <option value="4" title="The 4 species of the prototype (as until 30/11)">4</option>
-          <option value="6" title="Summary with 6 species: 2 rows of 3 (197 px). The extra ones are placeholders (30/11)">6</option>
-          <option value="8" title="Summary with 8 species: 2 rows of 4 (197 px). The extra ones are placeholders (30/11)">8</option>
-          <option value="18" title="Summary with 18 species: 3 rows of 6 (127 px). The extra ones are placeholders (30/11)">18</option>
+          <option value="6" title="Summary with 6 species: 2 rows of 3 (215 px). The extra ones are placeholders (30/11)">6</option>
+          <option value="8" title="Summary with 8 species: 2 rows of 4 (215 px). The extra ones are placeholders (30/11)">8</option>
+          <option value="18" title="Summary with 18 species: 3 rows of 6 (139 px). The extra ones are placeholders (30/11)">18</option>
           <option value="26" title="Summary with 26 species: rows of 9, 8 and 9, staggered (118 px). The extra ones are placeholders (30/11)">26</option>
-          <option value="30" title="Maximum that fits inside the safe area with hexagons of at least 100 px (below that the name inside does not fit): 3 rows of 10, 106 px. The extra ones are placeholders (30/11)">30 (max)</option>
+          <option value="40" title="Maximum that fits inside the safe area with hexagons of at least 100 px (below that the name inside does not fit): 4 rows of 10, 103 px. The extra ones are placeholders (30/11)">40 (max)</option>
         </select></span>
       <span class="ctl"><label for="counterV">Counter</label><select id="counterV" aria-label="Counter">
           <option value="dots" title="One hollow blue dot per species; it turns into the seen-dot check when the photo is taken (25/11)">Dots</option>
@@ -1359,7 +1359,8 @@ function sumItems(){const all=SPECIES.every(sp=>sp.got),L=SPECIES.map(sp=>({name
 const sumFound=()=>sumItems().map((it,i)=>it.got?i:-1).filter(i=>i>=0);
 /* rejilla: con 4, la fila del Figma (220 px, separación 60, arriba en 250). Con más (Montse, 30/11, «algo más así»): hexágonos
    grandes que llenan el hueco entre el título y «Keep searching», dentro del área de seguridad de la DS (x 72–1208 para que la
-   elegida, al crecer, no la toque; y 190–566 para que «Press to select» de la última fila no pise el botón), sin pasar de 220; «más grandes, con
+   elegida, al crecer, no la toque; y 190–600: sin «Press to select» desde el 30/11, llega hasta 15 px por encima de «Keep searching»
+   en Figma), sin pasar de 220; «más grandes, con
    algo de espacio pero no tanto»: separación 8 % del ancho y 20 % del alto entre filas; las filas se reparten a partes iguales y la de más va en las filas 1, 3… (9-8-9),
    centradas, así quedan al tresbolillo. «Press to select» va debajo de la elegida, encima de la fila siguiente */
 let SUMLAY={k:1,pos:[]};
@@ -1367,7 +1368,7 @@ let SUMLAY={k:1,pos:[]};
 const SAFE={x:64,y:40};
 function sumLayout(n){
   if(n<=4){const st=(W-(n*220+(n-1)*60))/2;return{k:1,pos:[...Array(n)].map((_,i)=>({x:st+i*280,y:250}))}}
-  const AW=1136,AH=376,Y0=190,GX=.08,GYR=.2;let b=null;
+  const AW=1136,AH=410,Y0=190,GX=.08,GYR=.2;let b=null;
   for(let r=1;r<=n;r++){const base=Math.floor(n/r),ex=n%r,rows=Array(r).fill(base),ks=[...Array(r).keys()];
     ks.filter(i=>i%2===0).concat(ks.filter(i=>i%2===1)).slice(0,ex).forEach(i=>rows[i]++);
     const cm=Math.max(...rows),w=Math.min(AW/(cm+(cm-1)*GX),AH/(r+(r-1)*GYR)*220/191,220);
