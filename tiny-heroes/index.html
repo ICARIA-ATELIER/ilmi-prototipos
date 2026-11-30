@@ -238,14 +238,11 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .wca, .lang { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .45s; }
 .screen[data-phase="idle"] .wca, .screen[data-phase="lang"] .lang { opacity: 1; }
 .wca .abs, .lang .abs { position: absolute; display: block; overflow: visible; }
-.wcaTitle { position: absolute; left: 728.67px; top: 277.33px; width: 460px; font: 500 60px/60px Roboto, system-ui, sans-serif; color: var(--acc); }
+.wcaTitle { position: absolute; left: 729px; top: 277px; width: 365px; font: 500 60px/60px Roboto, system-ui, sans-serif; color: var(--acc); }   /* Montse, 30/11 (Figma 475:25): «Meet some heroes», 60/60 */
 .wcaCta { position: absolute; color: var(--acc400); font-size: 26.49px; font-weight: 600; line-height: 40px; text-align: right; white-space: nowrap; }
 .wcaRings circle { fill: none; stroke: var(--acc); transform-box: view-box; transform-origin: 1295.67px 698.33px; animation: wcaWave 2.4s cubic-bezier(.3,.6,.3,1) infinite; }
 .wcaRings .r2 { animation-delay: .24s; } .wcaRings .r3 { animation-delay: .48s; }
 @keyframes wcaWave { 0%, 62%, 100% { opacity: .65; transform: scale(1); filter: none; } 30% { opacity: 1; transform: scale(1.08); filter: drop-shadow(0 0 7px rgba(202,226,202,.9)); } }
-/* en el triángulo, donde el Toolbar tiene los peces animados: la termita del styleframe (única ilustración que hay, provisional) */
-.wcaBug { position: absolute; left: 152px; top: 306px; width: 340px; height: 174px; background: url("img/termite-cut.png") center / contain no-repeat; transform-origin: 55% 60%; filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); animation: bugWalk 5.5s ease-in-out infinite alternate; }
-@keyframes bugWalk { 0% { transform: translate(-14px, 6px) rotate(-4deg); } 50% { transform: translate(6px, -4px) rotate(1.5deg); } 100% { transform: translate(14px, 2px) rotate(-1deg); } }
 .hxTop { position: absolute; left: 0; top: 62px; width: 1280px; display: flex; flex-direction: column; align-items: center; transition: opacity .35s; }
 .lang.armed .hxTop { opacity: 0; }
 .hxArMove { display: block; }
@@ -312,6 +309,18 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .sumArrow { position: absolute; left: 149.66px; top: 610.62px; width: 52px; height: 52px; opacity: 0; transition: opacity .3s; pointer-events: none; overflow: visible; }
 .sumArrow path { animation: toBtnL .9s ease-in-out infinite; }
 .summary.on .sumArrow.on { opacity: 1; }
+/* «Are you still there?» del Toolbar (Montse, 30/11: «es lo mismo que en el toolbar pero con los colores de esta galería»): a los 10 s sin usar el resumen,
+   velo brand/950 al 86 %, la pregunta en accent/50, la instrucción y la cuenta atrás de 20 s en gallery-accent/default; mover el visor, tocar o el disparador sigue */
+.still { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(20,50,61,.86); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.still.on { opacity: 1; pointer-events: auto; }
+#stillMsg { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.stillQ { color: #effaef; font-size: 48px; font-weight: 700; line-height: 52px; letter-spacing: -.96px; text-align: center; }   /* 4XL/Bold */
+.stillS { color: #cae2ca; font-size: 41px; font-weight: 600; line-height: 44px; letter-spacing: -.41px; text-align: center; }   /* 3XL/SemiBold */
+.stillRing { width: 112px; height: 112px; margin-top: 40px; overflow: visible; }
+.stillRing circle { fill: none; stroke-width: 8; }
+.stillRing .trk { stroke: rgba(239,250,239,.2); }
+.stillRing .cd { stroke: #cae2ca; stroke-linecap: round; stroke-dasharray: 326.73; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.stillRing text { fill: #effaef; font-family: inherit; font-size: 51px; font-weight: 700; }
 .screen[data-phase="summary"] .target, .screen[data-phase="summary"] .chev, .screen[data-phase="summary"] .msg.instr { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) { .screen *, .card, .spot::before, .spot::after { transition: none !important; animation: none !important; } }
@@ -403,6 +412,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
           <div class="flash" id="flash"></div>
           <svg class="btnArrow" id="btnArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M48.2227 47.9151L4.27242 4.57424M47.918 4.26953L4.27242 4.57424L4.57713 48.2198" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#E0F1E0"/></svg>
           <!-- resumen (final «Not completed» del Toolbar): lo rellena showSummary() -->
+          <!-- «Are you still there?» (como el Toolbar, 30/11): lo enseña showStill() -->
+          <div class="still" id="still" aria-hidden="true"><div id="stillMsg" role="alert"></div><svg class="stillRing" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="cd" id="stillCd" cx="60" cy="60" r="52"/><text id="stillN" x="60" y="62" text-anchor="middle" dominant-baseline="central">20</text></svg></div>
           <div class="summary" id="summary" aria-live="polite"><div class="sumTitle" id="sumTitle"></div><div class="sumSub" id="sumSub"></div><div class="sumList" id="sumList"></div><div class="sumPrompt" id="sumPrompt">Press to select</div><div class="sumBtn" id="sumBtn" role="button" tabindex="0">Keep searching</div><svg class="sumArrow" id="sumArrow" viewBox="0 0 52 52" fill="none" aria-hidden="true"><path d="M48.2227 47.9151L4.27242 4.57424M47.918 4.26953L4.27242 4.57424L4.57713 48.2198" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#E0F1E0"/></svg></div>
           <div class="card" id="card" aria-live="polite">
             <div class="pill" id="pill"><div class="nm" id="cNm"></div><div class="sci" id="cSci"></div><div class="ds" id="cDs"></div></div>
@@ -411,9 +422,12 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
           <!-- attract «como el del Toolbar» en colores WR2 (Montse, 27/11): óvalo menta (forma fija desde el 30/11) con la termita, título, «Scan your wristband or tap to start» (Montse, 30/11) y ondas del lector RFID -->
           <div class="wca" aria-hidden="true">
             <div class="wcaShade"></div>
-            <svg class="abs s-oval" style="left:64.12px;top:157.61px" width="477" height="480" viewBox="0 0 477 480" fill="none"><path d="M455.32 193.51C457.99 206.04 460.53 220.37 461.88 231.41C463.23 242.45 463.50 250.79 463.42 259.75C463.33 268.70 462.61 277.03 461.37 285.14C460.13 293.26 458.32 300.99 455.98 308.46C453.64 315.92 450.74 323.07 447.33 329.92C443.92 336.77 439.98 343.33 435.52 349.57C431.06 355.82 426.08 361.77 420.59 367.39C415.09 373.02 409.09 378.34 402.55 383.32C396.00 388.31 388.97 392.97 381.32 397.32C373.67 401.66 365.59 405.66 356.63 409.38C347.66 413.11 339.17 416.29 327.53 419.68C315.88 423.07 300.44 426.81 286.75 429.72C273.07 432.63 257.43 435.49 245.42 437.13C233.40 438.77 224.35 439.32 214.64 439.56C204.94 439.80 195.94 439.44 187.18 438.58C178.42 437.73 170.10 436.33 162.10 434.43C154.09 432.54 146.44 430.12 139.14 427.22C131.83 424.32 124.86 420.91 118.25 417.01C111.63 413.12 105.36 408.74 99.46 403.86C93.56 398.99 88.01 393.63 82.83 387.77C77.66 381.90 72.86 375.58 68.42 368.67C63.99 361.76 59.94 354.44 56.22 346.30C52.50 338.15 49.36 330.43 46.10 319.79C42.85 309.16 39.34 295.03 36.68 282.49C34.01 269.96 31.47 255.63 30.12 244.59C28.77 233.55 28.50 225.21 28.58 216.25C28.67 207.30 29.39 198.97 30.63 190.86C31.87 182.74 33.68 175.01 36.02 167.54C38.36 160.08 41.26 152.93 44.67 146.08C48.08 139.23 52.02 132.67 56.48 126.43C60.94 120.18 65.92 114.23 71.41 108.61C76.91 102.98 82.91 97.66 89.45 92.68C96.00 87.69 103.03 83.03 110.68 78.68C118.33 74.34 126.41 70.34 135.37 66.62C144.34 62.89 152.83 59.71 164.47 56.32C176.12 52.93 191.56 49.19 205.25 46.28C218.93 43.37 234.57 40.51 246.58 38.87C258.60 37.23 267.65 36.68 277.36 36.44C287.06 36.20 296.06 36.56 304.82 37.42C313.58 38.27 321.90 39.67 329.90 41.57C337.91 43.46 345.56 45.88 352.86 48.78C360.17 51.68 367.14 55.09 373.75 58.99C380.37 62.88 386.64 67.26 392.54 72.14C398.44 77.01 403.99 82.37 409.17 88.23C414.34 94.10 419.14 100.42 423.58 107.33C428.01 114.24 432.06 121.56 435.78 129.70C439.50 137.85 442.64 145.57 445.90 156.21C449.15 166.84 452.66 180.97 455.32 193.51Z" stroke="#CAE2CA" stroke-width="8"/></svg>
-            <div class="wcaBug"></div>
-            <div class="wcaTitle">Meet some<br>tiny heroes<br>working in<br>Saudi Arabia</div>
+            <!-- attract de Montse (30/11, Figma 475:25): su óvalo (475:31, gallery-accent/default 6,91), la larva detrás (484:1924, girada −6,8°) y la termita delante
+                 (475:32, girada −3,4°, con su sombra); las dos imágenes exportadas tal cual del Figma, con el giro y la sombra; sin animación («quítame las termitas») -->
+            <svg class="abs s-oval" style="left:107.22px;top:216.96px" width="383" height="356" viewBox="0 0 383 356" fill="none"><path d="M372.072 139.19C374.378 150.014 376.572 162.391 377.738 171.927C378.904 181.463 379.137 188.667 379.068 196.407C378.99 204.137 378.369 211.333 377.297 218.338C376.226 225.352 374.663 232.029 372.642 238.481C370.621 244.925 368.116 251.101 365.17 257.017C362.225 262.934 358.821 268.601 354.969 273.991C351.117 279.389 346.815 284.529 342.073 289.383C337.322 294.246 332.14 298.841 326.49 303.143C320.833 307.453 314.76 311.478 308.153 315.236C301.545 318.984 294.566 322.439 286.826 325.653C279.078 328.875 271.745 331.621 261.69 334.549C251.627 337.478 238.291 340.708 226.466 343.222C214.649 345.735 201.14 348.206 190.766 349.622C180.384 351.039 172.567 351.514 164.179 351.721C155.801 351.929 148.027 351.618 140.46 350.875C132.894 350.141 125.707 348.931 118.797 347.29C111.878 345.658 105.27 343.567 98.9646 341.062C92.6505 338.557 86.63 335.612 80.9204 332.243C75.2023 328.883 69.7864 325.1 64.6902 320.885C59.5939 316.678 54.8 312.048 50.3257 306.987C45.86 301.916 41.7139 296.457 37.8787 290.489C34.0522 284.52 30.554 278.197 27.3407 271.166C24.1275 264.126 21.4153 257.458 18.5994 248.267C15.7921 239.086 12.7603 226.88 10.4627 216.049C8.1564 205.226 5.96242 192.848 4.79633 183.312C3.63024 173.776 3.39702 166.572 3.46612 158.833C3.54386 151.102 4.16577 143.907 5.23685 136.901C6.30792 129.888 7.87135 123.211 9.89257 116.758C11.9138 110.315 14.4187 104.139 17.3642 98.2218C20.3096 92.305 23.7129 86.6386 27.5653 81.2487C31.4177 75.8501 35.7193 70.7107 40.4614 65.8563C45.2122 60.9933 50.3948 56.398 56.0438 52.0965C61.7015 47.7862 67.7739 43.7611 74.3817 40.0037C80.9895 36.2549 87.9688 32.7998 95.7082 29.5866C103.456 26.3647 110.79 23.6179 120.844 20.6897C130.907 17.7616 144.243 14.5311 156.069 12.0175C167.885 9.50391 181.394 7.03353 191.768 5.61694C202.151 4.20036 209.968 3.72528 218.355 3.51798C226.734 3.31067 234.508 3.62163 242.074 4.36447C249.641 5.09868 256.827 6.30796 263.738 7.94912C270.656 9.58165 277.264 11.672 283.57 14.1769C289.884 16.6818 295.904 19.6273 301.614 22.996C307.332 26.3561 312.748 30.1394 317.844 34.3546C322.94 38.5612 327.734 43.191 332.209 48.2527C336.674 53.323 340.82 58.782 344.656 64.7507C348.482 70.7193 351.98 77.0421 355.194 84.0732C358.407 91.113 361.119 97.7813 363.935 106.972C366.742 116.154 369.774 128.359 372.072 139.19Z" stroke-width="6.91017" stroke="#CAE2CA"/></svg>
+            <img class="abs" src="img/attract-larva.png" alt="" style="left:226px;top:266px;width:396.06px;height:288.47px">
+            <img class="abs" src="img/attract-termite.png" alt="" style="left:157.74px;top:346.53px;width:435.61px;height:256.6px">
+            <div class="wcaTitle">Meet some heroes</div>
             <div class="wcaCta" style="right:87.33px;top:663.33px">Scan your wristband or tap to start</div>
             <div class="wcaCta" style="right:87.67px;top:694px" dir="rtl">امسح سوارك للبدء</div>
             <svg class="abs wcaRings" style="left:0;top:0" width="1280" height="800" viewBox="0 0 1280 800"><circle class="r1" cx="1295.67" cy="698.33" r="40.33" stroke-width="5.33"/><circle class="r2" cx="1295.67" cy="698.33" r="60.33" stroke-width="4"/><circle class="r3" cx="1295.67" cy="698.33" r="80.33" stroke-width="1.33"/></svg>
@@ -470,13 +484,15 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <li>Exhibits IA03 and IA04 (sea): sea bas-relief «BassRelief SEA proyectado5» from the Tiny Heroes Figma; hotspots 7–18 placed by eye by zone (shoreline, shallow water, coral reef, open sea), as the image of slide 25 of the 60 % MB is not available. Phytoplankton and zooplankton appear in both, with different species (comment #251). Texts from the 60 % MB; Mud Dragon from Montse’s card, the only sea illustration.</li>
         <li>Land background: the redesigned mural «After» from slide 13 of the Bi-weekly #7 deck (Montse, 27/11), cropped to the mural; the bottom edge is continued so the low hotspots can reach the target. Zone labels («Gravel plains», «Mountains», «Wadis», «Desert») removed from the image (Montse, 30/11). Hotspots 1–6 placed by eye on the new mural (tick on a gravel-plain plant, mosquito and termite on the mountain, spider in a wadi bush, nematodes by the wadi stream, fungus on a desert plant).</li>
         <li>Species (variable «Species», as in Toolbar Camera, 30/11): MB (the species of the Media Brief: IA01 3) or 4, 6, 8, 18, 26. The extra ones are placeholders («Species N»): their dots are placed provisionally on the relief, where the viewer can reach them, and their card says «Illustration pending».</li>
-        <li>Ending (variable «Ending», default «Not completed», as in Toolbar Camera; Montse 30/11): after 10 s without moving the viewer, with at least one capture, a summary shows «You found N species» with the captured ones and «?» for the missing ones («Good job!» and «Play again» when all are captured). «Keep searching» is already chosen; turning chooses a captured species (it grows and glows; no «Press to select», removed by Montse in the Figma, 30/11, as in Toolbar Camera) and the shutter opens its card again (closing it goes back to the summary). 10 s without doing anything → attract screen. Tiny Heroes look: ovals and WR2 colours instead of the Toolbar hexagons. Summary texts in English (Arabic pending).</li>
+        <li>Ending (variable «Ending», default «Not completed», as in Toolbar Camera; Montse 30/11): after 10 s without moving the viewer, with at least one capture, a summary shows «You found N species» with the captured ones and «?» for the missing ones («Good job!» and «Play again» when all are captured; it also appears on its own 1 s after closing the card of the last species, Montse 30/11). «Keep searching» is already chosen; turning chooses a captured species (it grows and glows; no «Press to select», removed by Montse in the Figma, 30/11, as in Toolbar Camera) and the shutter opens its card again (closing it goes back to the summary). 10 s without using it → «Are you still there?» with a 20 s countdown (as in Toolbar Camera, WR2 colours; Montse 30/11), then the attract screen; moving the viewer, touching or the shutter goes on. Tiny Heroes look: ovals and WR2 colours instead of the Toolbar hexagons. Summary texts in English (Arabic pending).</li>
+        <li>Summary grid as in Toolbar Camera v80 (Montse, 30/11: «more proportioned, use the space better»): up to 4 species in one row; with more, staggered rows (9/8/9…) with the biggest oval that fits in 1136 × 410 px, gaps of 8 % between ovals and 20 % between rows.</li>
+        <li>Attract as in Montse’s Figma «00 · Attract screen» (475:25, 30/11): her smaller oval, a larva behind and the big termite in front (both exported from the Figma with their rotation and shadow), title «Meet some heroes» (60 px). No termite animation («remove the termites»; the walking colony and the peeking version were removed). Only the termite has an illustration from the styleframe; there is no production dossier for 202.</li>
         <li>Guide and counter as in Toolbar Camera (Montse, 30/11): a blinking white arrow with a blue glow next to the ring points to the nearest dot not captured yet (only while searching); a counter at the top right shows captured / total of the exhibit (IA01: x/3), with a pop when it goes up. Counter in WR2 colours (brand/950 pill, gallery-accent numbers).</li>
         <li>Dots: exactly the Toolbar Camera dot (Montse, 30/11): 24 px disc with gradient and halo, a ring that pulses every 1.5 s, a pop when it enters the viewer and a ripple of the same colour when detected; a seen dot is smaller and dimmer, without pulse. Variable «Dots»: Toolbar (default, its blue) or the same dot in WR2 gallery colours as proposals (Aqua, Mint, Sage, Green, Teal, White).</li>
         <li>Only the termite has an illustration (cropped from the styleframe). The rest show “Illustration pending”.</li>
         <li>Card: Montse’s card in the Tiny Heroes Figma with the DS text styles and colours (355:191, 27/11): name Bold 52, scientific name 3XL/SemiBold, description XL/SemiBold, «Rotate» 2XL/SemiBold; color/neutral/900 and /600. The Arabic card (355:223) is not updated yet: it keeps its sizes (mirrored) with the same DS colours.</li>
         <li>Card texts: names from slide 43, descriptions from the 60 % MB (termite: styleframe). Most are longer than the 160-character limit, so long descriptions get a slightly smaller size to fit the card.</li>
-        <li>Attract screen (Montse 27/11): the Toolbar Camera attract (title «Meet some tiny heroes working in Saudi Arabia», «Scan your wristband or tap to start» (Montse, 30/11; the Arabic line still says only “scan your wristband to start”: translation pending) and RFID waves at the right edge) in WR2 colours, without side waves; the relief shows through a dark-teal veil (brand/950 at 50 %), with a soft shade only behind the texts. Inside the shape: the termite from the styleframe, the only land illustration.</li>
+        <li>Attract screen (Montse 27/11): the Toolbar Camera attract (title «Meet some heroes» since 30/11, Figma 475:25, «Scan your wristband or tap to start» (Montse, 30/11; the Arabic line still says only “scan your wristband to start”: translation pending) and RFID waves at the right edge) in WR2 colours, without side waves; the relief shows through a dark-teal veil (brand/950 at 50 %), with a soft shade only behind the texts. Inside the shape: the termite from the styleframe, the only land illustration.</li>
         <li>Attract shape: the mint oval outline, and the language buttons are ovals (Montse, 30/11: “only oval”; the «Shape» variable with Gallery pill, Line pill, Gallery circle and Line circle was removed).</li>
         <li>Attract and language screens: the ones in Toolbar Camera (Montse’s Figma, 24–25/11), same layout and behaviour, with the WR2 gallery colours of ILMI World DS Lite instead of WR1 (gallery-accent/default #CAE2CA, /400 #8BA78C, /950 #011703). Title from the MB (“Meet some tiny heroes working in Saudi Arabia”).</li>
         <li>Language: turning the viewer marks the language on that side, as in Toolbar Camera. It is selected with the shutter («Press the shutter to select» and the arrow appear once marked, as in Toolbar Camera), or by tapping the language button: touch screen (Montse, 27/11). Unselected buttons: brand/950 at 25 % (Montse, 30/11).</li>
@@ -723,6 +739,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (n) { got.add(n); if (spotEls[n]) spotEls[n].classList.add('got'); reSkip = n; }
     busy = 'closing'; p = 0; done = false; setPhase('search');
     later(() => { busy = null; p = 0; done = false; showHint(); }, 450);
+    if (VR.spots.every(sp => got.has(sp))) later(() => { if (phase === 'search' && VR.spots.every(sp => got.has(sp))) showSummary(false, true); }, 1000);   // todas capturadas: «Good job!» al segundo de volver al relieve (Montse, 30/11)
   }
   // ---------- resumen (final «Not completed» del Toolbar, Montse 30/11), con óvalos y colores WR2
   const sumEl = $('summary'), SUM_STEP = 150, SUM_BTN = -2, SUM_TILT = 90, SUM_IDLE = 10000, SUM_BACK = 10000;
@@ -730,15 +747,21 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const OVAL_PATH = () => document.querySelector('.hx .hxShape path').getAttribute('d');
   const sumItems = () => VR.spots.map(n => ({ n, got: got.has(n), sp: SPOTS[n] }));
   const sumFound = () => sumItems().map((it, i) => it.got ? i : -1).filter(i => i >= 0);
-  function sumLayout(n) {   // la rejilla del Toolbar: con 4 o menos, una fila de 220 px separados 60, arriba en 250; con más, el mayor tamaño que cabe
+  function sumLayout(n) {   // la rejilla del Toolbar v80 (Montse, 30/11: «más proporcionado, como en toolbar, aprovecha mejor el espacio»): con 4 o menos, una fila de 220 px
+    // separados 60 en y 250; con más, filas al tresbolillo (9/8/9…, las de más en las filas impares) con el óvalo más grande que cabe en 1136 × 410 desde y 190,
+    // huecos del 8 % del ancho entre óvalos y del 20 % del alto entre filas
     const IH = 188.3;
     if (n <= 4) { const st = (W - (n * 220 + (n - 1) * 60)) / 2; return { s: 1, pos: [...Array(n)].map((_, i) => ({ x: st + i * 280, y: 250 })) }; }
-    const AW = 1200, AH = 390, Y0 = 190, GY = 87; let b = null;
-    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min(AW / (c + (c - 1) * .25), (AH - (r - 1) * GY) / r * 220 / IH, 220); if (!b || w > b.w + .01) b = { w, c, r }; }
-    const w = b.w, h = w * IH / 220, gx = .25 * w, top = Y0 + (AH - (b.r * h + (b.r - 1) * GY)) / 2, pos = [];
-    for (let i = 0; i < n; i++) { const row = Math.floor(i / b.c), inRow = Math.min(b.c, n - row * b.c), col = i - row * b.c, st = (W - (inRow * w + (inRow - 1) * gx)) / 2; pos.push({ x: st + col * (w + gx), y: top + row * (h + GY) }); }
+    const AW = 1136, AH = 410, Y0 = 190, GX = .08, GYR = .2; let b = null;
+    for (let r = 1; r <= n; r++) { const base = Math.floor(n / r), ex = n % r, rows = Array(r).fill(base), ks = [...Array(r).keys()];
+      ks.filter(i => i % 2 === 0).concat(ks.filter(i => i % 2 === 1)).slice(0, ex).forEach(i => rows[i]++);
+      const cm = Math.max(...rows), w = Math.min(AW / (cm + (cm - 1) * GX), AH / (r + (r - 1) * GYR) * 220 / IH, 220);
+      if (!b || w > b.w + .01) b = { w, rows }; }
+    const w = b.w, h = w * IH / 220, gx = GX * w, gy = GYR * h, r = b.rows.length, top = Y0 + (AH - (r * h + (r - 1) * gy)) / 2, pos = [];
+    b.rows.forEach((cnt, ri) => { const st = (W - (cnt * w + (cnt - 1) * gx)) / 2; for (let j = 0; j < cnt; j++) pos.push({ x: st + j * (w + gx), y: top + ri * (h + gy) }); });
     return { s: w / 220, pos };
   }
+
   function showSummary(keep, btn) {   // btn: sale por inactividad → «Keep searching» ya elegido
     clearTimers(); busy = null; p = 0; done = false; wasEng = false; readyEl.classList.remove('on');
     card.classList.remove('on'); screen.classList.add('blur'); setPhase('summary');
@@ -774,8 +797,16 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (sel !== sumSel) setSumSel(sel);
     armSumBack();
   }
-  function armSumBack() { clearTimeout(sumBackT); sumBackT = setTimeout(() => { if (phase === 'summary') toIdle(); }, SUM_BACK); }
-  function hideSummary() { clearTimeout(sumBackT); sumEl.classList.remove('on', 'settled'); setSumSel(-1); sumFromCard = false; }
+  // 10 s sin usar el resumen → «Are you still there?» con cuenta atrás de 20 s → attract (como el Toolbar, Montse 30/11)
+  const STILL_WAIT = 20000, STILL_C = 2 * Math.PI * 52; let stillOn = false, stillT0 = 0;
+  function armSumBack() { clearTimeout(sumBackT); sumBackT = setTimeout(() => { if (phase === 'summary' && !stillOn) showStill(); }, SUM_BACK); }
+  function showStill() { clearTimeout(sumBackT); stillOn = true; stillT0 = performance.now(); const el = $('still');
+    $('stillMsg').innerHTML = '<div class="stillQ">Are you still there?</div><div class="stillS">Move the camera to continue</div>';
+    el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); stillTick(STILL_WAIT); showHint(); }
+  function hideStill(rearm = true) { if (!stillOn) return; stillOn = false; const el = $('still'); el.classList.remove('on'); el.setAttribute('aria-hidden', 'true');
+    if (rearm && phase === 'summary') armSumBack(); setTimeout(() => { if (!stillOn) $('stillMsg').innerHTML = ''; }, 450); showHint(); }
+  function stillTick(left) { const k = clamp(left / STILL_WAIT, 0, 1); $('stillCd').setAttribute('stroke-dashoffset', (STILL_C * (1 - k)).toFixed(2)); $('stillN').textContent = Math.max(0, Math.ceil(left / 1000)); }
+  function hideSummary() { hideStill(false); clearTimeout(sumBackT); sumEl.classList.remove('on', 'settled'); setSumSel(-1); sumFromCard = false; }
   function keepSearching() { hideSummary(); screen.classList.remove('blur'); p = 0; done = false; lastMove = performance.now(); setPhase('search'); }
   function playAgain() { const l = lang; hideSummary(); screen.classList.remove('blur'); got.clear(); Object.values(spotEls).forEach(el => el.classList.remove('got')); onboard = true; cam = { ...VR.start }; clampCam(); startSearch(l); }
   function sumAction() { sumItems().every(it => it.got) ? playAgain() : keepSearching(); }
@@ -789,6 +820,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   function shutter() {
     trigEl.classList.add('down'); setTimeout(() => trigEl.classList.remove('down'), 140);
     goal = null; lastMove = performance.now();
+    if (stillOn) { hideStill(); return; }   // «Are you still there?»: el disparador también vale para seguir
     if (phase === 'idle') { wake(); return; }
     if (phase === 'lang') { if (langSel) startSearch(langSel); return; }   // elige el idioma marcado
     if (phase === 'summary') {   // «Keep searching» / «Play again»; una especie capturada vuelve a abrir su ficha (sin flash)
@@ -848,6 +880,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       : done ? '<b>Ready</b>: «Press the shutter». Press the <b>shutter (space)</b>, the red button on the left handle. Moving away empties the ring. '
       : p > 0 ? '<b>Detected</b>: the ring loads in ' + DWELL + ' s (as in Toolbar Camera). Keep the dot in the target. '
       : '<b>Drag the image</b> (or W A S D) to pan and tilt the viewer. Bring a glowing dot into the target: the ring loads, then press the shutter. Pressing before shows «Nothing to capture yet». ') + 'No touch while searching; the tab at the bottom left goes back to the attract screen.';
+    else if (stillOn) h = '<b>Are you still there?</b> (as in Toolbar Camera): after 10 s without using the summary, a 20 s countdown; then back to the attract screen. <b>Move the viewer</b> (drag), touch the screen or press the <b>shutter (space)</b> to go on with the summary.';
     else if (phase === 'summary') h = '<b>Summary</b> (no interaction for 10 s, as «Not completed» in Toolbar Camera): captured species and «?» for the missing ones. «Keep searching» is chosen: press the <b>shutter (space)</b> to go back to the relief. <b>Drag up/down and sideways</b> to choose a captured species and press the shutter to see its card again. 10 s without doing anything → attract screen.';
     else if (phase === 'card') h = 'Card: <b>' + SPOTS[openSpot].en.nm + '</b>. «Press the shutter» at the top left, with the arrow to the red button: press the <b>shutter (space)</b> to close it, as in Toolbar Camera; the viewer can still move behind it. A seen dot gets smaller and dimmer; it can be opened again (without flash).';
     hint.innerHTML = (extra ? '<b>' + extra + '</b> ' : '') + h;
@@ -867,13 +900,14 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     (VR.base || VR.spots).forEach(n => j.appendChild(new Option('5 · Card · ' + SPOTS[n].en.nm, 'card:' + n)));
     j.appendChild(new Option('6 · Back to search', 'back'));
     j.appendChild(new Option('7 · Summary (no interaction)', 'summary'));
+    j.appendChild(new Option('8 · Are you still there? (countdown)', 'still'));
   }
   function nextSpot() { const B = VR.base || VR.spots, n = B[cycle % B.length]; cycle++; return n; }
   function goTo(v) {
     goal = null; resetShot(); card.classList.remove('on'); openSpot = 0;
     hideSummary();
     if (v === 'idle') return toIdle();
-    if (v === 'summary') { if (phase === 'idle' || phase === 'lang') { lang = langSel || 'en'; applyLang(); } const B = VR.base || VR.spots; if (![...got].length) { got.add(B[0]); spotEls[B[0]] && spotEls[B[0]].classList.add('got'); } cam = { ...VR.start }; clampCam(); onboard = false; showSummary(false, true); return; }
+    if (v === 'summary' || v === 'still') { if (phase === 'idle' || phase === 'lang') { lang = langSel || 'en'; applyLang(); } const B = VR.base || VR.spots; if (![...got].length) { got.add(B[0]); spotEls[B[0]] && spotEls[B[0]].classList.add('got'); } cam = { ...VR.start }; clampCam(); onboard = false; showSummary(false, true); if (v === 'still') showStill(); return; }
     if (v.startsWith('lang')) {   // 0b / 0c: el visor gira solo hacia ese lado y marca el idioma; se confirma con el disparador
       if (phase !== 'idle' && phase !== 'lang') { toIdle(); goal = null; }
       if (phase === 'idle') { cam = { ...VR.idle }; wake(); }
@@ -934,6 +968,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   // ---------- puntero: arrastrar = girar el visor; tocar sin mover = toque en pantalla
   let drag = null;
   screen.addEventListener('pointerdown', e => {
+    if (stillOn) { lastMove = performance.now(); hideStill(); return; }   // tocar también sigue
     if (e.target.closest('.rstBtn') || e.target.closest('.sumBtn')) return;
     if (phase === 'idle') { goal = null; wake(); return; }   // como en el Toolbar: tocar la attract lleva al idioma
     drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }; goal = null;
@@ -1009,6 +1044,9 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     screen.style.setProperty('--dotHalo', '0 0 8px 2px ' + d[2] + ', 0 0 24px 9px ' + d[3]); };
   initSel(dotSel, DOT); applyDot();
   dotSel.addEventListener('change', () => { DOT = dotSel.value; store.set('dots2', DOT); applyDot(); });
+
+
+
   // variables «Species» y «Ending» (como en el Toolbar, Montse 30/11)
   const spcSel = $('speciesV'); let SPC = (v => ['mb', '4', '6', '8', '18', '26'].includes(v) ? v : 'mb')(store.get('species', 'mb'));
   initSel(spcSel, SPC);
@@ -1161,7 +1199,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     for (const s of ['L', 'R', 'T', 'B']) { CH['c' + s].style.display = lim[s] ? 'none' : ''; CH['b' + s].style.display = lim[s] ? '' : 'none'; }
 
     // inactividad
-    if (IDLE === 'on' && phase !== 'idle' && performance.now() - lastMove > T.idle) toIdle();
+    if (stillOn) { if (phase !== 'summary' || lastMove > stillT0) hideStill(); else { const left = STILL_WAIT - (performance.now() - stillT0); stillTick(left); if (left <= 0) toIdle(); } }
+    if (IDLE === 'on' && phase !== 'idle' && phase !== 'summary' && !stillOn && performance.now() - lastMove > T.idle) toIdle();   // en el resumen manda su propia cuenta atrás
 
     // aparato: gira con la cámara (izquierda = el lado izquierdo se acerca; arriba = se acerca el borde de arriba)
     if (viewMode === 'sim') {
