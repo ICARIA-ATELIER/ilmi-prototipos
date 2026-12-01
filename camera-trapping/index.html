@@ -235,9 +235,6 @@ svg.layers{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:n
 .learn .t1{font:700 18px Inter;letter-spacing:.6px;color:#777;white-space:nowrap}
 .learn .t2{font:600 25px/1.25 Inter;color:#222}
 .daychip{flex:none;font:700 20px Inter;letter-spacing:.6px;color:#fff;white-space:nowrap}
-.confetti{position:absolute;inset:0;z-index:36;pointer-events:none;overflow:hidden}
-.confetti i{position:absolute;top:-30px;border-radius:2px;opacity:0;animation:conf var(--du) cubic-bezier(.25,.6,.4,1) var(--d) 2 both}
-@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),1150px) rotate(calc(var(--r) + 720deg))}}
 
 /* ===== FIELD ALBUM (opens over any screen) ===== */
 .alb-dim{position:absolute;inset:0;background:rgba(15,20,35,.72);z-index:50;animation:fadeIn .25s}
@@ -391,13 +388,13 @@ const SPOTS=[
   photo:'Arabian oryx herd crossing the plain at dawn',
   why:'Arabian oryx cross wide, open plains, where they can see danger from far away.',
   miss:'Open ground with nowhere to hide. Leopards avoid places like this.'},
- {id:8,name:'Human settlement',t:'r',info:'Tents, cars and water tanks. People live and work here.',x:500,y:835,sp:'goat',hour:'04:50',temp:'17°C',c:[0,0,0,1,0],
-  photo:'Domestic goats resting next to the camp tents',
-  why:'Only domestic goats come here, to drink from the water tanks next to the camp.',
-  miss:'There is water, but too many people. Wild animals keep away.'},
+ {id:8,name:'Human settlement',t:'r',info:'Tents, cars and water tanks. People live and work here.',x:500,y:835,sp:'tents',hour:'04:50',temp:'17°C',c:[0,0,0,1,0],
+  photo:'Human settlement - camp tents',
+  why:'Wild animals do not dare to approach a human settlement so easily.',
+  miss:'There are too many people. Wild animals keep away.'},
  {id:7,name:'Roadside',t:'b',info:'A busy road. Cars pass by day and night.',x:1790,y:770,sp:'camel',hour:'23:40',temp:'21°C',c:[0,0,0,0,0],
-  photo:'Domestic camels walking along the road at night',
-  why:'Only domestic camels pass here. Wild animals keep away from roads and traffic.',
+  photo:'It is common to find domestic camels in desert landscapes',
+  why:'Dromedaries are a traditional transport in desert areas, also used for tourism and cultural events.',
   miss:'Too close to people and cars. Shy animals like the leopard stay away.'}];
 const SP={
  leopard:{name:'Arabian leopard',sci:'Panthera pardus nimr',status:'Critically Endangered'},
@@ -407,8 +404,8 @@ const SP={
  gazelle:{name:'Arabian gazelle',sci:'Gazella arabica',status:'Vulnerable'},
  wolf:{name:'Arabian wolf',sci:'Canis lupus arabs',status:'Vulnerable'},
  oryx:{name:'Arabian oryx',sci:'Oryx leucoryx',status:'Vulnerable'},
- goat:{name:'Domestic goat',sci:'Capra hircus',status:'Domestic animal'},
- camel:{name:'Dromedary camel',sci:'Camelus dromedarius',status:'Domestic animal'}};
+ tents:{name:'–',sci:'',status:''},
+ camel:{name:'Arabian camel',sci:'Camelus dromedarius',status:'Domestic animal'}};
 const STORIES=[
  {text:'The Arabian leopard is very rare, shy and active at night. Almost no one ever sees it.',
   art:()=>`<div class="st-night"></div><div class="eyes"><i></i><i></i></div><div class="st-paws">${[0,1,2,3,4,5].map(k=>`<i style="left:${330+k*62}px;top:${400-k*34}px;--d:${(2+k*.25).toFixed(2)}s">${IC.lpaw}</i>`).join('')}</div>`},
@@ -472,7 +469,7 @@ function trayHTML(){const left=CAMS_PER_DAY-S.placed.length;
  return `<div class="tray" data-ov="tray">${[...Array(CAMS_PER_DAY)].map((_,i)=>`<span class="slot ${i<left?'av':'us'}">${IC.cam(34)}</span>`).join('')}<span class="t">${left} left</span></div>`;}
 function albumBar(){const ids=albumIds();
  return `<div class="albumbar" data-ov="album bar" data-act="album" role="button" tabindex="0" aria-label="Open the field album"><span class="lbl">Field album<small>${ids.length} of ${SPOTS.length} photos</small></span><span class="ths">${SPOTS.map((_,i)=>{const id=ids[i];if(!id)return '<span class="th e">?</span>';const s=spotById(id);
-  return `<span class="th ${MEDIA?'img':''} ${s.sp==='leopard'?'leo':''} ${S.lastNew===id&&RF?'new':''}" data-act="photo" data-id="${id}" role="button" aria-label="${SP[s.sp].name}: see the photo bigger">${MEDIA?mImg(s.sp,'th'):SP[s.sp].name}</span>`}).join('')}</span><span class="open">${IC.zoom(28)}</span></div>`;}
+  return `<span class="th ${MEDIA?'img':''} ${s.sp==='leopard'?'leo':''} ${S.lastNew===id&&RF?'new':''}" data-act="photo" data-id="${id}" role="button" aria-label="${s.sp==='tents'?'No animals recorded':SP[s.sp].name}: see the photo bigger">${MEDIA?mImg(s.sp,'th'):SP[s.sp].name}</span>`}).join('')}</span><span class="open">${IC.zoom(28)}</span></div>`;}
 
 
 /* ================= EVIDENCE LAYERS ================= */
@@ -577,12 +574,13 @@ const R={
   if(!op.length){h2='Your camera-traps have been busy!';sub='Tap a camera-trap to see what it recorded.';}
   else if(!all){const s=spotById(last),sp=SP[s.sp];
    if(last===LEOPARD){h2='Amazing! You recorded the Arabian leopard.';sub='Very few people ever see one. '+leftTxt;}
-   else if(s.sp==='goat'||s.sp==='camel'){h2=`${sp.name}s! Only domestic animals here.`;sub=leftTxt;}
+   else if(s.sp==='tents'){h2='No animals here. Too many people.';sub=leftTxt;}
+   else if(s.sp==='camel'){h2=`${sp.name}s! Only domestic animals here.`;sub=leftTxt;}
    else {h2=`${/^[AEIOU]/.test(sp.name)?'An':'A'} ${sp.name.toLowerCase().replace('arabian','Arabian').replace('nubian','Nubian')}! Not the leopard, but a great find.`;sub=leftTxt;}}
   else {small=`DAY ${day} · WHAT YOUR CAMERA-TRAPS RECORDED`;h2=leo?'Amazing! You recorded the Arabian leopard.':S.foundDay?'No leopard here. Look at what you found.':'No leopard this time. Look at what you found.';sub='Every photo is saved in your field album.';}
   const buttons=!all?'':more?`${S.foundDay?btn('Finish','end',false,'ghost'):''}${btn(S.foundDay?'Keep placing cameras':'Next night · Day '+(day+1),'nextday')}`:btn('Finish','end');
   return `${bg}${spotsHTML('nocl')}<div class="dim" ${fresh?'':'style="animation:none"'}></div>
-  <div class="res" data-ov="results header"><small>${small}</small><h2>${h2}</h2>${sub?`<p class="ressub">${sub}</p>`:''}</div>${fresh&&last===LEOPARD?confetti():''}
+  <div class="res" data-ov="results header"><small>${small}</small><h2>${h2}</h2>${sub?`<p class="ressub">${sub}</p>`:''}</div>
   <div class="cards ${order.length>2?'':'two'}">${order.map((id,i)=>op.includes(id)?card(id,fresh&&id===last):closedCard(id,i,!op.length&&fresh)).join('')}</div>
   ${all?learnHTML(ids,leo,fresh):''}
   <div class="dock">${albumBar()}<span class="sp"></span><span data-ov="main buttons" style="display:flex;gap:18px">${buttons}</span></div>`;},
@@ -590,10 +588,6 @@ const R={
   <h1 class="t abs seq" style="left:360px;top:400px;width:1200px;text-align:center">Only a few Arabian leopards remain in the wild.</h1>
   <p class="body abs seq" style="--d:.6s;left:460px;top:560px;width:1000px;text-align:center">Camera-traps show researchers where leopards live and move, so they can protect these places.</p>`
 };
-function confetti(){const cols=['#f08c1e','#2e8b57','#1f3557','#ffd23f','#d64545','#fff'];let h='';
- for(let i=0;i<110;i++){const x=Math.round(Math.random()*1920),d=(Math.random()*1.4).toFixed(2),du=(2.6+Math.random()*2).toFixed(2),r=Math.round(Math.random()*360),w=10+Math.round(Math.random()*10),dx=Math.round(Math.random()*300-150);
-  h+=`<i style="left:${x}px;width:${w}px;height:${Math.round(w*.45)}px;background:${cols[i%cols.length]};--d:${d}s;--du:${du}s;--r:${r}deg;--dx:${dx}px"></i>`;}
- return `<div class="confetti">${h}</div>`;}
 function learnHTML(ids,leo,anim){let t;
  if(leo)t=`<span class="t2" style="display:flex;align-items:center;gap:14px">The leopard passed the only spot with all 5 clues. <span style="display:inline-flex;gap:10px">${clueRow(spotById(LEOPARD).c,40)}</span></span>`;
  else if(S.foundDay)t=`<span class="t2">None of these spots has all 5 clues, so the leopard did not pass. It only uses the <b>Wildlife corridor</b>.</span>`;
@@ -606,7 +600,7 @@ function closedCard(id,i,anim){const s=spotById(id);
 const MSRC=k=>`media/${k}.jpg`, MVID='media/leopard.mp4';
 // Real images: pixel size and focal point (the animal's face, 0–1) so every crop keeps the face centred and visible.
 const MF={leopard:[1300,862,.45,.44],hyena:[1400,933,.63,.38],ibex:[781,535,.55,.52],hyrax:[743,541,.70,.60],gazelle:[808,541,.50,.45],
- wolf:[1400,1040,.68,.30],oryx:[809,539,.45,.49],goat:[1400,788,.5,.6],camel:[1400,933,.5,.55]};
+ wolf:[1400,1040,.68,.30],oryx:[809,539,.45,.49],tents:[1400,788,.5,.82],camel:[896,554,.6,.36]};
 // Box size and zoom per place: morning card, album tile, enlarged photo, album-bar thumbnail.
 const MBOX={st:[568,260,1.2],ph:[580,266,1.2],tp:[520,170,1.4],big:[1000,810,1],th:[66,66,2.2]};
 function mImg(k,box,alt){const [iw,ih,fx,fy]=MF[k],[w,h,z]=MBOX[box],sc=Math.max(w/iw,h/ih)*z,W=iw*sc,H=ih*sc,
@@ -618,7 +612,7 @@ function photoHTML(s,day,cls,iconSize){const sp=SP[s.sp],leo=s.sp==='leopard';
  return `<div class="${cls} ${leo?'lp':''}">${leo?IC.play(iconSize):IC.cam(iconSize)}<div class="d">${leo?'Real camera-trap video (10–15 s, night IR)':'Real camera-trap photo'}<br>${s.photo}</div><div class="hud">CAM ${p2(s.id)} · ${stamp(s,day)} · ${s.temp}</div><span class="prov">PLACEHOLDER</span>${leo&&cls==='ph'?'<span class="award">LEOPARD RECORDED</span>':''}</div>`;}
 function card(id,flip){const s=spotById(id),sp=SP[s.sp],leo=s.sp==='leopard';
  return `<div class="card ${leo?'leo':''} ${flip?'flip':''}" data-ov="card ${s.name}">${photoHTML(s,S.day,'ph',leo?64:60)}
-  <div class="cb"><div class="nm">${sp.name}</div><div class="sci">${sp.sci} · ${sp.status}</div>
+  <div class="cb"><div class="nm">${sp.name}</div>${sp.sci?`<div class="sci">${sp.sci} · ${sp.status}</div>`:''}
    <div class="why">${s.why}</div>
    <div class="chk"><span class="l">LEOPARD<br>CLUES ${nClues(s.c)}/5</span>${clueRow(s.c,50)}</div>
    <div class="miss" style="color:${leo?'var(--ok)':'#333'}">${s.miss}</div></div></div>`;}
@@ -629,7 +623,7 @@ function albumOverlay(fresh){const a=S.alb,ids=albumIds(),n=ids.length;const sti
   return `<div class="alb-dim" data-act="albclose"></div><div class="alb ${still}" data-ov="album">
    <div class="alb-head" style="height:88px"><div class="tx"><small>YOUR FIELD ALBUM · PHOTO ${i+1} OF ${n}</small><h2>${s.name}</h2></div><div class="acts"><button class="x" data-act="albgrid" aria-label="Back to all the photos">${IC.back()}</button><button class="x" data-act="albclose" aria-label="Close the album">${IC.x()}</button></div></div>
    <div class="det"><div class="bigw">${photoHTML(s,day,'big',leo?120:110)}${i>0?`<button class="nav p" data-act="albprev" aria-label="Previous photo">${IC.prev(38)}</button>`:''}${i<n-1?`<button class="nav n" data-act="albnext" aria-label="Next photo">${IC.next(38)}</button>`:''}<span class="pos">${i+1} / ${n}</span></div>
-    <div class="col"><div class="nm">${sp.name}</div><div class="sci">${sp.sci} · ${sp.status}</div>
+    <div class="col"><div class="nm">${sp.name}</div>${sp.sci?`<div class="sci">${sp.sci} · ${sp.status}</div>`:''}
      <span class="where">Recorded on day ${day}</span>
      <div class="why">${s.why}</div>
      <div class="chk"><span class="l">LEOPARD CLUES ${nClues(s.c)}/5</span><div class="r">${clueRow(s.c,60)}</div></div>
