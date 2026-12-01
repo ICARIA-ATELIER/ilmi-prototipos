@@ -305,7 +305,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 <body>
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.2 of 30/11 (inactivity: "Still there?" after 30 s without a touch, back to idle 30 s later, as in Camera Trapping), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
+    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.3 of 01/12 (Red Sea ending: spreading rate 10–16 mm a year and rift age, 30 million years), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Forward →</button></span>
@@ -495,8 +495,8 @@ const TX = {
   unit: 'million years ago', today: 'Today', maAgo: n => `${n} million years ago`, play: 'Play', pause: 'Pause', compare: 'Compare',
   labelEarth: 'The Earth', labelToday: 'today', labelPangaea: 'Pangaea', labelPangaeaAge: '250 million years ago',
   compBubble: 'The same Earth, then and now', compBubbleS: 'Turn both globes at once. Tap a continent to see where it was.', andToday: 'And today?',
-  rsTitle: 'And it is still happening: the Red Sea is opening', rsP1: 'The same heat is pulling Arabia away from Africa today.',
-  rsStat: '16 mm', rsStatText: 'a year. Slower than your fingernails grow.',
+  rsTitle: 'And it is still happening: the Red Sea is opening', rsP1: 'The same heat has been pulling Arabia away from Africa for about 30 million years.',
+  rsStat: '10–16 mm', rsStatText: 'a year: under 10 mm in the north, about 16 mm in the south. Slower than your fingernails grow.',
   rsQ: 'What will this map look like in 50 million years?', startAgain: 'Start again',
   restart: 'Restart',
   plateNames: [['African Plate',18,6],['Arabian Plate',46,21],['Eurasian Plate',38,52],['Indian Plate',72,-4],['Australian Plate',135,-25],['Antarctic Plate',40,-68],
