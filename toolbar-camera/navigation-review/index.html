@@ -606,6 +606,16 @@ body[data-view="screen"] .screen { border-radius: 10px; }
 .chev.up{top:56px}.chev.down{top:714px}.chev.left{left:67px}.chev.right{left:1157px}   /* con el vaivén de 16 px tampoco la tocan */
 /* resumen sin «Press to select» en todas las versiones (Montse, 30/11: «se sobreentiende cuando lo selecciona») */
 .summary .sumPrompt{display:none}
+/* Figma de Montse (01/12): títulos del resumen 16 px más abajo con 4 especies («You found…» en 134; «Good job!» en 108 y
+   el subtítulo en 159); con más de 4, todo 32 px más arriba (76 / 127; «You found…» en 102). «Play again» más estrecho, 250 px,
+   alineado a la derecha con «Keep searching» */
+.sumTitle{top:134px}
+.summary.done .sumTitle{top:108px}
+.sumSub{top:159px}
+.summary.big .sumTitle{top:102px}
+.summary.big.done .sumTitle{top:76px}
+.summary.big .sumSub{top:127px}
+.summary .sumBtn.play,.summary.on .sumBtn.play.sel{left:921px;width:250px;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='250'%20height='59'%20viewBox='0%200%20250%2059'%3E%3Cpath%20opacity='1'%20d='M0%204.66874C0%203.43051%200.840117%202.243%202.33554%201.36744C3.83097%200.491884%205.85921%206.48601e-08%207.97407%206.48601e-08H232.9C234.346%20-0.000140976%20235.764%200.229745%20237.003%200.665077C238.243%201.10041%20239.257%201.72481%20239.937%202.47151L249.062%2027.3028C249.678%2027.979%20250%2028.7336%20250%2029.5C250%2030.2664%20249.678%2031.021%20249.062%2031.6972L239.937%2056.5285C239.257%2057.2752%20238.243%2057.8996%20237.003%2058.3349C235.764%2058.7703%20234.346%2059.0001%20232.9%2059H7.97407C5.85921%2059%203.83097%2058.5081%202.33554%2057.6325C0.840117%2056.757%200%2055.5695%200%2054.3313L0%204.66874Z'%20fill='%23EDA481'/%3E%3C/svg%3E") 0 0/250px 59px no-repeat}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -626,8 +636,8 @@ body[data-view="screen"] .screen { border-radius: 10px; }
           <option value="screen" title="The screen only, with the simulated shutter button next to it">Screen</option>
         </select></span>
       <span class="ctl"><label for="verV">Version</label><select id="verV" aria-label="Version">
-          <option value="cur" title="With summary: after a while without moving the camera (also with a card open) the summary of the species seen and missing appears, with «Keep searching» selected. If nobody moves on the summary, «Are you still there?» counts down and it goes back to the attract screen. Ending sets when the summary appears (30/11)">With summary</option>
-          <option value="v1" title="Simple: no summary after inactivity; «Are you still there?» after a while without moving the camera, then back to the attract screen. The summary only appears at the end, with all the species («Good job!» and «Play again»). A dot already photographed can be chosen again to see its card (30/11)">Simple</option>
+          <option value="cur" title="With summary: after 12 s without moving the camera (10 s with Ending Not completed), if a card has been seen, the summary of the species seen and missing appears, with «Keep searching» selected; if none has been seen (also on the language screen), «Are you still there?» counts down 20 s and goes back to the attract screen. With a card open: reading time of 1 min (1.5 min in Arabic), then the summary. If nobody moves on the summary, «Are you still there?». Ending sets when the summary appears. A dot already photographed is not detected again (30/11)">With summary</option>
+          <option value="v1" title="Simple: no summary after inactivity; «Are you still there?» after 20 s without moving the camera (also on the language screen; with a card open, 1 min, 1.5 min in Arabic), then back to the attract screen. The summary only appears at the end, with all the species («Good job!» and «Play again»). A dot already photographed is not detected again: its card only appears in the final summary (30/11)">Simple</option>
         </select></span>
       <span class="ctl"><label for="attractBgV">Attract screen</label><select id="attractBgV" aria-label="Attract screen">
           <option value="wca" title="“Water, Camera, Action!”, from Montse’s Figma (24/11)">Water, Camera, Action!</option>
@@ -643,10 +653,10 @@ body[data-view="screen"] .screen { border-radius: 10px; }
           <option value="pulse" title="The panel pulses gently and the arrow moves (as before)">Pulsing</option>
         </select></span>
       <span class="ctl"><label for="endV">Ending</label><select id="endV" aria-label="Ending">
-          <option value="idle" title="After 12 s without moving the camera (with at least one photo; also with a card open, counted from when it opens, 30/11), a photo summary ends the session; with all the species photographed, «Good job!» 1 s after closing the last card, as in the WR1-103-IA01 Media Brief (25/11)">After inactivity</option>
-          <option value="notdone" title="Not completed: after 10 s without moving the camera (with at least one photo; also with a card open, 30/11) or with all the species photographed («Good job!», 1 s after closing the last card), the summary shows the species photographed so far. Choose one to see its card again, or «Keep searching»; the missing ones show a «?» (25/11)">Not completed</option>
+          <option value="idle" title="After 12 s without moving the camera with at least one card seen (with a card open, after its reading time: 1 min, 1.5 min in Arabic; 30/11), a photo summary with «Keep searching» selected; with none seen, «Are you still there?». With all the species photographed, «Good job!» 1 s after closing the last card, as in the WR1-103-IA01 Media Brief (25/11)">After inactivity</option>
+          <option value="notdone" title="Not completed: after 10 s without moving the camera with at least one card seen (with a card open, after its reading time: 1 min, 1.5 min in Arabic; 30/11) or with all the species photographed («Good job!», 1 s after closing the last card), the summary shows the species photographed so far; with none seen, «Are you still there?». Choose one to see its card again, or «Keep searching»; the missing ones show a «?» (25/11)">Not completed</option>
           <option value="all" title="Completed: 1 s after the card of the last species is closed, the summary shows «Good job!», «You’ve seen all the species», all the species and «Play again» (30/11), which starts again from screen 2 (25/11; screen 1 removed 30/11)">Completed</option>
-          <option value="none" title="No ending: the visitor keeps exploring (as before)">None</option>
+          <option value="none" title="No ending: the visitor keeps exploring; after 12 s without moving the camera (a card open: 1 min, 1.5 min in Arabic), «Are you still there?» counts down and goes back to the attract screen (30/11)">None</option>
         </select></span>
       <span class="ctl"><label for="sumNV">Species</label><select id="sumNV" aria-label="Species in the summary">
           <option value="4" title="The 4 species of the prototype (as until 30/11)">4</option>
@@ -868,7 +878,8 @@ let TOL=50;   // zona de detección fija (Montse, 23/11)
    y aviso «Are you still there?» */
 let VER=store.get('version','cur')==='v1'?'v1':'cur';const isV1=()=>VER==='v1';
 let stillOn=false,stillT0=0,lastActT=0,reSkip=-1;
-const STILL_EXPLORE=20000,STILL_CARD=60000,STILL_WAIT=20000,STILL_C=2*Math.PI*52;
+const STILL_EXPLORE=20000,STILL_CARD=60000,STILL_WAIT=20000,STILL_C=2*Math.PI*52,READ_EN=60000,READ_AR=90000;
+const readT=()=>langSel==='ar'?READ_AR:READ_EN;   // tiempo de lectura con la ficha abierta (Montse, 30/11): 1 min; en árabe, 1 min 30 s
 const HOT={x:428*S,y:280*S};
 const MSGS=['Got it','Great shot','Nice find'];   // «Got it» sin exclamación, como en el Figma (16/11)
 /* Puntos: uno por especie (textos de las fichas del vídeo, provisionales). Coordenadas en la imagen completa;
@@ -968,12 +979,12 @@ function setLang(v,armNow){const L=$('lang');langSel=v;L.dataset.sel=v;clearTime
   if(!v){L.classList.remove('armed');return}
   if(armNow||L.classList.contains('armed'))L.classList.add('armed');
   else langArmT=setTimeout(()=>{if(langSel)L.classList.add('armed')},550)}   // como en el Figma: primero se rellena y luego cambia el texto
-function wake(){if(phase!=='idle')return;phase='lang';camL={x:0,y:0};setLang('')}
+function wake(){if(phase!=='idle')return;lastActT=performance.now();phase='lang';camL={x:0,y:0};setLang('')}
 /* idioma que queda a la izquierda: con los hexágonos de la referencia, el árabe; con los demás, English */
 /* botones de idioma fijos (Montse, 25/11: «solo el hexágono side by side»): English a la izquierda, árabe a la derecha */
 function leftLang(){return 'en'}
 const langX=l=>l===leftLang()?LSEL:-LSEL;   // giro para marcar ese idioma (+ = cámara a la izquierda)
-function panLang(x,y){camL.x=clamp(x,LX[0],LX[1]);camL.y=clamp(y,LY[0],LY[1]);
+function panLang(x,y){lastActT=performance.now();camL.x=clamp(x,LX[0],LX[1]);camL.y=clamp(y,LY[0],LY[1]);
   const lft=leftLang(),z=camL.x>=LTH?lft:camL.x<=-LTH?(lft==='en'?'ar':'en'):'';
   if(z&&z!==langSel)setLang(z)}   // el elegido sigue encendido hasta que la cámara llega al otro (fijo desde el 25/11)
 /* posición del arrecife: en la attract, la del Figma; al elegir idioma, la del Figma más el giro de la cámara (suavizado) */
@@ -1070,7 +1081,7 @@ function shutter(){
   if(phase==='lang'){if(langSel)enterMove();return}   // elige el idioma marcado
   if(phase==='explore'){
     if(!done){nope();return}
-    if(isV1()&&SPECIES[cur].got){fillCard();scene.classList.add('blur');openCard();return}   // v1: punto ya visto = su ficha otra vez, sin flash
+    /* un punto ya visto no se detecta, así que tampoco en Simple se vuelve a abrir su ficha (Montse, 30/11) */
     phase='flash';
     flash.classList.remove('go');void flash.offsetWidth;flash.classList.add('go');
     readyEl.classList.remove('on');   // por defecto sin «Got it» al disparar (Montse, 23/11): solo el flash
@@ -1101,9 +1112,9 @@ const HINTS={
   '03':'Animal detected: <b>hold the camera still</b> while the ring fills. It then moves to “Ready” on its own.',
   '04':'<b>Press the shutter</b>: the red button (on the right handle in View · Simulation, next to the screen in View · Screen), or the space bar.',
   '05':'Flash. The species card opens on its own.',
-  '06':'<b>Press the shutter</b> to close the card. If it is the last species, 1 s after closing its card the summary opens with <b>Good job!</b> (both versions; every Ending except None, 30/11). With Ending <b>After inactivity</b> or <b>Not completed</b>, if the camera does not move for 12 s / 10 s after the card opens, the card closes and the summary opens with <b>Keep searching</b> selected (inactivity counts always, also with a card open, 30/11).',
+  '06':'<b>Press the shutter</b> to close the card. If it is the last species, 1 s after closing its card the summary opens with <b>Good job!</b> (both versions; every Ending except None, 30/11). Reading time: if the camera does not move for 1 min (1.5 min in Arabic) with the card open, the card closes and the summary opens with <b>Keep searching</b> selected (Ending After inactivity or Not completed; with Completed or None, «Are you still there?»; 30/11).',
   '07':'No more arrows or instruction. From the first card closed on (never before), ambient animations appear at random, not related to the species photographed: a school of fish, a big fish, a small group or a jellyfish, with the fish of the attract screen (proposal; at most two at a time). <b>Find another dot</b> or reset.',
-  '09':'<b>Are you still there?</b> With summary: it appears on the summary after 10 s without using it. Simple: it appears after 20 s without moving the camera while exploring, or 60 s with a card open (time to read). <b>Move the camera</b> (drag), touch the screen or press the shutter to go on where you were. If nobody answers in 20 s it goes back to the attract screen and the photos are cleared. The countdown ring is a proposal.',
+  '09':'<b>Are you still there?</b> A 20 s countdown, then back to the attract screen with the photos cleared. With summary: after 12 s without moving the camera (10 s with Ending Not completed) when no card has been seen yet, also on the language screen (with a card seen, the summary comes instead); on the summary after 10 s without using it; with a card open after 1 min (1.5 min in Arabic) only with Ending Completed or None. Simple: after 20 s without moving the camera, also on the language screen, or 1 min with a card open (1.5 min in Arabic). <b>Move the camera</b> (drag), touch the screen or press the shutter to go on where you were. The countdown ring is a proposal (30/11).',
   '08':'Photo summary (variant «Ending»): all the species of the piece, the ones photographed with their photo and the missing ones as a «?» placeholder. <b>Turn the camera</b> (drag) to choose a photographed species (it grows and shows its name; no «Press to select» since 30/11) and <b>press the shutter</b> to open its card again; closing it returns here. The name of a species shows only when it is chosen, inside its hexagon over a dark overlay. <b>Keep searching</b> (orange, bottom right; with the arrow to the button when chosen): <b>tilt the camera down</b> (drag up) to choose it and press the shutter to go on exploring with the same photos. No Restart on this screen. While species are missing the orange button is <b>Keep searching</b>; once all are found (Ending <b>Completed</b>) the title is <b>Good job!</b> with «You’ve seen all the species» under it, and the button is <b>Play again</b>: the photos are cleared and it starts again from screen 2, in the same language. Ending <b>Not completed</b> opens this summary after 10 s without moving. When it opens after inactivity, <b>Keep searching</b> comes already selected (tilt the camera up to choose a species). Variable <b>Species</b>: 6, 8, 18 or 26 species to test the layout; the grid fills the screen and the hexagons get smaller with more species (the extra ones are placeholders, found only with Ending Completed). Title provisional, from the client’s example (#413). After 10 s without using it, «Are you still there?» counts down 20 s and then it goes back to the attract screen (30/11).'};
 function screenOf(){
   if(phase==='idle')return '00';if(stillOn)return '09';if(phase==='lang')return langSel==='en'?'0b':langSel==='ar'?'0c':'0a';if(phase==='flash')return '05';if(phase==='card')return '06';if(phase==='closing')return '07';if(phase==='summary')return '08';
@@ -1160,9 +1171,9 @@ function stepSeq(dt){
   }else if(seq.t>=s.w){seq.i++;seq.t=0}
 }
 const V1HINT={
-  '04':'<b>Simple:</b> it works the same on a dot already photographed (smaller and dimmer): pressing the shutter opens its card again, without the flash.',
-  '06':'<b>Simple:</b> «Are you still there?» if the card stays open 60 s without moving the camera.',
-  '07':'<b>Simple:</b> no summary after inactivity; the summary only appears at the end, with all the species («Good job!»). Centre a dot you already photographed (smaller and dimmer) and press the shutter to see its card again, without the flash; the one just closed is not detected again until the camera leaves it. «Are you still there?» after 20 s without moving the camera.'};
+  '04':'<b>Simple:</b> a dot already photographed (smaller and dimmer) is not detected again; its card only appears in the final summary (30/11).',
+  '06':'<b>Simple:</b> «Are you still there?» if the card stays open 1 min without moving the camera (1.5 min in Arabic).',
+  '07':'<b>Simple:</b> no summary after inactivity; the summary only appears at the end, with all the species («Good job!» and «Play again»). A dot already photographed (smaller and dimmer) is not detected again. «Are you still there?» after 20 s without moving the camera.'};
 function showHint(){barHint.innerHTML=(paused?'<b>Paused.</b> ':'')+(HINTS[screenId]||'')+(isV1()&&V1HINT[screenId]?' '+V1HINT[screenId]:'')}
 function onScreen(id){
   if(!paused&&DEMO[id])seq={i:0,t:0,from:null,steps:DEMO[id]()};
@@ -1177,11 +1188,18 @@ function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
   stepSeq(dt);
   const live=phase==='explore';
-  if(live&&(ending()==='idle'||ending()==='notdone')&&captured&&!wasEng&&!done&&now-lastMoveT>(ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE)){showSummary(false,true);return requestAnimationFrame(frame)}   // final por inactividad
-  if(phase==='card'&&(ending()==='idle'||ending()==='notdone')&&now-lastMoveT>(ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE)){cardToSummary();return requestAnimationFrame(frame)}   // también con la ficha abierta (30/11)
+  /* inactividad (Montse, 30/11): sin mover la cámara 12 s (Not completed: 10 s), con alguna ficha vista → resumen con «Keep searching» elegido;
+     sin ninguna vista (también en el idioma) o con Ending Completed / None → «Are you still there?» (20 s y vuelve al inicio). Ficha abierta:
+     tiempo de lectura de 1 min (árabe 1 min 30 s) y luego el resumen. Simple: solo «Are you still there?» (más abajo) */
+  if(!isV1()&&!stillOn&&(live||phase==='card'||phase==='lang')){const sumOK=ending()==='idle'||ending()==='notdone',lim=phase==='card'?readT():ending()==='notdone'?SUM_IDLE_ND:SUM_IDLE;
+    if((phase==='lang'?now-lastActT:now-lastMoveT)>lim){
+      if(sumOK&&phase==='card'){cardToSummary();return requestAnimationFrame(frame)}
+      if(sumOK&&live&&captured){showSummary(false,true);return requestAnimationFrame(frame)}
+      showStill()}}
+  /* (la ficha abierta va en el bloque de arriba, con su tiempo de lectura) */
   /* detecta si el punto está dentro de la zona de detección; al que ya está detectado se le deja salir 16 px más */
   let best=-1,bd=1e9;
-  if(live)SPECIES.forEach((sp,i)=>{if(sp.got&&!isV1())return;const d=Math.hypot(sp.x+tx-640,sp.y+ty-400);
+  if(live)SPECIES.forEach((sp,i)=>{if(sp.got)return;   /* punto visto: no se vuelve a detectar en ninguna versión; su ficha solo se ve en el resumen (Montse, 30/11) */const d=Math.hypot(sp.x+tx-640,sp.y+ty-400);
     if(i===reSkip){if(d>TOL+16)reSkip=-1;return}   // v1: la ficha que se acaba de cerrar no se vuelve a detectar hasta salir de ella
     if(d<(i===cur&&wasEng?TOL+16:TOL)&&d<bd){bd=d;best=i}});
   const engaged=best>=0;
@@ -1217,9 +1235,9 @@ function frame(now){
   if(Math.hypot(tx-lastTx,ty-lastTy)>.5){lastMoveT=lastActT=now;if(Math.hypot(tx-startTx,ty-startTy)>40)movedOnce=true}lastTx=tx;lastTy=ty;
   /* v1: «Are you still there?» (20 s sin mover la cámara explorando, 60 s con la ficha abierta); 20 s para contestar o vuelve al inicio */
   if(stillOn){
-    if(!(phase==='summary'||(isV1()&&['explore','card','closing'].includes(phase)))||lastActT>stillT0)hideStill();
+    if(!(phase==='summary'||['lang','explore','card','closing'].includes(phase))||lastActT>stillT0)hideStill();
     else{const left=STILL_WAIT-(now-stillT0);stillTick(left);if(left<=0){go('00');return requestAnimationFrame(frame)}}
-  }else if(isV1()&&(phase==='explore'||phase==='card')&&now-lastActT>(phase==='card'?STILL_CARD:STILL_EXPLORE))showStill();
+  }else if(isV1()&&(phase==='explore'||phase==='card'||phase==='lang')&&now-lastActT>(phase==='card'?readT():STILL_EXPLORE))showStill();   // Simple: también en el idioma; ficha 1 min (árabe 1 min 30 s)
   let showArr=(phase==='attract'&&attractMode==='sweep')||(live&&onboarding&&!engaged&&!done);
   if(live)showArr=showArr&&now-lastMoveT>3000;   // flechas solo tras 3 s sin mover la cámara (fijo desde el 25/11)
   arrows.classList.toggle('off',!showArr);
@@ -1400,7 +1418,7 @@ function showSummary(keep,btn){   // btn: sale por inactividad → «Keep search
   clearTimers();seq=null;phase='summary';
   card.classList.remove('on');readyEl.classList.remove('on');scene.classList.add('blur','dark');
   const L=sumItems(),n=L.filter(it=>it.got).length;SUMLAY=sumLayout(L.length);
-  const allSeen=L.every(it=>it.got);sumEl.classList.toggle('done',allSeen);   // todas vistas (Montse, 30/11): «Good job!» + subtítulo y «Play again»
+  const allSeen=L.every(it=>it.got);sumEl.classList.toggle('done',allSeen);sumEl.classList.toggle('big',L.length>4);$('sumBtn').classList.toggle('play',allSeen);   // Figma 01/12: títulos según la rejilla y «Play again» de 250 px   // todas vistas (Montse, 30/11): «Good job!» + subtítulo y «Play again»
   $('sumTitle').textContent=allSeen?'Good job!':'You found '+n+' species';
   $('sumSub').textContent=allSeen?'You’ve seen all the species':'';
   $('sumBtn').textContent=L.every(it=>it.got)?'Play again':'Keep searching';   // «Play again» solo con todas (Montse, 25/11)   // final completado: volver a jugar (Montse, 25/11)   // provisional: del ejemplo del cliente (#413)
@@ -1420,7 +1438,7 @@ function showSummary(keep,btn){   // btn: sale por inactividad → «Keep search
 function showStill(){stillOn=true;stillT0=performance.now();const el=$('still');
   $('stillMsg').innerHTML='<div class="stillQ">Are you still there?</div><div class="stillS">Move the camera to continue</div>';
   el.classList.add('on');el.setAttribute('aria-hidden','false');stillTick(STILL_WAIT)}
-function hideStill(){if(!stillOn)return;stillOn=false;const el=$('still');el.classList.remove('on');el.setAttribute('aria-hidden','true');if(phase==='summary')armSumBack();
+function hideStill(){if(!stillOn)return;stillOn=false;lastMoveT=performance.now();const el=$('still');el.classList.remove('on');el.setAttribute('aria-hidden','true');if(phase==='summary')armSumBack();
   setTimeout(()=>{if(!stillOn)$('stillMsg').innerHTML=''},450)}
 function stillTick(left){const k=clamp(left/STILL_WAIT,0,1);$('stillCd').setAttribute('stroke-dashoffset',(STILL_C*(1-k)).toFixed(2));
   $('stillN').textContent=Math.max(0,Math.ceil(left/1000))}
