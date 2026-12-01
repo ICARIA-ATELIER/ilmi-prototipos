@@ -300,12 +300,23 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #still p{margin:0;font-family:var(--font-text);font-size:30px;line-height:38px;font-weight:var(--fw-regular);color:var(--g5)}
 @keyframes stillin{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#still{animation:none}}
+/* v3.4 (01/12): Idle en blanco y negro (propuesta B «Espacio»): fondo con dim, triángulo oscuro con estrellas y halo, el globo entero dentro; llamada en inglés y árabe */
+#attractBg{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;animation:stillin .5s ease-out}
+#attractBg svg{display:block;width:1920px;height:1080px}
+#attractBg[hidden]{display:none}
+#attract .tri{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+#attract h1{left:1190px;top:385px;width:660px;font-size:112px;line-height:114px;letter-spacing:-1px;color:#fff}
+#attract .tq{display:none}
+#attract .scan{right:130px;top:850px;font-size:40px;line-height:50px;font-weight:var(--fw-medium);color:#fff;text-align:right}
+#attract .scanAr{position:absolute;right:130px;top:904px;font-family:"Noto Sans Arabic","Segoe UI","Geeza Pro",Tahoma,sans-serif;font-size:40px;line-height:56px;font-weight:600;color:#fff;direction:rtl;white-space:nowrap}
+#attract .rf{border-color:#fff}
+@media (prefers-reduced-motion:reduce){#attractBg{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.3 of 01/12 (Red Sea ending: spreading rate 10–16 mm a year and rift age, 30 million years), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
+    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.4 of 01/12 (new black-and-white idle screen, English and Arabic), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Forward →</button></span>
@@ -331,6 +342,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   <img class="shape" alt="" src="img/fondo-abajo.png" style="left:0;top:276px;width:1920px;height:804px">
   <img class="shape" alt="" src="img/fondo-derecha.png" style="left:1338px;top:0;width:582px;height:1080px">
   <img class="shape" alt="" src="img/fondo-izquierda.png" style="left:0;top:0;width:454px;height:1080px">
+  <div id="attractBg"><svg viewBox="0 0 1920 1080" aria-hidden="true"><defs><radialGradient id="aSpace" cx="45%" cy="50%" r="60%"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0b0b0b"/></radialGradient><filter id="aGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter></defs><rect width="1920" height="1080" fill="#111" fill-opacity=".55"/><path d="M315 119Q240 70 230 159L150 921Q140 1010 223 976L997 654Q1080 620 1005 571Z" fill="url(#aSpace)"/><circle cx="474" cy="563" r="264" fill="#fff" fill-opacity=".35" filter="url(#aGlow)"/><circle cx="330" cy="260" r="2" fill="#fff" fill-opacity="0.7"/><circle cx="300" cy="820" r="2.5" fill="#fff" fill-opacity="0.5"/><circle cx="700" cy="420" r="1.8" fill="#fff" fill-opacity="0.6"/><circle cx="820" cy="640" r="2" fill="#fff" fill-opacity="0.5"/><circle cx="260" cy="600" r="1.5" fill="#fff" fill-opacity="0.6"/><circle cx="560" cy="880" r="2" fill="#fff" fill-opacity="0.4"/><circle cx="420" cy="180" r="1.5" fill="#fff" fill-opacity="0.5"/><circle cx="900" cy="580" r="1.6" fill="#fff" fill-opacity="0.6"/></svg></div>
   <canvas id="gl" width="1920" height="1080" aria-label="3D globe of the Earth"></canvas>
   <svg id="guide" viewBox="0 0 1920 1080" style="opacity:0"><path id="gPath"/><polygon id="gHead"/><circle id="gDot" r="17"/>
     <g id="gHand"><circle r="26"/><path d="M-10 6a10 10 0 0 1 20 0v36l18 5a11 11 0 0 1 8 11v24a24 24 0 0 1-24 24h-18a24 24 0 0 1-21-12l-17-32a9 9 0 0 1 14-10l10 11z"/></g></svg>
@@ -374,9 +386,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     <h1 data-tx="attractTitle"></h1>
     <div class="tq"></div>
     <div class="scan" data-tx="scan"></div>
-    <div class="rf" style="left:1884px;top:914px;width:72px;height:72px;border-width:7px"></div>
-    <div class="rf" style="left:1866px;top:896px;width:108px;height:108px;border-width:5.5px"></div>
-    <div class="rf" style="left:1849px;top:879px;width:142px;height:142px;border-width:2px"></div>
+    <div class="scanAr" data-tx="scanAr" lang="ar"></div>
+    <svg class="tri" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M315 119Q240 70 230 159L150 921Q140 1010 223 976L997 654Q1080 620 1005 571Z" fill="none" stroke="#fff" stroke-width="14"/></svg>
+    <div class="rf" style="left:1880px;top:860px;width:110px;height:110px;border-width:6px"></div>
+    <div class="rf" style="left:1850px;top:830px;width:170px;height:170px;border-width:6px"></div>
+    <div class="rf" style="left:1820px;top:800px;width:230px;height:230px;border-width:6px"></div>
   </div>
 
   <div class="overlay card" id="motor" hidden>
@@ -474,7 +488,7 @@ const T = { introPlates: 6000, introHeat: 10000 /* sin uso desde v2.5 */, heatP1
 // ===== Texts (English only for now). Edit here. =====
 const TX = {
   stillTitle: 'Still there?', stillText: 'Tap the screen to keep exploring.',
-  attractTitle: 'Continents are always moving. Why?', scan: 'Scan your wristband or tap to start', skip: 'Tap anywhere to skip',
+  attractTitle: 'Continents move. Why?', scan: 'Scan your wristband or tap to start', scanAr: 'امسح سوارك للبدء', skip: 'Tap anywhere to skip',
   steps: ['Find the evidence', 'Rebuild Pangaea', 'Travel through time'],
   motorBubble: "Earth's crust is made of giant tectonic plates", motorBubbleS: 'Scientists named them and control their movement - a few centimeters a year.', whatMoves: 'What moves them?',
   motorTitle: 'Heat from deep inside Earth drives their motion', motorTitleS: 'Where plates pull apart, magma rises and creates new seafloor.',
@@ -535,7 +549,7 @@ const ORDER = [['attract','1 · Idle (wristband or tap)'],['motor','2 · Intro �
   ['puzle','5 · Step 2 · Puzzle'],['tiempo','6 · Step 3 · Timeline'],['redsea','7 · Ending · Red Sea']];
 // Review hint for each screen
 const HINT = {
-  attract: '<b>Tap anywhere</b> to start (in the museum, scanning the wristband also works). Idle screen still to be defined: for now it follows the other ILMI prototypes.',
+  attract: '<b>Tap anywhere</b> to start (in the museum, scanning the wristband also works). Idle screen v3.4 (01/12): black and white, the globe inside the triangle, call to action in English and Arabic (Arabic to be validated).',
   motor: 'Intro 1 and 2 of 3: the plates (real boundaries, PB2002; names with the <b>Plate names</b> selector). <b>Tap "What moves them?"</b>, then the heat diagram (the forest splits into two continents, the Earth turns to a ridge between two ocean plates, zoom into its hydrothermal vents; the fun fact appears with the vents): <b>Continue</b>. The globe can be turned on every intro screen.',
   ask: 'Intro 3 of 3: how scientists know. <b>Tap "Let\'s find evidence"</b>.',
   evid: '<b>Tap the glowing markers on the globe</b> (drag to turn it). Each clue lights up its sites in its colour and opens its card. All 5 are needed; then <b>Rebuild Pangaea</b>. After ' + T.evidHelp/1000 + ' s without a touch the globe turns to a clue not seen yet.',
@@ -1093,9 +1107,9 @@ $('play').addEventListener('click',()=>{S.lastTouch=performance.now();const agai
   const end=()=>{if(!on)return;on=false;const w=tr.getBoundingClientRect().width;let best=null;EVENTS.forEach(ev=>{const dpx=Math.abs(ev[0]-S.ma)/TMAX*w;if(dpx<w*.02&&(!best||dpx<best.d))best={d:dpx,ma:ev[0]};});if(best)setMa(best.ma);};tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end);})();
 
 // ---------- escenas ----------
-const LAY={intro:{x:540,y:70,s:960},intro2:{x:450,y:190,s:640},heat:{x:30,y:240,s:760},attract:{x:960,y:40,s:820},center:{x:510,y:90,s:900},evid:{x:420,y:44,s:860},tl:{x:560,y:36,s:820},cA:{x:200,y:110,s:700},cB:{x:1020,y:110,s:700},off:{x:2000,y:130,s:760},rs:{x:-230,y:-60,s:1200}};
+const LAY={intro:{x:540,y:70,s:960},intro2:{x:450,y:190,s:640},heat:{x:30,y:240,s:760},attract:{x:183,y:272,s:582},center:{x:510,y:90,s:900},evid:{x:420,y:44,s:860},tl:{x:560,y:36,s:820},cA:{x:200,y:110,s:700},cB:{x:1020,y:110,s:700},off:{x:2000,y:130,s:760},rs:{x:-230,y:-60,s:1200}};
 const HDR=TX.hdr;
-const ALLH=['still','attract','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
+const ALLH=['still','attract','attractBg','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
 function fullPangea(v){KEYS.forEach(k=>{S.pf[k]=S.pfTo[k]=k==='africa'?0:v;});S.gf=S.gfTo=v;S.paleo=S.paleoTo=v;S.fill=S.fillTo=v;}
 function showHeat(){clearTimeout(S.motorT);if(S.scene!=='motor')return;S.heat=true;showHint();$('motor').hidden=false;gA.rectTo=Object.assign({},LAY.intro2);setBubble(TX.motorTitle,TX.motorTitleS);heatStart();introDots(1);setCta(TX.continue,()=>go('ask'));}
 function introDots(n){const d=$('dots');d.hidden=false;d.textContent='';for(let i=0;i<3;i++){const e=document.createElement('i');e.className=i<n?'ok':i===n?'now':'';d.append(e);}}
@@ -1111,7 +1125,7 @@ function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fro
   const set=(g,l,show)=>{g.rectTo=Object.assign({},LAY[l]);if(!g.show&&show)g.rect=Object.assign({},LAY.off);g.show=show;};set(gB,'off',false);
   const early=['attract','motor','ask','evid','puzle'].includes(sc);
   if(early){fullPangea(0);S.alive=false;}
-  if(sc==='attract'){$('attract').hidden=false;S.on.clear();S.placed.clear();set(gA,'attract',true);S.auto=true;S.rot=[S.rot[0],8];S.boundTo=0;}
+  if(sc==='attract'){$('attract').hidden=false;$('attractBg').hidden=false;S.on.clear();S.placed.clear();set(gA,'attract',true);S.auto=true;S.rot=[S.rot[0],8];S.boundTo=0;}
   if(sc==='motor'){set(gA,'intro',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.motorBubble,TX.motorBubbleS);introDots(0);setCta(TX.whatMoves,showHeat);}
   if(sc==='ask'){$('ask').hidden=false;set(gA,'intro2',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.askTitle,TX.askP);introDots(2);setCta(TX.findEvidence,()=>go('evid'));}
   if(sc==='evid'){$('col').hidden=false;set(gA,'evid',true);gA.features=true;S.placed.clear();renderEv();evidPrompt();S.rotTarget=[-5,-12];}
