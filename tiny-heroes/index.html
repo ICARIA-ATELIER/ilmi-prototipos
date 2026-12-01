@@ -44,6 +44,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .hint b { color: var(--fg); font-weight: 600; }
 .ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctl.off { opacity: .45; }
 .ctrls label { font-size: 12px; color: var(--muted); }
 .ctrls select, .ctrls button { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 100%; }
 .ctrls button:focus-visible, .ctrls select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -184,6 +185,14 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 .chev .bar { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
 .screen[data-phase="idle"] .chev, .screen[data-phase="lang"] .chev { opacity: 0; }
 .screen.rdy .chev { opacity: 0; }
+/* flechas de los bordes como en el Toolbar (Montse, 30/11): solo al principio (hasta cerrar la primera ficha), buscando sin punto detectado y tras
+   3 s sin mover el visor; laten hacia fuera una detrás de otra (arriba, derecha, abajo, izquierda) y en el tope se quedan quietas como la barra */
+.chev.off { opacity: 0; }
+.chev .ng { animation: nudge 1.6s ease-in-out infinite; }
+.chev .ng.nT { --dx: 0px; --dy: -16px; } .chev .ng.nR { --dx: 16px; --dy: 0px; animation-delay: .2s; } .chev .ng.nB { --dx: 0px; --dy: 16px; animation-delay: .4s; } .chev .ng.nL { --dx: -16px; --dy: 0px; animation-delay: .6s; }
+.chev .ng.stop { animation: none; }
+.chev .ng path, .chev .bar { transition: opacity .2s; }
+@keyframes nudge { 0%, 100% { transform: translate(0, 0); opacity: .8; } 45% { transform: translate(var(--dx), var(--dy)); opacity: 1; } }
 /* guía al punto más cercano sin capturar: la de Toolbar Camera tal cual (Montse, 30/11: «la flecha que indica el siguiente punto no capturado, como en el toolbar»):
    flecha blanca con brillo azul que parpadea (1,1 s), a 48 px del aro y en vaivén; solo mientras se busca */
 .guide { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; opacity: 0; transition: opacity .3s; overflow: hidden; filter: drop-shadow(0 0 5px rgba(170,232,255,.95)) drop-shadow(0 0 14px rgba(40,150,255,.75)); }
@@ -209,20 +218,23 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
 /* ficha: la card de Montse en el Figma de Tiny Heroes (vEhuUA…, marco «UI», 344:44 en inglés y 344:76 en árabe, en espejo), tal cual:
    píldora 700 × 418 con radio 200 en el lado de fuera, borde interior #EBE6DE y dos sombras; círculo 450 con aro interior #C9E7EF
    de 10,69 y sombra; título ilmi Bold 52 + nombre científico SemiBold 40 (árabe: 42) al 100 %; texto SemiBold 28/30 (árabe 30/32) */
-.card { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: scale(.25); transform-origin: 640px 400px; transition: opacity .3s ease, transform .3s ease; }
-.card.on { opacity: 1; transform: none; transition: opacity .45s ease, transform .5s cubic-bezier(.2,.8,.25,1); }
+.card { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: scale(.94); transform-origin: 640px 400px; transition: opacity .3s, transform .45s cubic-bezier(.3,1.4,.5,1); }   /* rebote corto, como la ficha del Toolbar (Montse, 30/11) */
+.card.on { opacity: 1; transform: scale(1); }
 .pill { position: absolute; left: 401px; top: 235px; width: 700px; min-height: 418px; box-sizing: border-box; padding: 24px 72px 24px 273px; border-radius: 0 200px 200px 0; background: var(--cardBg); color: var(--n900); box-shadow: inset 0 0 0 1.16px #ebe6de, 0 13.91px 27.82px -4.64px rgba(26,18,11,.10), 0 4.64px 9.27px rgba(0,0,0,.05); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 /* card 355:191 (27/11) con los estilos del DS: nombre Bold 52 al 100 %; científico «3XL/SemiBold» 41/39 −1 %; texto «XL/SemiBold» 27/29.
    El título y el científico se solapan 6,5 px como en el Figma (el científico empieza 47 px por debajo del título) */
 .pill .nm { width: 332px; font-weight: 700; font-size: calc(52px * var(--k)); line-height: 52px; margin-top: 1.5px; }
 .pill .sci { width: 332px; font-weight: 600; font-size: calc(41px * var(--k)); line-height: 39px; letter-spacing: -.01em; margin-top: -6.5px; }
 .pill .ds { width: 348px; font-weight: 600; font-size: calc(27px * var(--k)); line-height: 29px; color: var(--n600); margin-top: 11px; }
-.card[dir="rtl"] .pill { left: 178px; border-radius: 200px 0 0 200px; padding: 24px 274px 24px 44px; }
+.card[dir="rtl"] .pill { left: 118px; width: 760px; border-radius: 200px 0 0 200px; padding: 24px 274px 24px 104px; }   /* Montse, 30/11: «no me lleves tan al borde los textos nunca, amplíame eso»: 60 px más ancha hacia la izquierda, el texto en el mismo sitio (antes quedaba a 3 px del borde redondo; ahora ≥ 60) */
 .card[dir="rtl"] .nm { width: 382px; font-family: "Ilmi", var(--ar); font-size: calc(52px * var(--k)); text-align: right; margin-top: 0; }   /* árabe: tamaños de la card 344:76 / 355:223, colores del DS */
 .card[dir="rtl"] .sci { width: 382px; font-size: calc(42px * var(--k)); line-height: 42px; letter-spacing: 0; margin-top: 0; text-align: right; direction: ltr; }
 .card[dir="rtl"] .ds { width: 382px; font-family: "Ilmi", var(--ar); font-size: calc(30px * var(--k)); line-height: 32px; margin-top: 18px; text-align: right; }
 .disc { position: absolute; left: 178px; top: 219px; width: 450px; height: 450px; border-radius: 50%; overflow: hidden; background: var(--cardDisc); box-shadow: 0 21.38px 42.76px rgba(0,0,0,.2); }
 .card[dir="rtl"] .disc { left: 634px; }
+.disc { transform: translateX(-30px); transition: transform .5s cubic-bezier(.3,1.4,.5,1) .05s; }   /* el círculo entra 30 px desde su lado, como el hexágono de la ficha del Toolbar (30/11) */
+.card[dir="rtl"] .disc { transform: translateX(30px); }
+.card.on .disc { transform: none; }
 .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 10.69px var(--cardRing); }
 .disc .in { position: absolute; inset: 0; background: center / cover no-repeat; }
 .disc .in img.wide { position: absolute; left: -20px; top: 64px; width: 482px; height: 321px; object-fit: cover; }   /* como la imagen del mud dragon en el Figma */
@@ -335,6 +347,10 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <option value="sim" title="The viewer drawn from the storyboard sketch (slides 45–47), with the push-button on the left handle (device drawing, 27/11): it pans and tilts with the camera">Simulation</option>
         <option value="screen" title="Only the 10&quot; screen (1280 × 800), with the push-button simulated on its left">Screen</option>
       </select></span>
+      <span class="ctl"><label for="verV">Version</label><select id="verV" aria-label="Version">
+        <option value="cur" title="With summary (as in Toolbar Camera): after 10 s without moving the viewer, with at least one card seen, the summary of the species seen and missing appears with «Keep searching» selected; with none seen (also on the language screen), «Are you still there?» counts down 20 s and goes back to the attract screen. With a card open, reading time of 1 min (1.5 min in Arabic), then the summary. 10 s without using the summary → «Are you still there?» (30/11)">With summary</option>
+        <option value="v1" title="Simple (as in Toolbar Camera): no summary after inactivity; «Are you still there?» after 20 s without moving the viewer (also on the language screen; with a card open, 1 min, 1.5 min in Arabic), then back to the attract screen. The summary only appears at the end, with all the species («Good job!» and «Play again») (30/11)">Simple</option>
+      </select></span>
       <span class="ctl"><label for="viewerV">Exhibits</label><select id="viewerV" aria-label="Exhibits">
         <option value="IA01" title="WR2-202-IA01 · Gravel Plains &amp; Mountains (land) · 3 hotspots: camel tick, mosquito, termite">IA01</option>
         <option value="IA02" title="WR2-202-IA02 · Desert &amp; Wadis (land) · 3 hotspots: mycorrhizal fungus, banded orb-weaving spider, soil nematodes">IA02</option>
@@ -350,8 +366,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <option value="26" title="26 species: the ones of the MB plus placeholders; summary in 3 rows with smaller ovals">26</option>
       </select></span>
       <span class="ctl"><label for="endV">Ending</label><select id="endV" aria-label="Ending">
-        <option value="notdone" title="As «Not completed» in Toolbar Camera: after 10 s without moving the viewer (with at least one capture), a summary shows the species captured and the missing ones as «?». «Keep searching» is already chosen; turn to choose a captured species and press the shutter to see its card again. 10 s without doing anything → attract screen (Montse, 30/11)">Not completed</option>
-        <option value="none" title="No summary: the visitor keeps exploring">None</option>
+        <option value="notdone" title="As «Not completed» in Toolbar Camera: after 10 s without moving the viewer, with at least one card seen, a summary shows the species captured and the missing ones as «?», with «Keep searching» already chosen (turn to choose a captured species and press the shutter to see its card again); with none seen, «Are you still there?». With a card open, after 1 min (1.5 min in Arabic) the card counts as seen and the summary appears. 10 s without using the summary → «Are you still there?» (20 s) → attract screen (Montse, 30/11)">Not completed</option>
+        <option value="none" title="No summary, not even at the end: after 10 s without moving the viewer (1 min with a card open, 1.5 min in Arabic), «Are you still there?» counts down and goes back to the attract screen">None</option>
       </select></span>
       <span class="ctl"><label for="dotV">Dots</label><select id="dotV" aria-label="Dots">
         <option value="toolbar" title="Exactly the dot of Toolbar Camera: same type, pulse, pop and colours (blue of the reference). Montse, 30/11">Toolbar</option>
@@ -441,7 +457,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
             <div class="lSubAr armOnly" dir="rtl" lang="ar"><span>اضغط زر التصوير للاختيار</span></div>
             <svg class="langArrow armOnly" id="langArrow" viewBox="0 0 299 299" fill="none" aria-hidden="true"><g opacity="0.49" filter="url(#lgArrBlur)"><path d="M181.588 167.565L117.738 131.441M167.725 117.578L117.738 131.441L131.602 181.428" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></g><path d="M176.525 166.503L124.374 133.481M166.961 123.917L124.374 133.481L133.938 176.067" stroke-width="7.86098" stroke-linecap="round" stroke-linejoin="round" stroke="#CAE2CA"/><defs><filter id="lgArrBlur" x="-3.9082" y="-3.9087" width="306.406" height="306.406" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="6.5"/></filter></defs></svg>
           </div>
-          <div class="rstBtn" id="rstBtn" role="button" tabindex="0" aria-label="Back to the language screen"><svg aria-hidden="true" viewBox="0 0 137 107" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div class="rstBtn" id="rstBtn" role="button" tabindex="0" aria-label="Restart: back to the attract screen, everything from the beginning"><svg aria-hidden="true" viewBox="0 0 137 107" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g opacity="0.9" filter="url(#rstShadow)">
 <path d="M0 1.83203H92.2188C114.023 1.83203 131.699 19.508 131.699 41.3124V59.3516C131.699 81.1561 114.023 98.832 92.2188 98.832H0V1.83203Z" fill="#4E6C4E" shape-rendering="crispEdges"/>
 <path d="M63.905 21.0576C66.9699 20.4526 70.1459 20.7687 73.031 21.9668C75.9161 23.165 78.3823 25.1909 80.1169 27.7891C81.8516 30.3873 82.7776 33.4423 82.7781 36.5664C82.7784 40.7228 81.1414 44.713 78.2224 47.6719C75.3033 50.6307 71.3355 52.321 67.1794 52.377H66.9675V52.376C62.9294 52.3859 59.042 50.8414 56.113 48.0615V48.0605C55.9577 47.9134 55.8323 47.7373 55.7449 47.542C55.6573 47.3462 55.6092 47.1343 55.6033 46.9199C55.5974 46.7057 55.6342 46.4922 55.7107 46.292C55.7872 46.0919 55.9023 45.9086 56.0496 45.7529C56.1969 45.5972 56.3734 45.4713 56.5691 45.3838C56.7647 45.2964 56.9761 45.2482 57.1902 45.2422C57.4045 45.2363 57.6189 45.2731 57.8191 45.3496C58.0192 45.4261 58.2025 45.5413 58.3582 45.6885L58.7 45.999C60.4341 47.5177 62.5562 48.5311 64.8337 48.9238C67.2632 49.3426 69.7628 49.0371 72.0193 48.0439C74.2756 47.0508 76.1892 45.4142 77.5212 43.3398C78.8532 41.2654 79.5453 38.844 79.5095 36.3789C79.4736 33.9138 78.7119 31.5134 77.3201 29.4785C75.9283 27.4437 73.9676 25.8637 71.6833 24.9365C69.3989 24.0094 66.8907 23.7763 64.4744 24.2656C62.0584 24.7551 59.8399 25.9458 58.0964 27.6885L58.0955 27.6875C58.0787 27.7051 58.061 27.7222 58.0427 27.7383L54.4138 31.0664H57.9451C58.3779 31.0665 58.7933 31.2389 59.0994 31.5449C59.4054 31.851 59.5778 32.2664 59.5779 32.6992C59.5779 33.132 59.4053 33.5474 59.0994 33.8535C58.7933 34.1596 58.3779 34.3319 57.9451 34.332H50.2117C49.7787 34.332 49.3635 34.1596 49.0574 33.8535C48.7512 33.5473 48.5789 33.1322 48.5789 32.6992V24.9658C48.5789 24.5329 48.7513 24.1176 49.0574 23.8115C49.3635 23.5056 49.7789 23.333 50.2117 23.333C50.6445 23.3332 51.0599 23.5055 51.366 23.8115C51.672 24.1176 51.8444 24.533 51.8445 24.9658V28.9873L55.8201 25.3564C58.0319 23.1575 60.845 21.6618 63.905 21.0576ZM67.5554 52.0234L67.9226 52.0049C67.9702 52.0019 68.0176 51.9966 68.0652 51.9932C67.8956 52.0054 67.7258 52.017 67.5554 52.0234ZM68.1658 51.9863C68.3351 51.973 68.5042 51.9581 68.6726 51.9395C68.5042 51.9581 68.3351 51.973 68.1658 51.9863ZM71.0417 48.7861C71.1201 48.76 71.1992 48.7357 71.2771 48.708L71.3044 48.6973C71.2173 48.7284 71.1294 48.7569 71.0417 48.7861ZM82.4333 36.5664C82.4334 36.8204 82.4272 37.0737 82.4148 37.3262C82.421 37.2001 82.4263 37.0737 82.4294 36.9473L82.4343 36.5664C82.4343 36.3809 82.4305 36.1957 82.4236 36.0107L82.4333 36.5664ZM58.072 33.9824L58.1814 33.9668C58.1837 33.9664 58.1859 33.9653 58.1882 33.9648C58.1498 33.9722 58.1111 33.9785 58.072 33.9824ZM59.2332 32.6992C59.2332 32.7817 59.2251 32.8635 59.2097 32.9434C59.2171 32.905 59.2234 32.8662 59.2273 32.8271L59.2341 32.6992H59.2332ZM59.0115 31.9766C58.9897 31.9445 58.9668 31.913 58.9421 31.8828L58.9382 31.8789C58.9642 31.9104 58.9887 31.943 59.0115 31.9766ZM51.4998 29.7676L51.5007 29.7666V24.9658H51.4998V29.7676ZM79.8298 27.9805C80.0392 28.2941 80.2365 28.6149 80.4216 28.9414C80.3303 28.7802 80.2367 28.62 80.1394 28.4619L79.8308 27.9805C79.7262 27.8238 79.6175 27.67 79.5076 27.5176C79.6175 27.6699 79.7253 27.8239 79.8298 27.9805ZM58.1755 27.1338C58.0661 27.2356 57.9583 27.3394 57.8523 27.4453H57.8533C57.9591 27.3396 58.0664 27.2356 58.1755 27.1338ZM51.2781 24.2432C51.2563 24.2111 51.2334 24.1796 51.2087 24.1494L51.2048 24.1455C51.2308 24.177 51.2553 24.2096 51.2781 24.2432ZM64.8513 23.8477C64.7026 23.8724 64.5541 23.8987 64.406 23.9287H64.407C64.5547 23.8988 64.703 23.8722 64.8513 23.8477ZM65.8103 23.7236C65.5069 23.7509 65.204 23.7898 64.9021 23.8389C65.0484 23.8152 65.1949 23.794 65.3416 23.7754C65.4976 23.7556 65.6539 23.7387 65.8103 23.7246V23.7236ZM73.9802 22.7842C73.9236 22.7553 73.8664 22.7274 73.8093 22.6992C73.8664 22.7274 73.9236 22.7553 73.9802 22.7842ZM73.5164 22.5586C73.4852 22.544 73.4548 22.528 73.4236 22.5137L73.3689 22.4893C73.4184 22.5118 73.4672 22.5356 73.5164 22.5586Z" fill="#EFFAEF"/>
@@ -477,13 +493,14 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       <h3>Provisional (to confirm)</h3>
       <ul>
         <li>Loading as in Toolbar Camera (0.8 s, empties 3× faster when moving away; ripple from the dot, ring pulse when full). Viewer as in Toolbar Camera (Montse, 30/11, Figma 465:1581, component «Visor · solo círculo, 30 % menor»): white ring 158 px wide and 9 px thick, the loading arc on top in gallery-accent/default (mint), no frosted lens. Detection zone 50 px plus 16 px to leave, as in the Toolbar. Texts «Press the shutter», «Press the shutter to close», «Nothing to capture yet» from Toolbar Camera; Arabic drafts except «Press the shutter to select» (Toolbar Figma).</li>
-        <li>Card: closes with the shutter. Montse’s Figma «5 · Card» (465:1383, 30/11): card in gallery-accent/50, photo circle gallery-accent/400 with a /50 ring, 51 px lower, and «Press the shutter to close» at the top left with the ↖ arrow, as in her card on the v8 page (473:1920, 30/11): grey neutral/300 at 76 % over the old green pill, 378 px wide, text black/800 at 80 %; it replaces «Rotate the screen to see other species». The seen dot gets smaller and dimmer and can be opened again without flash, as in the Toolbar v1 (this MB: any hotspot, as many times as wanted). No counter or summary.</li>
+        <li>Card: closes with the shutter and opens with the short bounce of the Toolbar card (from 94 % to 100 %; the circle slides in 30 px from its side; Montse, 30/11). Montse’s Figma «5 · Card» (465:1383, 30/11): card in gallery-accent/50, photo circle gallery-accent/400 with a /50 ring, 51 px lower, and «Press the shutter to close» at the top left with the ↖ arrow, as in her card on the v8 page (473:1920, 30/11): grey neutral/300 at 76 % over the old green pill, 378 px wide, text black/800 at 80 %; it replaces «Rotate the screen to see other species». The seen dot gets smaller and dimmer and is not detected again: its card can only be seen again from the summary (Montse, 30/11; the MB said any hotspot, as many times as wanted).</li>
         <li>The card closes when the hotspot is about 170 px from the centre. The card stays fixed on the screen while the viewer moves.</li>
-        <li>Edge arrows: read as “you can still move this way”; at the rotation limit the arrow becomes a straight bar (as the left side of the search styleframe). They hide while «Press the shutter» is shown (Montse, 30/11).</li>
+        <li>Edge arrows as in Toolbar Camera (Montse, 30/11): only at the start (until the first card is closed), while searching with no dot detected and after 3 s without moving the viewer; they nudge outwards one after another, and at the rotation limit the arrow becomes a still straight bar (as the left side of the search styleframe). The instruction «Move the scope…» works as in Toolbar Camera too: shown while searching until the first card is closed; it hides while a dot is ready and comes back if the viewer moves away without shooting.</li>
         <li>Rotation limits: IA01 30° left, 20° right, 20° up (EM brief at 60 %). IA02–IA04 have no figures: same values used.</li>
         <li>Exhibits IA03 and IA04 (sea): sea bas-relief «BassRelief SEA proyectado5» from the Tiny Heroes Figma; hotspots 7–18 placed by eye by zone (shoreline, shallow water, coral reef, open sea), as the image of slide 25 of the 60 % MB is not available. Phytoplankton and zooplankton appear in both, with different species (comment #251). Texts from the 60 % MB; Mud Dragon from Montse’s card, the only sea illustration.</li>
         <li>Land background: the redesigned mural «After» from slide 13 of the Bi-weekly #7 deck (Montse, 27/11), cropped to the mural; the bottom edge is continued so the low hotspots can reach the target. Zone labels («Gravel plains», «Mountains», «Wadis», «Desert») removed from the image (Montse, 30/11). Hotspots 1–6 placed by eye on the new mural (tick on a gravel-plain plant, mosquito and termite on the mountain, spider in a wadi bush, nematodes by the wadi stream, fungus on a desert plant).</li>
         <li>Species (variable «Species», as in Toolbar Camera, 30/11): MB (the species of the Media Brief: IA01 3) or 4, 6, 8, 18, 26. The extra ones are placeholders («Species N»): their dots are placed provisionally on the relief, where the viewer can reach them, and their card says «Illustration pending».</li>
+        <li>Version (variable «Version», as in Toolbar Camera; Montse 30/11): «With summary» (default) or «Simple»: no summary after inactivity, only «Are you still there?»; the summary only appears at the end, with all the species («Good job!» and «Play again»). Ending is not used in Simple.</li>
         <li>Ending (variable «Ending», default «Not completed», as in Toolbar Camera; Montse 30/11): after 10 s without moving the viewer, with at least one capture, a summary shows «You found N species» with the captured ones and «?» for the missing ones («Good job!» and «Play again» when all are captured; it also appears on its own 1 s after closing the card of the last species, Montse 30/11). «Keep searching» is already chosen; turning chooses a captured species (it grows and glows; no «Press to select», removed by Montse in the Figma, 30/11, as in Toolbar Camera) and the shutter opens its card again (closing it goes back to the summary). 10 s without using it → «Are you still there?» with a 20 s countdown (as in Toolbar Camera, WR2 colours; Montse 30/11), then the attract screen; moving the viewer, touching or the shutter goes on. Tiny Heroes look: ovals and WR2 colours instead of the Toolbar hexagons. Summary texts in English (Arabic pending).</li>
         <li>Summary grid as in Toolbar Camera v80 (Montse, 30/11: «more proportioned, use the space better»): up to 4 species in one row; with more, staggered rows (9/8/9…) with the biggest oval that fits in 1136 × 410 px, gaps of 8 % between ovals and 20 % between rows.</li>
         <li>Attract as in Montse’s Figma «00 · Attract screen» (475:25, 30/11): her smaller oval, a larva behind and the big termite in front (both exported from the Figma with their rotation and shadow), title «Meet some heroes» (60 px). No termite animation («remove the termites»; the walking colony and the peeking version were removed). Only the termite has an illustration from the styleframe; there is no production dossier for 202.</li>
@@ -498,8 +515,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
         <li>Language: turning the viewer marks the language on that side, as in Toolbar Camera. It is selected with the shutter («Press the shutter to select» and the arrow appear once marked, as in Toolbar Camera), or by tapping the language button: touch screen (Montse, 27/11). Unselected buttons: brand/950 at 25 % (Montse, 30/11).</li>
         <li>Arabic texts of the cards and instructions are draft translations.</li>
         <li>RFID: enters in English (profile language, placeholder). Where the reader is and whether there is an on-screen cue are open.</li>
-        <li>Return-to-language icon: Montse’s Restart tab from Toolbar Camera, bottom left, in WR2 colours (Montse, 30/11, Figma 456:1227): Gallery/gallery-accent/600 #4E6C4E (the gallery green 600, Montse 30/11) at 90 % inside a frame at 70 % (Montse, 30/11; it was 55 %), icon and text gallery-accent/50, half off the left edge.</li>
-        <li>Inactivity, always on (Montse, 30/11): 30 s without moving the viewer goes back to the attract screen, without warning (MB). With at least one capture, the summary comes first (after 10 s) and then the attract screen (10 s later).</li>
+        <li>Restart (back to the attract screen with everything from the beginning: captures, language, summary; Montse, 30/11): Montse’s Restart tab from Toolbar Camera, bottom left, in WR2 colours (Montse, 30/11, Figma 456:1227): Gallery/gallery-accent/600 #4E6C4E (the gallery green 600, Montse 30/11) at 90 % inside a frame at 70 % (Montse, 30/11; it was 55 %), icon and text gallery-accent/50, half off the left edge.</li>
+        <li>Inactivity, always on, as in Toolbar Camera (Montse, 30/11): after 10 s without moving the viewer (Simple: 20 s), with at least one card seen → summary with «Keep searching» selected; with none seen (also on the language screen) → «Are you still there?» with a 20 s countdown, then the attract screen. With a card open, reading time of 1 min (1.5 min in Arabic); then the card counts as seen and the summary appears (Simple or Ending None: the countdown). It replaces the 30 s without warning of the MB.</li>
       </ul>
       <h3>Open points in the deck</h3>
       <ul>
@@ -533,7 +550,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   function usePano(k) { const p = PANOS[k]; PH = p.h; Z = 6144 / p.w; VW = W / Z; VH = H / Z; }
 
   // ===== tiempos y distancias (provisionales salvo los del MB) =====
-  const T = { idle: 30000 };   // idle: 30 s (MB). Sin espera para elegir: solo el pulsador (Montse, 27/11)
+  const T = { idle: 10000, idleSimple: 20000, read: 60000, readAr: 90000 };   // inactividad (Montse, 30/11): 10 s sin mover el visor (Simple: 20 s); ficha abierta: tiempo de lectura de 1 min, en árabe 1 min 30 s
   const R_DETECT = 50, R_CLOSE = 170;   // zona de detección del Toolbar (TOL 50, Montse 23/11); antes 78 con el aro grande
   const MAXH = 418;                               // alto de la card del Figma; si no cabe, se reduce la descripción y luego crece (provisional)             // px de pantalla: punto dentro de la lente · distancia para cerrar la ficha (provisional)
 
@@ -620,6 +637,8 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const hint = $('hint'), card = $('card'), pill = $('pill'), arc = $('arc'), lens = $('lens'), spotsEl = $('spots');
   const trigEl = $('trig'), track = $('track'), target = $('target'), ripple = $('ripple'), readyEl = $('ready'), flashEl = $('flash'), btnArrow = $('btnArrow');
   const CH = {}; ['L', 'R', 'T', 'B'].forEach(s => { CH['c' + s] = $('c' + s); CH['b' + s] = $('b' + s); });
+  const chevEl = $('chev'), NG = {};   // cada flecha dentro de un grupo que late (como el Toolbar)
+  ['T', 'R', 'B', 'L'].forEach(s => { const pth = CH['c' + s], g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'ng n' + s); pth.parentNode.insertBefore(g, pth); g.appendChild(pth); NG[s] = g; });
   const panoImg = {};
   for (const k in PANOS) { const im = new Image(); im.src = PANOS[k].src; panoImg[k] = im; }
 
@@ -639,7 +658,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const DWELL = .8;   // s (el del Toolbar)
   let tgt = 0, p = 0, done = false, wasEng = false, pulseT = -1, trackOp = 1, busy = null, reSkip = 0, timers = [];
   const got = new Set();
-  let onboard = true;   // instrucción «Move the scope…» solo al principio: se va con el primer «Press the shutter» y no vuelve (Montse, 30/11)
+  let onboard = true, searchT0 = 0;   // instrucción «Move the scope…» y flechas de los bordes como en el Toolbar (Montse, 30/11): hasta cerrar la primera ficha; la instrucción vuelve si se aleja del punto sin disparar
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -728,7 +747,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   }
   function openCard(n) {
     clearTimers(); busy = null;
-    openSpot = n; fillCard(n); prog = 1; readyEl.classList.remove('on'); screen.classList.add('blur'); setPhase('card');
+    openSpot = n; fillCard(n); prog = 1; readyEl.classList.remove('on'); screen.classList.add('blur'); lastMove = performance.now(); setPhase('card');   // el tiempo de lectura cuenta desde que se abre
     requestAnimationFrame(() => card.classList.add('on'));
   }
   // cerrar la ficha con el disparador (Toolbar): el punto queda visto y no se vuelve a detectar hasta salir de él; 0,45 s y vuelve a buscar
@@ -736,10 +755,16 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (sumFromCard) { sumFromCard = false; card.classList.remove('on'); openSpot = 0; showSummary(true); return; }   // ficha abierta desde el resumen: vuelve al resumen
     const n = openSpot;
     card.classList.remove('on'); screen.classList.remove('blur'); openSpot = 0; prog = 0; progSpot = 0;
-    if (n) { got.add(n); if (spotEls[n]) spotEls[n].classList.add('got'); reSkip = n; }
+    if (n) { got.add(n); if (spotEls[n]) spotEls[n].classList.add('got'); reSkip = n; onboard = false; }   // ya no vuelven la instrucción ni las flechas de los bordes (Toolbar)
     busy = 'closing'; p = 0; done = false; setPhase('search');
     later(() => { busy = null; p = 0; done = false; showHint(); }, 450);
-    if (VR.spots.every(sp => got.has(sp))) later(() => { if (phase === 'search' && VR.spots.every(sp => got.has(sp))) showSummary(false, true); }, 1000);   // todas capturadas: «Good job!» al segundo de volver al relieve (Montse, 30/11)
+    if (ending() !== 'none' && VR.spots.every(sp => got.has(sp))) later(() => { if (phase === 'search' && VR.spots.every(sp => got.has(sp))) showSummary(false, true); }, 1000);   // todas capturadas: «Good job!» al segundo de volver al relieve (Montse, 30/11)
+  }
+  // sin mover el visor con la ficha abierta (tiempo de lectura): la ficha se cierra como si se hubiera pulsado (cuenta como vista) y sale el resumen
+  // con «Keep searching» elegido, como en el Toolbar (Montse, 30/11)
+  function cardToSummary() {
+    if (!sumFromCard && openSpot) { got.add(openSpot); if (spotEls[openSpot]) spotEls[openSpot].classList.add('got'); onboard = false; }
+    sumFromCard = false; openSpot = 0; showSummary(false, true);
   }
   // ---------- resumen (final «Not completed» del Toolbar, Montse 30/11), con óvalos y colores WR2
   const sumEl = $('summary'), SUM_STEP = 150, SUM_BTN = -2, SUM_TILT = 90, SUM_IDLE = 10000, SUM_BACK = 10000;
@@ -832,7 +857,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (phase === 'search') {
       if (busy) return;
       if (!done) { nope(); return; }
-      if (got.has(tgt)) { openCard(tgt); return; }   // punto ya visto: su ficha otra vez, sin flash (Toolbar, versión v1)
+      // un punto ya visto no se detecta, así que no se vuelve a abrir su ficha (Montse, 30/11)
       busy = 'flash'; const n = tgt;
       flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go');
       readyEl.classList.remove('on'); showHint();
@@ -856,7 +881,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (cur) past.push(cur); cur = s; $('back').disabled = !past.length;
   }
   function startSearch(l) {
-    lang = l; applyLang(); lastMove = performance.now();
+    lang = l; applyLang(); lastMove = searchT0 = performance.now();
     if (phase === 'idle' || phase === 'lang') { goal = { x: VR.start.x, y: VR.start.y }; }
     setPhase('search');
   }
@@ -873,16 +898,17 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   // ---------- pistas (en inglés)
   function showHint(extra) {
     let h = '';
-    if (phase === 'idle') h = 'Attract screen as in Toolbar Camera, in WR2 colours over the relief; mint oval outline (fixed, Montse 30/11). It waits until you <b>tap the screen</b>, press the <b>shutter (space)</b> or press <b>RFID (R)</b> to scan a wristband.';
+    if (stillOn) h = '<b>Are you still there?</b> (as in Toolbar Camera): a 20 s countdown, then back to the attract screen with everything cleared. It appears after 10 s without moving the viewer when no card has been seen yet, also on the language screen (Simple: after 20 s, always), with a card open after its reading time (1 min, 1.5 min in Arabic) in Simple or with Ending None, and after 10 s without using the summary. <b>Move the viewer</b> (drag), touch the screen or press the <b>shutter (space)</b> to go on where you were.';
+    else if (phase === 'idle') h = 'Attract screen as in Toolbar Camera, in WR2 colours over the relief; mint oval outline (fixed, Montse 30/11). It waits until you <b>tap the screen</b>, press the <b>shutter (space)</b> or press <b>RFID (R)</b> to scan a wristband.';
     else if (phase === 'lang') h = langSel ? (langSel === 'en' ? 'English' : 'Arabic') + ' marked; «Press the shutter to select» appears, with the arrow to the red button on the left handle. Press the <b>shutter (space)</b> to select it, or turn to the other side. Tapping ' + 'an oval' + ' also selects it (touch screen).'
       : 'Choose the language as in Toolbar Camera: <b>drag the image</b> to turn the viewer and the language on that side is marked (viewer facing left = the relief moves right); then press the <b>shutter (space)</b>. Or tap it (touch screen).';
     else if (phase === 'search') h = (busy === 'flash' ? '<b>Photo</b>: white flash, the image blurs and the card opens after 1.4 s (as in Toolbar Camera). '
       : done ? '<b>Ready</b>: «Press the shutter». Press the <b>shutter (space)</b>, the red button on the left handle. Moving away empties the ring. '
       : p > 0 ? '<b>Detected</b>: the ring loads in ' + DWELL + ' s (as in Toolbar Camera). Keep the dot in the target. '
       : '<b>Drag the image</b> (or W A S D) to pan and tilt the viewer. Bring a glowing dot into the target: the ring loads, then press the shutter. Pressing before shows «Nothing to capture yet». ') + 'No touch while searching; the tab at the bottom left goes back to the attract screen.';
-    else if (stillOn) h = '<b>Are you still there?</b> (as in Toolbar Camera): after 10 s without using the summary, a 20 s countdown; then back to the attract screen. <b>Move the viewer</b> (drag), touch the screen or press the <b>shutter (space)</b> to go on with the summary.';
-    else if (phase === 'summary') h = '<b>Summary</b> (no interaction for 10 s, as «Not completed» in Toolbar Camera): captured species and «?» for the missing ones. «Keep searching» is chosen: press the <b>shutter (space)</b> to go back to the relief. <b>Drag up/down and sideways</b> to choose a captured species and press the shutter to see its card again. 10 s without doing anything → attract screen.';
-    else if (phase === 'card') h = 'Card: <b>' + SPOTS[openSpot].en.nm + '</b>. «Press the shutter» at the top left, with the arrow to the red button: press the <b>shutter (space)</b> to close it, as in Toolbar Camera; the viewer can still move behind it. A seen dot gets smaller and dimmer; it can be opened again (without flash).';
+    // («Are you still there?» va arriba: puede salir sobre cualquier pantalla)
+    else if (phase === 'summary') h = '<b>Summary</b> (no interaction for 10 s, as «Not completed» in Toolbar Camera): captured species and «?» for the missing ones. «Keep searching» is chosen: press the <b>shutter (space)</b> to go back to the relief. <b>Drag up/down and sideways</b> to choose a captured species and press the shutter to see its card again. 10 s without doing anything → «Are you still there?». Simple: the summary only appears at the end, with all the species.';
+    else if (phase === 'card') h = 'Card: <b>' + SPOTS[openSpot].en.nm + '</b>. «Press the shutter» at the top left, with the arrow to the red button: press the <b>shutter (space)</b> to close it, as in Toolbar Camera; the viewer can still move behind it. A seen dot gets smaller and dimmer and is not detected again: its card can only be seen again from the summary (Montse, 30/11). Reading time: 1 min (1.5 min in Arabic) without moving the viewer, then the card counts as seen and the summary opens (Simple or Ending None: «Are you still there?»).';
     hint.innerHTML = (extra ? '<b>' + extra + '</b> ' : '') + h;
   }
 
@@ -1054,6 +1080,19 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
   const endSel = $('endV'); let ENDING = (v => v === 'none' ? v : 'notdone')(store.get('ending', 'notdone'));
   initSel(endSel, ENDING);
   endSel.addEventListener('change', () => { ENDING = endSel.value; store.set('ending', ENDING); lastMove = performance.now(); });
+  // variable «Version», como en el Toolbar (Montse, 30/11): «With summary» o «Simple» (sin resumen por inactividad, solo «Are you still there?»;
+  // el resumen solo sale al final, con todas). En Simple no se usa Ending
+  const verSel = $('verV'); let VER = store.get('version', 'cur') === 'v1' ? 'v1' : 'cur';
+  const isV1 = () => VER === 'v1', ending = () => isV1() ? 'all' : ENDING;
+  initSel(verSel, VER);
+  function applyVer() {
+    VER = verSel.value === 'v1' ? 'v1' : 'cur'; const v1 = isV1(), c = endSel.closest('.ctl');
+    endSel.disabled = v1; c.classList.toggle('off', v1); c.title = v1 ? 'Not used in Simple: the summary only appears at the end, with all the species' : '';
+    if (v1 && phase === 'summary' && !sumItems().every(it => it.got)) keepSearching();
+    hideStill(); lastMove = performance.now(); showHint();
+  }
+  applyVer();
+  verSel.addEventListener('change', () => { store.set('version', verSel.value); applyVer(); });
   $('sumBtn').addEventListener('click', e => { e.stopPropagation(); if (phase === 'summary') sumAction(); });
   $('sumBtn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (phase === 'summary') sumAction(); } });
   // idioma en óvalos (fijo desde el 30/11; en el Toolbar, hexágonos); empiezan a la derecha y van en el sentido del reloj, como el hexágono
@@ -1148,6 +1187,7 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
       el.style.translate = q.x.toFixed(1) + 'px ' + q.y.toFixed(1) + 'px';   // con «translate» y no «transform»: así el «scale» del pop y del punto visto escala el punto en su sitio (antes lo desplazaba; Montse, 30/11: «cuando reconoce el punto, se mueve»)
       if (!live) return;
       const d = Math.hypot(q.x - W / 2, q.y - H / 2);
+      if (got.has(n)) return;   // punto visto: no se vuelve a detectar ni a abrir; su ficha solo se ve en el resumen (Montse, 30/11)
       if (n === reSkip) { if (d > R_DETECT + 16) reSkip = 0; return; }   // la ficha recién cerrada no se vuelve a detectar hasta salir de ella
       if (d < (n === tgt && wasEng ? R_DETECT + 16 : R_DETECT) && d < bd) { bd = d; best = n; }
     });
@@ -1183,24 +1223,38 @@ canvas.feed, #spots { transform-origin: 640px 400px; transition: filter .5s, tra
     if (phase === 'search') lens.style.opacity = (1 - .85 * f).toFixed(3); else lens.style.opacity = '';
     // «Press the shutter» y flecha al botón; en la ficha, su píldora (por CSS) y la flecha arriba a la izquierda
     const rdy = live && done;
-    if (rdy) onboard = false;
-    instrEl.style.opacity = onboard && !done ? '' : '0';
+    instrEl.style.opacity = live && onboard && !done && performance.now() - searchT0 > 350 ? '' : '0';   // como en el Toolbar (Montse, 30/11)
     readyEl.classList.toggle('on', rdy); screen.classList.toggle('rdy', rdy || busy === 'flash');   // tampoco vuelven durante el flash
     if (rdy || !live) $('nopeLayer').classList.remove('on');
     const aon = rdy || phase === 'card';
     btnArrow.classList.toggle('on', aon);
     aimArrows();
     guideFrame(t, live, engaged); counterFrame();
-    if (ENDING === 'notdone' && live && !engaged && !done && VR.spots.some(n => got.has(n)) && performance.now() - lastMove > SUM_IDLE) showSummary(false, true);   // sin interacción 10 s → resumen
+    // (el resumen por inactividad va más abajo, con la cuenta atrás)
 
     // flechas de los bordes: flecha si aún se puede mover; barra en el límite (lectura provisional del styleframe)
     const b = camBox(), e = .5;
     const lim = { L: cam.x <= b.x0 + e, R: cam.x >= b.x1 - e, T: cam.y <= b.y0 + e, B: cam.y >= b.y1 - e };
-    for (const s of ['L', 'R', 'T', 'B']) { CH['c' + s].style.display = lim[s] ? 'none' : ''; CH['b' + s].style.display = lim[s] ? '' : 'none'; }
+    for (const s of ['L', 'R', 'T', 'B']) { CH['c' + s].style.opacity = lim[s] ? '0' : ''; CH['b' + s].style.opacity = lim[s] ? '' : '0'; NG[s].classList.toggle('stop', lim[s]); }
+    // como en el Toolbar (Montse, 30/11): solo al principio, buscando sin punto detectado y tras 3 s sin mover el visor
+    chevEl.classList.toggle('off', !(live && onboard && !engaged && !done && performance.now() - lastMove > 3000));
 
     // inactividad
-    if (stillOn) { if (phase !== 'summary' || lastMove > stillT0) hideStill(); else { const left = STILL_WAIT - (performance.now() - stillT0); stillTick(left); if (left <= 0) toIdle(); } }
-    if (IDLE === 'on' && phase !== 'idle' && phase !== 'summary' && !stillOn && performance.now() - lastMove > T.idle) toIdle();   // en el resumen manda su propia cuenta atrás
+    // inactividad como en el Toolbar (Montse, 30/11): 10 s sin mover el visor (Simple: 20 s): con alguna ficha vista → resumen con «Keep searching»
+    // elegido; sin ninguna vista (también en el idioma), en Simple o con Ending None → «Are you still there?», 20 s de cuenta atrás → attract.
+    // Ficha abierta: tiempo de lectura de 1 min (árabe 1 min 30 s); luego la ficha cuenta como vista y sale el resumen (Simple / None: la cuenta atrás)
+    const nowI = performance.now();
+    if (stillOn) { if (lastMove > stillT0) hideStill(); else { const left = STILL_WAIT - (nowI - stillT0); stillTick(left); if (left <= 0) toIdle(); } }
+    else if (phase === 'lang' || phase === 'card' || (phase === 'search' && !busy)) {
+      const lim = phase === 'card' ? (lang === 'ar' ? T.readAr : T.read) : isV1() ? T.idleSimple : T.idle;
+      if (nowI - lastMove > lim) {
+        const sumOK = ending() === 'notdone';
+        if (sumOK && phase === 'card') cardToSummary();
+        else if (sumOK && phase === 'search' && VR.spots.some(n => got.has(n))) showSummary(false, true);
+        else showStill();
+      }
+    }
+    // (la vuelta directa al attract a los 30 s ya no existe: la sustituye la cuenta atrás, Montse 30/11)
 
     // aparato: gira con la cámara (izquierda = el lado izquierdo se acerca; arriba = se acerca el borde de arriba)
     if (viewMode === 'sim') {
