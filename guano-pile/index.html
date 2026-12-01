@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guano pile + completed</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Arabic:wght@500;600;700&display=swap">
+<style>
+/* Prototipo ILMI · WR1-701-IA01 Guano Pile · simulación de la sala (skill prototipo-ilmi).
+   Izquierda: la sala del dibujo de SketchUp del MB al 60 % (versión actualizada, 24/11) en penumbra; el haz de la
+   linterna del atril 1 se mueve con el puntero y solo dentro de la pila. Derecha: la pantalla de 10" (1920 × 1200) con las pantallas del MB al 60 %
+   (Figma «↳ 9/10 · v4», maquetado a 1280 × 800: el lienzo usa esas coordenadas). Barra de revisión en inglés. */
+:root {
+  --bg: #e9e8e4; --fg: #1c1c1a; --muted: #5c5b57; --line: #cbc9c3; --ctl: #ffffff; --well: #d3d1cb;
+  --phys: #23272b; --phys-fg: #ffffff; --focus: #39b8d8;
+  --ui: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ex: "Roboto", system-ui, sans-serif;
+  --ar: "Noto Sans Arabic", "Geeza Pro", "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #151514; --fg: #ebeae6; --muted: #a29f98; --line: #3a3936; --ctl: #242422; --well: #0d0d0c; --phys: #e6e8ea; --phys-fg: #15181b; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #151514; --fg: #ebeae6; --muted: #a29f98; --line: #3a3936; --ctl: #242422; --well: #0d0d0c; --phys: #e6e8ea; --phys-fg: #15181b; color-scheme: dark }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
+.app { height: 100%; display: flex; flex-direction: column; }
+
+/* --- barra de revisión --- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
+.ttl { display: flex; flex-direction: column; min-width: 0; }
+.ttl strong { font-size: 15px; font-weight: 700; }
+.ttl span { font-size: 12px; color: var(--muted); }
+.hint { flex: 1 1 100%; order: 3; margin: 0; font-size: 13px; line-height: 1.4; height: calc(2 * 1.4em); overflow-y: auto; color: var(--muted); min-width: 0; }   /* alto fijo: que no tiemble la sala ni la pantalla */
+.hint b { color: var(--fg); font-weight: 600; }
+.ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctrls label { font-size: 12px; color: var(--muted); }
+.ctrls select, .ctrls button { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 100%; }
+.ctrls button:focus-visible, .ctrls select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ctrls button:disabled { opacity: .45; cursor: default; }
+/* enlace a la copia en la web de GitHub (Montse, 30/11: siempre, en todos) */
+.ctrls .gh { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; text-decoration: none; white-space: nowrap; }
+.ctrls .gh:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ctrls button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.phys { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-left: 12px; border-left: 1px solid var(--line); }
+.ctrls .pbtn { background: var(--phys); color: var(--phys-fg); border-color: var(--phys); font-weight: 700; }
+.ctrls .pbtn.next { box-shadow: 0 0 0 3px var(--focus); }
+.ctrls .pbtn kbd { font: 600 11px var(--ui); opacity: .75; margin-left: 4px; }
+
+/* --- zona de trabajo: sala + pantalla --- */
+.viewport { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--well); padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 14px; }
+.panel { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.panel.room { flex: 1.65 1 0; }
+.panel.screen { flex: 1 1 0; }
+.cap { font-size: 12px; color: var(--muted); display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+.cap b { color: var(--fg); font-weight: 600; }
+#lampState { flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* una sola línea fija */
+.hole { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.panel.screen .hole { background: #0f1113; border-radius: 6px; }
+@media (max-width: 860px) { .viewport { flex-direction: column; overflow: auto; } .panel.room, .panel.screen { flex: none; height: 46vh; } }
+
+/* --- notas --- */
+.notes { position: absolute; z-index: 5; top: 10px; right: max(16px, env(safe-area-inset-right, 0px)); width: min(580px, calc(100% - 32px)); max-height: calc(100% - 20px); overflow: auto; background: var(--ctl); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); padding: 16px 20px; font-size: 13px; line-height: 1.5; box-sizing: border-box; }
+.notes h2 { font-size: 15px; margin: 0 0 8px; }
+.notes h3 { font-size: 13px; margin: 14px 0 4px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li + li { margin-top: 4px; }
+.notes .close { float: right; font: 500 13px var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.notes .tbd { color: #b42318; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .notes .tbd { color: #ff8b80; } }
+:root[data-theme="dark"] .notes .tbd { color: #ff8b80; }
+
+/* --- sala (coordenadas del dibujo de SketchUp, 2000 × 1092) --- */
+.roomc { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #0f1113; cursor: crosshair; touch-action: none; border-radius: 6px; }
+.roomc .lay { position: absolute; inset: 0; }
+.roomc img.draw { position: absolute; left: 0; top: 0; width: 2000px; height: 1092px; pointer-events: none; user-select: none; }
+.roomc .dim img.draw { filter: brightness(.3) contrast(1.05); }
+.roomc .desk img.draw { filter: brightness(.7); }
+.roomc .lit img.draw { filter: brightness(1.04) sepia(.08); }
+.roomc .lit { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; transition: opacity .18s; }
+.roomc .lit.tint { filter: sepia(1) hue-rotate(110deg) saturate(2.2) brightness(1.02); }
+.roomc .cone { transition: opacity .18s; }
+.roomc .scrglow { position: absolute; left: 1062px; top: 733px; width: 180px; height: 80px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,252,228,.95) 0 34%, rgba(255,244,190,.45) 55%, transparent 72%); mix-blend-mode: screen; pointer-events: none; opacity: .28; transition: opacity .35s; }
+.roomc .scrglow.on { opacity: 1; }
+.roomc .bug { position: absolute; mix-blend-mode: multiply; pointer-events: none; }
+.roomc .lay svg { position: absolute; inset: 0; pointer-events: none; }
+/* pantalla amarilla del atril 1 en el dibujo: copia en directo de la pantalla real (1280 × 800 llevada a sus 4 esquinas) */
+.roomc .mirror { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform-origin: 0 0; transform: matrix(0.0711, -0.00078, 0.005, 0.0325, 1103, 762); overflow: hidden; background: #ececec; font-family: var(--ex); color: #000; filter: brightness(.7); transition: filter .35s; }
+.roomc .mirror.on { filter: none; }
+.roomc .mirror, .roomc .mirror * { pointer-events: none; }
+.roomc .reader { position: absolute; box-sizing: border-box; border: 4px dashed rgba(57,184,216,.75); border-radius: 50%; background: transparent; padding: 0; cursor: pointer; }
+.roomc .reader:hover { border-style: solid; border-color: #39b8d8; }
+.roomc .reader.next { border: 4px solid #39b8d8; box-shadow: 0 0 0 6px rgba(57,184,216,.45), 0 0 40px 12px rgba(57,184,216,.6); }
+.roomc .reader .rl { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); font: 600 26px var(--ui); color: #e3e7ea; background: rgba(15,17,19,.78); padding: 4px 12px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+.roomc .reader:focus-visible { outline: 6px solid #fff; outline-offset: 6px; }
+.roomc .tag { position: absolute; font: 600 26px/1.3 var(--ui); color: #e3e7ea; background: rgba(15,17,19,.78); padding: 6px 14px; border-radius: 10px; pointer-events: none; white-space: nowrap; }
+.roomc .tag small { font-size: 22px; font-weight: 500; opacity: .85; }
+.roomc .tag.ok { background: #39b8d8; color: #0b2630; }
+
+/* --- pantalla de la pieza: baja fidelidad en grises, como el Figma «↳ 9/10 · v4» --- */
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #ececec; font-family: var(--ex); color: #000; user-select: none; -webkit-user-select: none; box-shadow: 0 0 0 14px #1b1d1f, 0 10px 30px rgba(0,0,0,.35); filter: brightness(.7); transition: filter .35s, box-shadow .35s; }
+.stage.on { filter: none; box-shadow: 0 0 0 14px #1b1d1f, 0 0 80px 26px rgba(255,255,255,.26), 0 10px 30px rgba(0,0,0,.35); }
+/* Restart en pantalla (Figma de Montse, «Restart button», igual que Toolbar Camera 24/11): 137 × 107 en (0, 636) */
+.rstBtn { position: absolute; left: 0; top: 636.17px; width: 137px; height: 107px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity .35s; cursor: pointer; outline: none; }
+.rstBtn svg { display: block; width: 100%; height: 100%; }
+.stage.rstOn .rstBtn, .mirror.rstOn .rstBtn { opacity: 1; }
+.stage.rstOn .rstBtn { pointer-events: auto; }
+.rstBtn:focus-visible { outline: 3px solid #E0F1F3; outline-offset: 2px; border-radius: 0 40px 40px 0; }
+.stage.tapv { cursor: pointer; }
+/* Back en el vídeo: pastilla como la de Satellite Monitoring, en grises; brillo turquesa = tocable */
+.vback { display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; border: 0; border-radius: 999px; background: #4f4f4f; color: #fff; font: 700 28px var(--ex); padding: 0 20px 0 12px; cursor: pointer; z-index: 4; box-shadow: 0 0 0 5px rgba(57,184,216,.55), 0 0 28px 8px rgba(57,184,216,.5); }
+.vback svg { width: 40px; height: 40px; flex: none; }
+.vback span { white-space: nowrap; }
+/* pausa del vídeo */
+.vpause { opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 2; }
+.vpaused .vpause { opacity: 1; }
+.vpaused, .vpaused * { animation-play-state: paused !important; }
+.stage .flashov { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 3; }
+.scene { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.pic { display: block; pointer-events: none; }
+.mult { mix-blend-mode: multiply; }
+.ttl1 { font-weight: 500; text-align: center; white-space: nowrap; }
+.lbl { font-weight: 700; text-align: center; color: #3f3f3f; }
+.ar { font-family: var(--ar); direction: rtl; letter-spacing: 0; }
+.langbtn { box-sizing: border-box; border: 9.7px solid #4f4f4f; border-radius: 50%; background: transparent; color: #4f4f4f; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.langbtn.focus { box-shadow: 0 0 0 6px rgba(57,184,216,.55), 0 0 34px 10px rgba(57,184,216,.55); }
+.stage button:focus-visible { outline: 6px solid #111; outline-offset: 6px; }
+.white { color: #fff; }
+.pill { background: #9e9e9e; border-radius: 51px; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; padding: 0 15px; }
+.track { background: #7e97ab; border-radius: 999px; overflow: hidden; }
+.fill { background: #143761; height: 100%; border-radius: 999px; width: 0; }
+.spin { transform-box: view-box; transform-origin: 639px 489px; animation: spin 1.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg) } }
+.a-fade { animation: fade .5s ease-out both; }
+.a-rise { animation: rise .6s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="ttl"><strong>Guano pile + completed</strong><span>WR1-701-IA01 · room simulation: SketchUp drawing of the 60% Media Brief (updated) + 60% screens (Figma «↳ 9/10 · v4»), low fidelity</span></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="ctrls">
+      <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Next →</button></span>
+      <span class="ctl"><label for="mode">Variants</label>
+        <select id="mode" aria-label="Variants: inactivity">
+          <option value="off">Inactivity · off (default)</option>
+          <option value="on">Inactivity · back to idle after 50 s (MB 60%)</option>
+        </select>
+        <select id="lampMode" aria-label="Variants: flashlight when a creature is detected">
+          <option value="dim">Flashlight · dims on detection, to look at the screen (default)</option>
+          <option value="off">Flashlight · switches off on detection</option>
+          <option value="colour">Flashlight · changes colour on detection, then off when the screen shows the creature</option>
+        </select>
+        <select id="sndMode" aria-label="Variants: sounds">
+          <option value="soft">Sound · soft (default)</option>
+          <option value="strong">Sound · stronger (before)</option>
+        </select></span>
+      <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
+      <button id="sensors" type="button" aria-pressed="false">Show IR sensors</button>
+      <button id="sound" type="button" aria-pressed="true">Sound</button>
+      <button id="restart" type="button">Reset</button>
+      <button id="notesBtn" type="button" aria-expanded="false" aria-controls="notes">Notes</button>
+      <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/guano-pile/" target="_blank" rel="noopener" title="Free link for people without Claude (team web on GitHub Pages)">GitHub ↗</a>
+      <span class="phys" aria-label="Physical controls (simulated)">
+        <button id="rfid" class="pbtn" type="button">Scan wristband<kbd>R</kbd></button>
+        <button id="aim" class="pbtn" type="button">Aim at a creature<kbd>Space</kbd></button>
+      </span>
+    </div>
+  </header>
+  <main class="viewport" id="viewport">
+    <section class="panel room" aria-label="Room">
+      <div class="cap"><span><b>Room</b> · guano pile in penumbra (SketchUp drawing, 60% MB). Move the pointer over the pile to move the flashlight of station 1.</span><span id="lampState"></span></div>
+      <div class="hole" id="roomHole"><div class="roomc" id="room"></div></div>
+    </section>
+    <section class="panel screen" aria-label="10-inch screen">
+      <div class="cap"><span><b>10″ screen</b> on the lectern of station 1 · 1920 × 1200</span></div>
+      <div class="hole" id="screenHole"><div class="stage" id="stage" role="region" aria-label="Guano Pile screen"></div></div>
+    </section>
+    <aside class="notes" id="notes" hidden aria-label="Notes">
+      <button class="close" id="notesClose" type="button">✕ Close</button>
+      <h2>Notes · Guano pile + completed</h2>
+      <h3>What this shows</h3>
+      <ul>
+        <li>How the room works: the flashlight on the guano pile, the hidden creatures and the 10″ screen next to the flashlight. The screen-only version is the «Prototipo Guano Pile».</li>
+        <li><b>Room:</b> SketchUp drawing of the 60% Media Brief (section 9, work in progress), updated version of 24/11. The room is in penumbra (#563: adjustable ambient light); the visible beam lights the area it points at.</li>
+        <li><b>Flashlight:</b> fixed and articulated (it is moved, never picked up). Its movement is limited to the guano pile, so it never points at people. The first movement is detected by the touch sensor under it and starts the experience.</li>
+        <li><b>Invisible infrared beam:</b> aligned with the visible beam; it reaches the sensor of a model and the screen reacts. «Show IR sensors» draws it for review, with the sensors and the allowed range.</li>
+        <li><b>Hold:</b> 0.8 s on the creature, the same as Toolbar Camera (#152, decided 24/11). Move away and the ring empties and goes back to searching.</li>
+        <li>While a creature is being identified and its video plays, the flashlight does not search (Figma note «se inhabilita la linterna para que no siga buscando»).</li>
+        <li><b>Detection feedback</b> (Montse, 24/11): a sound when the beam detects a creature, a rising sound while the ring fills and another one when it is complete. The screen, dim while waiting, lights up when it detects something (also the yellow screen on the lectern). <b>When it detects, the flashlight dims so the visitor looks at the screen</b> (Montse, 25/11: at detection, not when the ring is full). «Variants»: it switches off instead, or its light changes colour and then switches off when the screen shows the creature («Species identified!», Montse 25/11). The light comes back when the search starts again. «Sound» switches the sounds off. The sounds are <b>soft</b> by default (Montse, 25/11: subtler and lighter); the stronger ones from before are under «Variants».</li>
+        <li><b>Creatures are never disabled</b> (Montse, 25/11): a creature already found can be detected again whenever the visitor wants, and its video plays again.</li>
+        <li><b>Real size and groups</b> (Montse, 25/11; sizes and quantities from the 60% MB, comment #267): lesser mealworm 6 mm × 25, Brevicollis beetle 4 mm × 18, cellar spider ~10 mm × 5, gecko 17 cm (total length) × 1. One IR sensor behind each group (ICARIA's answer to #267). They only show inside the light; at real size the insects are tiny specks, as the client warned in #267.</li>
+        <li><b>Video:</b> while it plays the flashlight is completely off (Montse, 25/11). <b>Tapping the screen pauses the video</b>; tapping again continues (Montse, 25/11). So the touchscreen is no longer only for the language, as the 60% MB says.</li>
+        <li><b>No Restart on screen for now</b> (Montse, 25/11).</li>
+        <li><b>Back on the video screen</b> (Montse, 25/11): a pill at the top left, like the one in Satellite Monitoring, in greys. It leaves the video and goes back to searching («Who else lives here?»).</li>
+        <li><b>Video texts one at a time</b> (Montse, 25/11: all together was too much): name and scientific name → role → description → fact box; each one goes away before the next appears.</li>
+        <li><b>The yellow screen on the lectern</b> in the drawing shows, live and in perspective, the same as the real screen on the right (Montse, 25/11).</li>
+        <li><b>Screen:</b> same screens and texts as the screen-only prototype (tables of the 60% MB). Language is chosen on the touchscreen (02) only without a wristband.</li>
+        <li><b>Two stations</b>, as in the drawing: station 1 in front of the pile (IA01) and station 2 on the left, at accessible height (IA02). Each lectern carries its flashlight, its screen and its reader together (new lectern model, #559). Only station 1 is interactive here; station 2 works the same way and reaches the same number and type of animals (#560).</li>
+      </ul>
+      <h3 class="tbd">Provisional (not fixed in the MB)</h3>
+      <ul class="tbd">
+        <li>On each lectern, <b>yellow = 10″ screen</b> and <b>turquoise circle = RFID reader</b>: read from the drawing, to confirm. The drawing shows the reader as a rectangle; it is drawn as a circle here so it does not look like a screen (Montse, 25/11).</li>
+        <li>Creature positions on the rocks: chosen for the prototype; the drawing does not show the models yet (#158: gecko on the rocks). Which creature goes where is not defined.</li>
+        <li>Beam size, how wide the sensor reacts and the size of the creatures.</li>
+        <li>How the paused video looks: a dark veil with ▶ in the centre, no text (proposal).</li>
+        <li>Where Back goes (back to searching) and its place (top left).</li>
+        <li>When each video text appears: name 1 s, role 5.9 s, description 8.9 s, fact box 15.4 s (video 20 s). The description (about 23 words) stays 6 s; a child of 8–9 years needs about 12 s to read it in English (UX research, 16/11), so the video should be longer or have fewer texts.</li>
+        <li>The sounds are placeholders made by the browser (to define with sound design); how much the flashlight dims (to about 30 %), the colour of the light (green) and how much the screen dims while waiting.</li>
+        <li>With the flashlight dimmed or switched off, the invisible IR beam keeps working, so the ring keeps filling while the visitor holds still.</li>
+        <li>Video length 20 s and the timings of screens 06 and 07; after the language (02) the search starts.</li>
+        <li>Scale of the drawing estimated at ~0.24 px per mm (person standing and lectern); the drawing has no dimensions. The insects are drawn as dark specks; the gecko with the pencil drawing of the screens. How each group spreads out is made up.</li>
+        <li><b>Cockroach:</b> size and quantity are not in the MB. Here ~40 mm (typical size of <i>Periplaneta americana</i>) × 1.</li>
+      </ul>
+      <h3 class="tbd">Open, to discuss</h3>
+      <ul class="tbd">
+        <li>#19 / #155: the physical model gives a sound or a flash when found (Laura, Antonio, content). Not simulated.</li>
+        <li>#161: sound towards the screen; idea: the model lights up, the flashlight switches off for a while and comes back. Talk before deciding. Sounds and flashlight switch-off are simulated here; the model lighting up is not.</li>
+        <li>#153: attract with the beam animated on screen + small movement in the guano (Laura).</li>
+        <li>#154, #156, #157–#160: title, flashlight icon, species texts, more realistic style.</li>
+        <li>What happens once the five creatures have been found.</li>
+      </ul>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  // ===== Pantalla: 10" a 1920 × 1200. Figma a 1280 × 800: se usan sus coordenadas.
+  const W = 1280, H = 800;
+  // ===== Sala: dibujo de SketchUp del MB al 60 % (actualizado 24/11), 2000 × 1092 px
+  const RW = 2000, RH = 1092;
+  const VIEW = { x: 230, y: 100, w: 1470, h: 960 };    // encuadre: pila, los dos atriles y las personas (escala)
+  const KEY = 'proto-guano-pile-completed';
+  const LAMP = { x: 1238, y: 688 };                  // cabeza de la linterna del atril 1 (delante de la pila)
+  const RANGE = { x0: 730, y0: 140, x1: 1480, y1: 720 };  // zona a la que puede apuntar: solo la pila (PROVISIONAL)
+  const PXMM = 0.24;                                  // escala estimada del dibujo: px por mm en la pila (PROVISIONAL)
+  const BEAM = { r: 62, soft: 100, detect: 30 };      // radio del haz y del sensor (PROVISIONAL)
+  const READER = { x: 1282, y: 751, w: 64, h: 40 };   // círculo turquesa del atril 1 = lector RFID (SUPUESTO; Montse 25/11: círculo, no rectángulo)
+
+  // ===== Tiempos (ms). Fijados: dwell 0,8 s (= Toolbar, 24/11) e inactividad 50 s (MB 60 %). El resto, PROVISIONALES.
+  const T = { dwell: 800, drain: 3, identA: 1500, identB: 1200, grow: 1400, video: 20000, vtx: [1000, 5900, 8900, 15400], idle: 50000 };   // vtx: cuándo sale cada texto del vídeo (nombre, papel, descripción, dato)
+
+  // ===== Textos (tablas del MB 60 % + Figma)
+  const TX = {
+    attractAr: 'من يعيش هنا؟', attractEn: 'Who lives here?',
+    ctaAr: 'مرّر سوارك<br>أو حرّك المصباح اليدوي', ctaEn: 'Scan your wristband or move the flashlight',
+    langAr: 'اختر لغتك', langEn: 'Select your language', en: 'EN', ar: 'العربية',
+    promptTitle: 'Search the guano pile', promptCta: 'Move the flashlight to look for hidden life.',
+    searchTitle: 'Look for hidden life', searching: 'Searching...',
+    detTitle: 'Life detected!', detSub: 'Hold still to identify it',
+    idTitle: 'Species identified!', video: 'Video',
+    anotherTitle: 'Who else lives here?', anotherSub: 'Keep searching…'
+  };
+  // Especies (fichas 08 del MB 60 %; imágenes del Figma). pos = dónde está su modelo en la pila (PROVISIONAL).
+  const SP = [
+    { name: 'Lesser mealworm', sci: 'Alphitobius diaperinus', role: 'Recycler', sub: 'This beetle helps recycle the guano pile.', desc: 'It feeds on decaying organic matter, fungi and animal waste, breaking them into smaller pieces that can be reused in the cave ecosystem.', img: 'sp1-lesser-mealworm.png', box: [107, 264, 633, 442], pos: [860, 610], n: 25, mm: 6, ratio: .45, col: '#24180f', spread: 14 },
+    { name: 'Cockroach', sci: 'Periplaneta americana', role: 'Scavenger', sub: 'A fast-moving cave scavenger.', desc: 'Cockroaches feed on many kinds of decaying organic material. Sensitive hairs help them detect tiny movements in the air and react quickly to danger.', img: 'sp2-cockroach.png', box: [50, 126, 561, 633], pos: [1185, 545], n: 1, mm: 40, ratio: .42, col: '#5a2c14', spread: 0 },
+    { name: 'Brevicollis Beetle', sci: 'Cheirodes Brevicollis', role: 'Recycler', sub: 'Waste becomes food for this tiny beetle.', desc: 'It feeds on decaying organic material and helps break it into smaller pieces that can be reused in the cave food web.', img: 'sp3-brevicollis-beetle.png', box: [90, 180, 561, 518], pos: [1110, 392], n: 18, mm: 4, ratio: .55, col: '#121212', spread: 11 },
+    { name: 'Giant cellar spider', sci: 'Artema nephilit', role: 'Predator', sub: 'Long legs help this spider sense movement in the dark.', desc: 'It detects vibrations and waits for small cave animals to come within reach.', img: 'sp4-cellar-spider.png', box: [96, 126, 527, 618], pos: [985, 690], n: 5, mm: 10, ratio: .8, col: '#5e4f3f', spread: 24 },
+    { name: 'Yellow fan-fingered gecko', sci: 'Ptyodactylus hasselquistii', role: 'Predator', sub: 'A hunter on the cave walls.', desc: 'Specialized toe pads help this gecko grip steep rock surfaces as it moves through the cave searching for small prey', img: 'sp5-gecko.png', box: [124, 253, 567, 408], pos: [1388, 610], n: 1, mm: 170, draw: 'img' }
+  ];
+
+  const ORDER = [
+    ['idle', '01 · Idle / Attract'],
+    ['lang', '02 · Language selection'],
+    ['prompt', '03 · Flashlight prompt'],
+    ['search', '04 · Searching'],
+    ['detect', '05 · Life detected'],
+    ['ident', '06 · Species identified'],
+    ['ident2', '06 · Species identified (thumbnail)'],
+    ['grow', '07 · Species video (grows)'],
+    ['video', '08 · Species video + information'],
+    ['another', '09 · Who else lives here?']
+  ];
+
+  // ---------- estado
+  const stage = document.getElementById('stage'), hint = document.getElementById('hint');
+  const backBtn = document.getElementById('back'), fwdBtn = document.getElementById('fwd');
+  const rfidBtn = document.getElementById('rfid'), aimBtn = document.getElementById('aim');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  const fresh = () => ({ screen: 'idle', creature: null, found: [], from: 'search', lang: 'en' });
+  let S = fresh();
+  let IDLE = 'off';
+  try { IDLE = localStorage.getItem(KEY + '-idle') === 'on' ? 'on' : 'off'; } catch (e) {}
+  let past = [], future = [], cur = null, paused = false, timers = [], idleTimer = null, current = {}, raf = 0;
+  let beamOn = false;                 // el haz infrarrojo está sobre el sensor del bicho que se está identificando
+  // Variante: qué hace la linterna al detectar (se apaga / cambia de color). La pantalla se ilumina en las dos.
+  // Por defecto la luz BAJA al detectar, para que el visitante mire la pantalla (Montse 25/11)
+  let LAMP_MODE = 'dim';
+  try { const v = localStorage.getItem(KEY + '-lamp2'); if (v === 'off' || v === 'colour') LAMP_MODE = v; } catch (e) {}
+  const DIM = .28;                    // cuánto queda de luz al bajar (PROVISIONAL)
+  const LIT = ['detect', 'ident', 'ident2', 'grow', 'video'];   // pantallas con la pantalla iluminada y la linterna apagada/de color
+
+  // ---------- sonidos (provisionales, generados en el navegador; suenan tras el primer clic o tecla)
+  let AC = null, SOUND = true, chg = null;
+  try { SOUND = localStorage.getItem(KEY + '-sound') !== '0'; } catch (e) {}
+  function audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+  document.addEventListener('pointerdown', audio, true); document.addEventListener('keydown', audio, true);
+  const ready = () => SOUND && AC && AC.state === 'running';
+  // Variante de sonido: «soft» (por defecto, Montse 25/11: más sutil y más leve) o «strong» (los de la v2)
+  let SND = 'soft';
+  try { if (localStorage.getItem(KEY + '-snd') === 'strong') SND = 'strong'; } catch (e) {}
+  function note(f, at, dur, vol, type = 'sine', atk = .012) {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + atk); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g).connect(AC.destination); o.start(at); o.stop(at + dur + .05);
+  }
+  function sndDetect() {
+    if (!ready()) return; const t = AC.currentTime;
+    if (SND === 'soft') { note(660, t, .28, .04, 'sine', .025); return; }          // un «tin» suave y bajo
+    note(880, t, .12, .16); note(1320, t + .09, .18, .14);
+  }
+  function sndDone() {
+    if (!ready()) return; const t = AC.currentTime;
+    if (SND === 'soft') { note(587, t, .5, .035, 'sine', .03); note(880, t + .1, .6, .03, 'sine', .03); return; }   // dos notas suaves
+    [784, 988, 1175, 1568].forEach((f, i) => note(f, t + i * .07, .6 - i * .05, .12, 'triangle'));
+  }
+  function chargeSet(p, up) {
+    if (!ready()) { chargeStop(); return; }
+    const t = AC.currentTime;
+    const soft = SND === 'soft';
+    if (!chg) { const o = AC.createOscillator(), g = AC.createGain(); o.type = soft ? 'sine' : 'triangle'; o.frequency.value = soft ? 300 : 330; g.gain.value = 0.0001; o.connect(g).connect(AC.destination); o.start(); chg = { o, g }; }
+    chg.o.frequency.setTargetAtTime(soft ? 300 + 180 * p : 330 + 520 * p, t, .04);
+    chg.g.gain.setTargetAtTime(p <= 0 ? 0.0001 : soft ? (up ? .012 : .005) : (up ? .06 : .025), t, .06);
+  }
+  function chargeStop() { if (!chg) return; const { o, g } = chg; chg = null; try { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, .03); o.stop(t + .25); } catch (e) {} }
+  const spot = { x: 1110, y: 470 };   // a dónde apunta la linterna (en px del dibujo)
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const auto = (fn, ms) => later(() => { if (!paused) fn(); }, ms);
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); chargeStop(); VID = null; scene.classList.remove('vpaused'); };
+  let VID = null;                     // vídeo en curso: { t, playing, holder }
+  let MIRROR = null;                  // la pantalla del atril en el dibujo (se crea con la sala)
+  function toggleVideo() {
+    if (!VID) return;
+    VID.playing = !VID.playing; scene.classList.toggle('vpaused', !VID.playing);
+    flash(VID.playing ? 'Video playing.' : 'Video paused. Tap the screen again to continue.');
+  }
+
+  // ---------- ayudas de dibujo de la pantalla (px del Figma)
+  const scene = document.createElement('div'); scene.className = 'scene'; stage.appendChild(scene);
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const add = (e, parent = scene) => (parent.appendChild(e), e);
+  const box = (e, x, y, w, h) => { e.style.left = x + 'px'; e.style.top = y + 'px'; if (w != null) e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; return e; };
+  const text = (cls, html, x, y, w, fs, lh, extra) => { const t = add(mk('div', 'abs ' + cls, html)); box(t, x, y, w); t.style.fontSize = fs + 'px'; t.style.lineHeight = lh + 'px'; if (extra) Object.assign(t.style, extra); return t; };
+  const pic = (src, x, y, w, h, cls = '') => { const i = mk('img', 'abs pic ' + cls); i.src = 'img/' + src; i.alt = ''; i.draggable = false; return add(box(i, x, y, w, h)); };
+  const svg = (html, x, y, w, h, cls = '') => { const d = add(mk('div', 'abs ' + cls, html)); return box(d, x, y, w, h); };
+  const ILMI = .79;
+  const BACK_ICON = '<svg viewBox="0 0 51 51" aria-hidden="true" fill="currentColor"><path d="M21.1668 10.0189L6.83704 24.3487C6.68901 24.4965 6.57157 24.6721 6.49144 24.8654C6.41132 25.0587 6.37008 25.2659 6.37008 25.4751C6.37008 25.6844 6.41132 25.8916 6.49144 26.0849C6.57157 26.2781 6.68901 26.4537 6.83704 26.6016L21.1668 40.9314C21.4656 41.2301 21.8708 41.398 22.2933 41.398C22.7158 41.398 23.121 41.2301 23.4197 40.9314C23.7185 40.6326 23.8863 40.2274 23.8863 39.8049C23.8863 39.3824 23.7185 38.9772 23.4197 38.6784L11.8067 27.0673L42.9918 27.0673C43.4141 27.0673 43.819 26.8996 44.1176 26.601C44.4162 26.3024 44.584 25.8974 44.584 25.4751C44.584 25.0529 44.4162 24.6479 44.1176 24.3493C43.819 24.0507 43.4141 23.8829 42.9918 23.8829L11.8067 23.8829L23.4197 12.2719C23.7185 11.9731 23.8863 11.5679 23.8863 11.1454C23.8863 10.7229 23.7185 10.3177 23.4197 10.0189C23.121 9.72015 22.7158 9.55231 22.2933 9.55231C21.8708 9.55231 21.4655 9.72015 21.1668 10.0189Z"/></svg>';   // flecha del Back de Satellite Monitoring (Figma)
+  const RST_SVG = `<div class="rstBtn" id="rstBtn" role="button" tabindex="0" aria-label="Restart"><svg aria-hidden="true" viewBox="0 0 137 107" fill="none" xmlns="http://www.w3.org/2000/svg"> <g opacity="0.9" filter="url(#rstShadow)"> <path d="M0 1.83203H92.2188C114.023 1.83203 131.699 19.508 131.699 41.3124V59.3516C131.699 81.1561 114.023 98.832 92.2188 98.832H0V1.83203Z" fill="#08172D" shape-rendering="crispEdges"/> <path d="M63.905 21.0576C66.9699 20.4526 70.1459 20.7687 73.031 21.9668C75.9161 23.165 78.3823 25.1909 80.1169 27.7891C81.8516 30.3873 82.7776 33.4423 82.7781 36.5664C82.7784 40.7228 81.1414 44.713 78.2224 47.6719C75.3033 50.6307 71.3355 52.321 67.1794 52.377H66.9675V52.376C62.9294 52.3859 59.042 50.8414 56.113 48.0615V48.0605C55.9577 47.9134 55.8323 47.7373 55.7449 47.542C55.6573 47.3462 55.6092 47.1343 55.6033 46.9199C55.5974 46.7057 55.6342 46.4922 55.7107 46.292C55.7872 46.0919 55.9023 45.9086 56.0496 45.7529C56.1969 45.5972 56.3734 45.4713 56.5691 45.3838C56.7647 45.2964 56.9761 45.2482 57.1902 45.2422C57.4045 45.2363 57.6189 45.2731 57.8191 45.3496C58.0192 45.4261 58.2025 45.5413 58.3582 45.6885L58.7 45.999C60.4341 47.5177 62.5562 48.5311 64.8337 48.9238C67.2632 49.3426 69.7628 49.0371 72.0193 48.0439C74.2756 47.0508 76.1892 45.4142 77.5212 43.3398C78.8532 41.2654 79.5453 38.844 79.5095 36.3789C79.4736 33.9138 78.7119 31.5134 77.3201 29.4785C75.9283 27.4437 73.9676 25.8637 71.6833 24.9365C69.3989 24.0094 66.8907 23.7763 64.4744 24.2656C62.0584 24.7551 59.8399 25.9458 58.0964 27.6885L58.0955 27.6875C58.0787 27.7051 58.061 27.7222 58.0427 27.7383L54.4138 31.0664H57.9451C58.3779 31.0665 58.7933 31.2389 59.0994 31.5449C59.4054 31.851 59.5778 32.2664 59.5779 32.6992C59.5779 33.132 59.4053 33.5474 59.0994 33.8535C58.7933 34.1596 58.3779 34.3319 57.9451 34.332H50.2117C49.7787 34.332 49.3635 34.1596 49.0574 33.8535C48.7512 33.5473 48.5789 33.1322 48.5789 32.6992V24.9658C48.5789 24.5329 48.7513 24.1176 49.0574 23.8115C49.3635 23.5056 49.7789 23.333 50.2117 23.333C50.6445 23.3332 51.0599 23.5055 51.366 23.8115C51.672 24.1176 51.8444 24.533 51.8445 24.9658V28.9873L55.8201 25.3564C58.0319 23.1575 60.845 21.6618 63.905 21.0576ZM67.5554 52.0234L67.9226 52.0049C67.9702 52.0019 68.0176 51.9966 68.0652 51.9932C67.8956 52.0054 67.7258 52.017 67.5554 52.0234ZM68.1658 51.9863C68.3351 51.973 68.5042 51.9581 68.6726 51.9395C68.5042 51.9581 68.3351 51.973 68.1658 51.9863ZM71.0417 48.7861C71.1201 48.76 71.1992 48.7357 71.2771 48.708L71.3044 48.6973C71.2173 48.7284 71.1294 48.7569 71.0417 48.7861ZM82.4333 36.5664C82.4334 36.8204 82.4272 37.0737 82.4148 37.3262C82.421 37.2001 82.4263 37.0737 82.4294 36.9473L82.4343 36.5664C82.4343 36.3809 82.4305 36.1957 82.4236 36.0107L82.4333 36.5664ZM58.072 33.9824L58.1814 33.9668C58.1837 33.9664 58.1859 33.9653 58.1882 33.9648C58.1498 33.9722 58.1111 33.9785 58.072 33.9824ZM59.2332 32.6992C59.2332 32.7817 59.2251 32.8635 59.2097 32.9434C59.2171 32.905 59.2234 32.8662 59.2273 32.8271L59.2341 32.6992H59.2332ZM59.0115 31.9766C58.9897 31.9445 58.9668 31.913 58.9421 31.8828L58.9382 31.8789C58.9642 31.9104 58.9887 31.943 59.0115 31.9766ZM51.4998 29.7676L51.5007 29.7666V24.9658H51.4998V29.7676ZM79.8298 27.9805C80.0392 28.2941 80.2365 28.6149 80.4216 28.9414C80.3303 28.7802 80.2367 28.62 80.1394 28.4619L79.8308 27.9805C79.7262 27.8238 79.6175 27.67 79.5076 27.5176C79.6175 27.6699 79.7253 27.8239 79.8298 27.9805ZM58.1755 27.1338C58.0661 27.2356 57.9583 27.3394 57.8523 27.4453H57.8533C57.9591 27.3396 58.0664 27.2356 58.1755 27.1338ZM51.2781 24.2432C51.2563 24.2111 51.2334 24.1796 51.2087 24.1494L51.2048 24.1455C51.2308 24.177 51.2553 24.2096 51.2781 24.2432ZM64.8513 23.8477C64.7026 23.8724 64.5541 23.8987 64.406 23.9287H64.407C64.5547 23.8988 64.703 23.8722 64.8513 23.8477ZM65.8103 23.7236C65.5069 23.7509 65.204 23.7898 64.9021 23.8389C65.0484 23.8152 65.1949 23.794 65.3416 23.7754C65.4976 23.7556 65.6539 23.7387 65.8103 23.7246V23.7236ZM73.9802 22.7842C73.9236 22.7553 73.8664 22.7274 73.8093 22.6992C73.8664 22.7274 73.9236 22.7553 73.9802 22.7842ZM73.5164 22.5586C73.4852 22.544 73.4548 22.528 73.4236 22.5137L73.3689 22.4893C73.4184 22.5118 73.4672 22.5356 73.5164 22.5586Z" fill="#E0F1F3"/> <path d="M27.84 64.748H34.1964C35.4997 64.748 36.6195 64.9431 37.556 65.3333C38.5003 65.7235 39.2261 66.301 39.7333 67.0658C40.2406 67.8306 40.4942 68.771 40.4942 69.8869C40.4942 70.8 40.3382 71.5843 40.026 72.2399C39.7216 72.8876 39.2885 73.43 38.7266 73.867C38.1725 74.2962 37.5209 74.6396 36.7717 74.8971L35.6596 75.4824H30.1344L30.111 72.7432H34.2198C34.8363 72.7432 35.3475 72.634 35.7533 72.4154C36.1591 72.1969 36.4635 71.8926 36.6664 71.5024C36.8771 71.1122 36.9824 70.6595 36.9824 70.1445C36.9824 69.5982 36.881 69.1261 36.6781 68.728C36.4752 68.33 36.1669 68.0257 35.7533 67.815C35.3397 67.6043 34.8207 67.4989 34.1964 67.4989H31.3518V81.792H27.84V64.748ZM37.3687 81.792L33.4823 74.1948L37.1931 74.1714L41.1264 81.6281V81.792H37.3687ZM48.8172 82.0261C47.8339 82.0261 46.9521 81.87 46.1717 81.5579C45.3913 81.2379 44.7279 80.797 44.1816 80.2351C43.6432 79.6732 43.2296 79.0216 42.9408 78.2802C42.6521 77.531 42.5077 76.735 42.5077 75.8921V75.4239C42.5077 74.464 42.6442 73.5861 42.9174 72.79C43.1905 71.994 43.5807 71.3034 44.088 70.7181C44.6031 70.1328 45.2274 69.684 45.961 69.3719C46.6945 69.0519 47.5218 68.8919 48.4426 68.8919C49.3401 68.8919 50.1361 69.0402 50.8307 69.3368C51.5252 69.6333 52.1066 70.0547 52.5749 70.601C53.0509 71.1473 53.4099 71.8028 53.6518 72.5676C53.8938 73.3246 54.0147 74.1675 54.0147 75.0961V76.5009H43.9475V74.2533H50.7019V73.9958C50.7019 73.5275 50.6161 73.11 50.4444 72.7432C50.2805 72.3686 50.0308 72.0721 49.6952 71.8536C49.3596 71.635 48.9304 71.5258 48.4075 71.5258C47.9627 71.5258 47.5803 71.6233 47.2603 71.8184C46.9404 72.0135 46.6789 72.2867 46.476 72.6379C46.2809 72.989 46.1327 73.4027 46.0312 73.8787C45.9376 74.3469 45.8907 74.862 45.8907 75.4239V75.8921C45.8907 76.3994 45.961 76.8676 46.1014 77.2969C46.2497 77.7261 46.4565 78.0968 46.7219 78.4089C46.995 78.7211 47.3228 78.963 47.7052 79.1347C48.0954 79.3064 48.5363 79.3923 49.0279 79.3923C49.6367 79.3923 50.2025 79.2752 50.7253 79.0411C51.256 78.7991 51.7125 78.4363 52.0949 77.9524L53.7338 79.7317C53.4684 80.1141 53.1056 80.4809 52.6451 80.8321C52.1925 81.1833 51.6462 81.472 51.0063 81.6983C50.3663 81.9169 49.6367 82.0261 48.8172 82.0261ZM62.7826 78.2919C62.7826 78.05 62.7123 77.8314 62.5718 77.6363C62.4314 77.4412 62.1699 77.2618 61.7875 77.0979C61.4129 76.9262 60.8706 76.7701 60.1604 76.6296C59.5205 76.4892 58.9235 76.3136 58.3694 76.1029C57.8231 75.8843 57.347 75.6229 56.9412 75.3185C56.5432 75.0142 56.2311 74.6552 56.0047 74.2416C55.7784 73.8202 55.6653 73.3402 55.6653 72.8017C55.6653 72.2711 55.7784 71.7716 56.0047 71.3034C56.2389 70.8351 56.5705 70.4215 56.9998 70.0625C57.4368 69.6957 57.9675 69.4109 58.5918 69.208C59.2239 68.9973 59.9341 68.8919 60.7223 68.8919C61.8227 68.8919 62.7669 69.0675 63.5551 69.4187C64.3512 69.7699 64.9599 70.2537 65.3813 70.8703C65.8105 71.479 66.0251 72.1735 66.0251 72.9539H62.6538C62.6538 72.6262 62.5835 72.3335 62.4431 72.076C62.3104 71.8106 62.0997 71.6038 61.8109 71.4556C61.53 71.2995 61.1632 71.2214 60.7106 71.2214C60.336 71.2214 60.0121 71.2878 59.739 71.4204C59.4658 71.5453 59.2551 71.717 59.1068 71.9355C58.9664 72.1462 58.8961 72.3803 58.8961 72.6379C58.8961 72.833 58.9352 73.0086 59.0132 73.1646C59.099 73.3129 59.2356 73.4495 59.4229 73.5743C59.6102 73.6992 59.8521 73.8163 60.1487 73.9255C60.453 74.027 60.8276 74.1206 61.2725 74.2065C62.1855 74.3938 63.0011 74.6396 63.719 74.944C64.437 75.2405 65.0067 75.6463 65.4281 76.1614C65.8495 76.6686 66.0602 77.3359 66.0602 78.1631C66.0602 78.725 65.9354 79.2401 65.6856 79.7083C65.4359 80.1766 65.0769 80.5863 64.6087 80.9375C64.1404 81.2808 63.5786 81.5501 62.923 81.7452C62.2753 81.9325 61.5456 82.0261 60.734 82.0261C59.5556 82.0261 58.5567 81.8154 57.7372 81.394C56.9256 80.9726 56.3091 80.438 55.8877 79.7903C55.4741 79.1347 55.2673 78.4636 55.2673 77.7768H58.463C58.4786 78.2373 58.5957 78.6079 58.8142 78.8889C59.0405 79.1698 59.3254 79.3727 59.6687 79.4976C60.0199 79.6225 60.3984 79.6849 60.8042 79.6849C61.2413 79.6849 61.6041 79.6264 61.8929 79.5093C62.1816 79.3844 62.4002 79.2206 62.5484 79.0177C62.7045 78.8069 62.7826 78.565 62.7826 78.2919ZM74.4535 69.1261V71.5141H67.0787V69.1261H74.4535ZM68.9048 66.0005H72.2762V77.9758C72.2762 78.3426 72.323 78.6236 72.4166 78.8187C72.5181 79.0138 72.6664 79.1503 72.8615 79.2284C73.0566 79.2986 73.3024 79.3337 73.5989 79.3337C73.8096 79.3337 73.9969 79.3259 74.1608 79.3103C74.3325 79.2869 74.4769 79.2635 74.594 79.2401L74.6057 81.7218C74.3169 81.8154 74.0047 81.8895 73.6692 81.9442C73.3336 81.9988 72.9629 82.0261 72.5571 82.0261C71.8157 82.0261 71.168 81.9052 70.6139 81.6632C70.0676 81.4135 69.6462 81.0155 69.3496 80.4692C69.0531 79.9229 68.9048 79.205 68.9048 78.3153V66.0005ZM83.2096 78.9357V73.2934C83.2096 72.8876 83.1433 72.5403 83.0106 72.2516C82.8779 71.955 82.6711 71.7248 82.3902 71.5609C82.117 71.397 81.7619 71.3151 81.3249 71.3151C80.9503 71.3151 80.6265 71.3814 80.3533 71.5141C80.0802 71.6389 79.8695 71.8223 79.7212 72.0643C79.5729 72.2984 79.4988 72.5754 79.4988 72.8954H76.1274C76.1274 72.3569 76.2523 71.8458 76.502 71.3619C76.7518 70.8781 77.1147 70.4527 77.5907 70.0859C78.0667 69.7114 78.6325 69.4187 79.2881 69.208C79.9514 68.9973 80.6928 68.8919 81.5122 68.8919C82.4955 68.8919 83.3696 69.0558 84.1344 69.3836C84.8992 69.7114 85.5001 70.203 85.9371 70.8585C86.3819 71.5141 86.6044 72.3335 86.6044 73.3168V78.7367C86.6044 79.4313 86.6473 80.001 86.7331 80.4458C86.819 80.8828 86.9438 81.2652 87.1077 81.593V81.792H83.7013C83.5374 81.4486 83.4125 81.0194 83.3267 80.5043C83.2486 79.9815 83.2096 79.4586 83.2096 78.9357ZM83.6544 74.0777L83.6778 75.9858H81.7932C81.3483 75.9858 80.962 76.0365 80.6343 76.138C80.3065 76.2394 80.0373 76.3838 79.8266 76.5711C79.6158 76.7506 79.4598 76.9613 79.3583 77.2032C79.2647 77.4451 79.2178 77.7105 79.2178 77.9992C79.2178 78.288 79.2842 78.5494 79.4168 78.7835C79.5495 79.0099 79.7407 79.1893 79.9904 79.322C80.2402 79.4469 80.5328 79.5093 80.8684 79.5093C81.3756 79.5093 81.8166 79.4079 82.1912 79.205C82.5658 79.0021 82.8545 78.7523 83.0574 78.4558C83.2681 78.1592 83.3774 77.8783 83.3852 77.6129L84.2748 79.0411C84.15 79.361 83.9783 79.6927 83.7598 80.0361C83.5491 80.3795 83.2798 80.7033 82.9521 81.0077C82.6243 81.3042 82.2302 81.5501 81.7698 81.7452C81.3093 81.9325 80.763 82.0261 80.1309 82.0261C79.3271 82.0261 78.5974 81.8661 77.9419 81.5462C77.2941 81.2184 76.7791 80.7697 76.3967 80.2C76.0221 79.6225 75.8348 78.9669 75.8348 78.2334C75.8348 77.57 75.9597 76.9808 76.2094 76.4657C76.4591 75.9507 76.8259 75.5176 77.3098 75.1664C77.8014 74.8074 78.414 74.5381 79.1476 74.3587C79.8812 74.1714 80.7318 74.0777 81.6995 74.0777H83.6544ZM92.5744 71.8887V81.792H89.2031V69.1261H92.3754L92.5744 71.8887ZM96.3906 69.0441L96.3321 72.1696C96.1682 72.1462 95.9692 72.1267 95.7351 72.1111C95.5088 72.0877 95.3019 72.076 95.1146 72.076C94.6386 72.076 94.225 72.1384 93.8738 72.2633C93.5304 72.3803 93.2417 72.5559 93.0076 72.79C92.7812 73.0242 92.6096 73.309 92.4925 73.6446C92.3832 73.9802 92.3208 74.3626 92.3052 74.7918L91.6262 74.5811C91.6262 73.7616 91.7082 73.0086 91.8721 72.3218C92.036 71.6272 92.274 71.0224 92.5861 70.5074C92.9061 69.9923 93.2963 69.5943 93.7567 69.3133C94.2172 69.0324 94.7439 68.8919 95.3371 68.8919C95.5244 68.8919 95.7156 68.9075 95.9107 68.9388C96.1058 68.9622 96.2657 68.9973 96.3906 69.0441ZM104.772 69.1261V71.5141H97.3973V69.1261H104.772ZM99.2235 66.0005H102.595V77.9758C102.595 78.3426 102.642 78.6236 102.735 78.8187C102.837 79.0138 102.985 79.1503 103.18 79.2284C103.375 79.2986 103.621 79.3337 103.918 79.3337C104.128 79.3337 104.316 79.3259 104.479 79.3103C104.651 79.2869 104.796 79.2635 104.913 79.2401L104.924 81.7218C104.636 81.8154 104.323 81.8895 103.988 81.9442C103.652 81.9988 103.282 82.0261 102.876 82.0261C102.134 82.0261 101.487 81.9052 100.933 81.6632C100.386 81.4135 99.9649 81.0155 99.6683 80.4692C99.3717 79.9229 99.2235 79.205 99.2235 78.3153V66.0005Z" fill="#E0F1F3"/> </g> <defs> <filter id="rstShadow" x="-4.57945" y="0.00025171" width="140.858" height="106.159" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"> <feFlood flood-opacity="0" result="BackgroundImageFix"/> <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/> <feMorphology radius="0.91589" operator="erode" in="SourceAlpha" result="effect1_dropShadow_60_2"/> <feOffset dy="2.74767"/> <feGaussianBlur stdDeviation="2.74767"/> <feComposite in2="hardAlpha" operator="out"/> <feColorMatrix type="matrix" values="0 0 0 0 0.109804 0 0 0 0 0.290196 0 0 0 0 0.34902 0 0 0 1 0"/> <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_60_2"/> <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_60_2" result="shape"/> </filter> </defs> </svg></div>`;
+  const flashov = add(mk('div', 'flashov'), stage);   // destello al detectar
+  // Restart en pantalla, como en las últimas piezas (componente «Restart button» del Figma de Montse, el mismo que Toolbar Camera):
+  // pestaña azul noche en el borde izquierdo; vuelve a la attract screen. Se ve en todas las pantallas menos en la attract y la de idioma
+  const RESTART_ON = false;           // Montse 25/11: «quítame el restart por ahora» (se deja preparado, apagado)
+  stage.insertAdjacentHTML('beforeend', RST_SVG);
+  const rstBtn = document.getElementById('rstBtn'); rstBtn.hidden = !RESTART_ON;
+  const doRestart = e => { e.preventDefault(); e.stopPropagation(); paused = false; toIdle(); };
+  rstBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  rstBtn.addEventListener('click', doRestart);
+  rstBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') doRestart(e); });
+  // tocar la pantalla durante el vídeo lo pausa o lo reanuda (Montse 25/11)
+  stage.addEventListener('click', () => { if (S.screen === 'video') toggleVideo(); });
+
+  function wire() {
+    svg(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#dfdfdf"/>` +
+        `<line x1="0" y1="0" x2="${W}" y2="${H}" stroke="#606060" stroke-width="1"/>` +
+        `<line x1="${W}" y1="0" x2="0" y2="${H}" stroke="#606060" stroke-width="1"/></svg>`, 0, 0, W, H);
+  }
+  function ring({ spin = false, dot = false } = {}) {
+    let ticks = '';
+    for (let i = 0; i < 48; i++) ticks += `<rect x="636.5" y="379" width="5" height="8" rx="1.2" fill="#a1a1a1" transform="rotate(${i * 7.5} 639 489)"/>`;
+    const dots = `<rect x="635" y="379" width="8" height="8" rx="4" fill="#eda481"/><rect x="635" y="379" width="8" height="8" rx="4" fill="#eda481" transform="rotate(7.5 639 489)"/>`;
+    return svg(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ticks}<circle cx="640" cy="488" r="94" fill="#cfcfcf"/>` +
+      (spin ? `<g class="spin">${dots}</g>` : dot ? `<rect x="635" y="379" width="8" height="8" rx="4" fill="#eda481"/>` : '') + `</svg>`, 0, 0, W, H);
+  }
+  const MAG = '<svg width="74" height="74" viewBox="0 0 74 74" fill="none"><path d="M69.3172 57.7715L57.598 46.0523L48.5839 42.3281C51.5854 38.06 53.1934 32.9679 53.1875 27.75C53.1875 13.7237 41.7763 2.3125 27.75 2.3125C13.7237 2.3125 2.3125 13.7237 2.3125 27.75C2.3125 41.7763 13.7237 53.1875 27.75 53.1875C33.0133 53.1935 38.1474 51.5577 42.4371 48.508L46.1516 57.4979L57.8703 69.2176C58.6219 69.9692 59.5141 70.5654 60.4961 70.9722C61.4781 71.379 62.5306 71.5884 63.5935 71.5884C64.6564 71.5885 65.7089 71.3792 66.6909 70.9724C67.6729 70.5657 68.5652 69.9695 69.3168 69.218C70.0684 68.4664 70.6647 67.5742 71.0714 66.5922C71.4782 65.6102 71.6876 64.5577 71.6877 63.4948C71.6877 62.4319 71.4784 61.3794 71.0716 60.3974C70.6649 59.4153 70.0688 58.5231 69.3172 57.7715ZM6.9375 27.75C6.9375 16.2742 16.2742 6.9375 27.75 6.9375C39.2258 6.9375 48.5625 16.2742 48.5625 27.75C48.5625 39.2258 39.2258 48.5625 27.75 48.5625C16.2742 48.5625 6.9375 39.2258 6.9375 27.75ZM66.0466 65.9473C65.3955 66.5968 64.5134 66.9615 63.5938 66.9615C62.6741 66.9615 61.792 66.5968 61.1409 65.9473L50.0739 54.8802L46.6204 46.5213L54.9797 49.9747L66.0469 61.0418C66.6963 61.6929 67.061 62.575 67.0609 63.4946C67.0609 64.4142 66.6961 65.2963 66.0466 65.9473Z" fill="white"/></svg>';
+  const BUG = '<svg width="116" height="124" viewBox="0 0 116 124" fill="none"><path d="M48 21L38 4" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M68 21L78 4" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><circle cx="58" cy="31" r="9.5" stroke-width="3" stroke="#0E0E0E"/><ellipse cx="58" cy="76" rx="24.5" ry="34.5" stroke-width="3" stroke="#0E0E0E"/><path d="M58 41V111" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M34 58L10 41" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M32 76H4" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M36 96L12 116" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M82 58L106 41" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M84 76H112" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M80 96L104 116" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/></svg>';
+  const DONE = '<svg width="224" height="224" viewBox="0 0 224 224" fill="none"><circle cx="112" cy="112" r="105.558" stroke-width="12.885" stroke="#838383"/><circle cx="192.283" cy="194.265" r="21.8053" fill="#0E0E0E"/><path d="M183.363 193.274L190.301 200.212" stroke-width="2.57699" stroke-linecap="round" stroke="white"/><path d="M190.301 200.213L202.195 187.328" stroke-width="2.57699" stroke-linecap="round" stroke="white"/></svg>';
+
+  // ---------- pantallas (las mismas que el prototipo de solo pantalla)
+  const SEARCHING = ['search', 'another'];
+  const SCREENS = {
+    idle() {
+      wire();
+      text('ttl1 ar', TX.attractAr, 387, 239, 753, 52.8, 68.6, { textAlign: 'right', fontWeight: 500 });
+      text('ttl1', TX.attractEn, 140, 427, 501, 47.5, 68.6, { textAlign: 'left' });
+      text('ar', TX.ctaAr, 822, 610, 320, 22.5, 34, { textAlign: 'right', fontWeight: 500 });
+      text('', TX.ctaEn, 700, 687, 442, 20.5, 34, { textAlign: 'right', fontWeight: 500, whiteSpace: 'nowrap' });
+      return { phys: ['rfid', 'reader'], hint: '<b>Move the pointer over the pile</b> (grabbing and moving the flashlight) or <b>click the wristband reader</b> next to it (R).' };
+    },
+    lang() {
+      wire();
+      text('ar', TX.langAr, 453, 143, 375, 74, 98, { fontWeight: 600, textAlign: 'center' });
+      text('', TX.langEn, 380, 242, 520, 45, 62, { fontWeight: 600, textAlign: 'center' });
+      const choose = lang => { S.lang = lang; go('search'); };
+      const b1 = add(mk('button', 'abs langbtn focus', `<span style="font:600 ${78.7 * ILMI}px var(--ex)">${TX.en}</span>`)); b1.type = 'button'; b1.setAttribute('aria-label', 'English'); box(b1, 173, 590, 145, 145);
+      const b2 = add(mk('button', 'abs langbtn focus', `<span class="ar" style="font-weight:700;font-size:${38.7 * .95}px">${TX.ar}</span>`)); b2.type = 'button'; b2.setAttribute('aria-label', 'Arabic'); box(b2, 971, 590, 145, 145);
+      b1.addEventListener('click', e => { e.stopPropagation(); paused = false; choose('en'); });
+      b2.addEventListener('click', e => { e.stopPropagation(); paused = false; choose('ar'); });
+      return { hint: 'The touch sensor noticed the flashlight. <b>Tap EN or العربية on the screen</b> (touch is also used to pause the video).' };
+    },
+    prompt() {
+      wire();
+      pic('linterna-prompt.png', 365, 0, 915, 800, 'mult');
+      text('ttl1', TX.promptTitle, 311, 259, 679, 55.1, 71.6);
+      text('lbl', TX.promptCta, 447, 344, 385, 40 * ILMI, 38);
+      return { hint: 'Wristband scanned (language from the wristband). <b>Move the pointer over the pile</b> to move the flashlight.' };
+    },
+    search() {
+      S.from = 'search';
+      wire();
+      text('ttl1', TX.searchTitle, 149, 235, 981, 56.8, 73.8);
+      ring({ spin: true });
+      text('lbl', TX.searching, 447, 324, 385, 40 * ILMI, 28);
+      svg(MAG, 603, 452, 74, 74);
+      return { phys: ['aim'], hint: '<b>Sweep the beam over the pile.</b> Creatures show only in the light, at real size («Show IR sensors» marks them). Found ones can be detected again.' };
+    },
+    detect() {
+      wire();
+      text('ttl1', TX.detTitle, 149, 235, 981, 56.8, 89);
+      ring({ dot: true });
+      text('lbl', TX.detSub, 447, 324, 385, 40 * ILMI, 28);
+      const bug = svg(BUG, 582, 426, 116, 124); bug.style.opacity = .1;
+      sndDetect();
+      if (flashov.animate) flashov.animate([{ opacity: .6 }, { opacity: 0 }], { duration: 500, easing: 'ease-out' });
+      const C = 2 * Math.PI * 106;
+      const arc = svg(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><circle cx="639" cy="489" r="106" fill="none" stroke="#838383" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 639 489)"/></svg>`, 0, 0, W, H);
+      const circ = arc.querySelector('circle');
+      let p = 0, last = performance.now();
+      const step = now => {
+        const dt = now - last; last = now;
+        if (beamOn) p += dt / T.dwell; else p -= dt / (T.dwell / T.drain);
+        p = Math.max(0, Math.min(1, p));
+        circ.setAttribute('stroke-dashoffset', C * (1 - p));
+        bug.style.opacity = .1 + .9 * p;
+        chargeSet(p, beamOn);
+        if (p >= 1) { chargeStop(); sndDone(); go('ident'); return; }
+        if (p <= 0 && !beamOn) { S.creature = null; go(S.from); return; }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+      return { hint: `The infrared beam reached the <b>${SP[S.creature].name}</b>: sound, the screen lights up and the flashlight ${LAMP_MODE === 'dim' ? 'dims' : LAMP_MODE === 'off' ? 'switches off' : 'changes colour'} so the visitor looks at the screen. <b>Keep the beam still</b>: the ring fills in ${T.dwell / 1000} s (rising sound, another sound when complete). Move away and it empties.` };
+    },
+    ident() {
+      if (!S.found.includes(S.creature)) S.found.push(S.creature);
+      wire();
+      text('ttl1', TX.idTitle, 149, 219, 981, 56.8, 89);
+      text('lbl', SP[S.creature].name, 347, 324, 585, 60 * ILMI, 28, { fontWeight: 400, whiteSpace: 'nowrap' });
+      svg(BUG, 582, 426, 116, 124);
+      svg(DONE, 527, 377, 224, 224, 'a-fade');
+      auto(() => go('ident2'), T.identA);
+      return { hint: 'Identified. The flashlight stops searching while the screen shows the creature.' };
+    },
+    ident2() {
+      wire();
+      text('ttl1', TX.idTitle, 149, 219, 981, 56.8, 89);
+      text('lbl', SP[S.creature].name, 347, 324, 585, 60 * ILMI, 28, { fontWeight: 400, whiteSpace: 'nowrap' });
+      pic('thumb-small.png', 587, 438, 102, 102, 'a-fade');
+      svg(DONE, 527, 377, 224, 224);
+      auto(() => go('grow'), T.identB);
+      return { hint: 'The icon becomes the video thumbnail.' };
+    },
+    grow() {
+      wire();
+      text('ttl1', TX.idTitle, 149, 235, 981, 56.8, 89);
+      const th = pic('thumb-big.png', 587, 438, 102, 102);
+      th.style.transition = 'all .7s cubic-bezier(.3,.7,.2,1)';
+      const v = text('', TX.video, 232, 384, 816, 60, 72, { color: '#aeaeae', fontWeight: 500, textAlign: 'center', opacity: 0, transition: 'opacity .5s .4s' });
+      requestAnimationFrame(() => requestAnimationFrame(() => { box(th, 418, 216, 444, 444); v.style.opacity = 1; }));
+      auto(() => go('video'), T.grow);
+      return { hint: 'The thumbnail grows into the video.' };
+    },
+    video() {
+      // El vídeo lleva su propio reloj para poder pausarlo tocando la pantalla (Montse 25/11)
+      const sp = SP[S.creature];
+      const holder = add(mk('div', 'abs'));
+      box(holder, 0, 0, W, H);
+      holder.style.clipPath = 'circle(222px at 640px 438px)';
+      holder.style.transition = 'clip-path .7s cubic-bezier(.3,.7,.2,1)';
+      const put = e => (holder.appendChild(e), e);
+      const bgv = mk('div', 'abs'); box(bgv, 0, 0, W, H);
+      bgv.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#4b4b4b"/><line x1="0" y1="0" x2="${W}" y2="${H}" stroke="#fff" stroke-opacity=".3"/><line x1="${W}" y1="0" x2="0" y2="${H}" stroke="#fff" stroke-opacity=".2"/></svg>`;
+      put(bgv);
+      const vlab = put(mk('div', 'abs', TX.video)); box(vlab, 232, 351, 816); Object.assign(vlab.style, { fontSize: '60px', lineHeight: '72px', color: '#aeaeae', fontWeight: 500, textAlign: 'center', opacity: .2 });
+      const im = put(mk('img', 'abs pic mult a-fade')); im.src = 'img/' + sp.img; im.alt = ''; box(im, ...sp.box);
+      const tr = put(mk('div', 'abs track')); box(tr, 20, 747, 1232, 35);
+      const fl = tr.appendChild(mk('div', 'fill'));
+      fl.style.transition = 'none'; fl.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => { holder.style.clipPath = 'circle(1000px at 640px 438px)'; }));
+      // Textos del vídeo DE UNO EN UNO (Montse 25/11: «que no estén a la vez, que satura mucho»):
+      // nombre + nombre científico → papel → descripción → dato. Tiempos PROVISIONALES (T.vtx)
+      let shown = [];
+      const swap = els => {
+        shown.forEach(e => { e.classList.remove('a-rise'); e.style.opacity = 1; void e.offsetWidth; e.style.transition = 'opacity .4s'; e.style.opacity = 0; });
+        shown = els;
+      };
+      const [t1, t2, t3, t4] = T.vtx;
+      const EV = [
+        [t1, () => { swap([]); const n = put(mk('div', 'abs white a-rise', sp.name)); box(n, 199, 126, 900); Object.assign(n.style, { fontWeight: 700, fontSize: 78 * ILMI + 'px', lineHeight: '60px', letterSpacing: '-.03em', whiteSpace: 'nowrap' }); shown.push(n); }],
+        [t1 + 400, () => { const s = put(mk('div', 'abs white a-rise', sp.sci)); box(s, 199, 188, 700); Object.assign(s.style, { fontWeight: 400, fontSize: 47.2 * ILMI + 'px', lineHeight: '36px', letterSpacing: '-.03em', whiteSpace: 'nowrap' }); shown.push(s); }],
+        [t2 - 400, () => swap([])],
+        [t2, () => { const pl = put(mk('div', 'abs pill a-rise', `<span style="font-weight:400">Role:&nbsp;</span><span style="font-weight:700">${sp.role}</span>`)); box(pl, 769, 570, 344, 73); Object.assign(pl.style, { fontSize: 40 * ILMI + 'px', letterSpacing: '-.03em' }); shown = [pl]; }],
+        [t3 - 400, () => swap([])],
+        [t3, () => { const d = put(mk('div', 'abs white a-rise', sp.desc)); box(d, 695, 91, 492); Object.assign(d.style, { fontWeight: 500, fontSize: 48 * ILMI + 'px', lineHeight: '37px', letterSpacing: '-.03em', textAlign: 'center' }); shown = [d]; }],
+        [t4 - 400, () => swap([])],
+        [t4, () => { const b = put(mk('div', 'abs pill a-rise', sp.sub)); box(b, 60, 507, 344, 156); Object.assign(b.style, { fontWeight: 500, fontSize: 40 * ILMI + 'px', lineHeight: '31px', letterSpacing: '-.03em', padding: '0 26px' }); shown = [b]; }]
+      ];
+      // icono de pausa (PROPUESTA): velo oscuro con ▶ en el centro mientras está en pausa; sin texto
+      const pz = add(mk('div', 'abs vpause', `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#000" fill-opacity=".35"/><circle cx="640" cy="400" r="78" fill="#000" fill-opacity=".45" stroke="#fff" stroke-width="6"/><path d="M618 360 L618 440 L684 400 Z" fill="#fff"/></svg>`));
+      box(pz, 0, 0, W, H);
+      // Back en la pantalla del vídeo (Montse 25/11): sale del vídeo y vuelve a buscar («Who else lives here?»). Pastilla como la de Satellite Monitoring, en grises
+      const bk = add(mk('button', 'abs vback', BACK_ICON + '<span>Back</span>')); bk.type = 'button'; bk.setAttribute('aria-label', 'Back');
+      box(bk, 40, 40, 150, 64);
+      bk.addEventListener('click', e => { e.stopPropagation(); paused = false; S.creature = null; go('another'); });
+      VID = { t: 0, playing: true, holder };
+      let last = performance.now(), k = 0;
+      const step = now => {
+        const dt = Math.min(100, now - last); last = now;
+        if (VID.playing) VID.t += dt;
+        while (k < EV.length && VID.t >= EV[k][0]) EV[k++][1]();
+        fl.style.width = Math.min(100, VID.t / T.video * 100).toFixed(2) + '%';
+        if (VID.t >= T.video) { VID = null; if (!paused) { S.creature = null; go('another'); } return; }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+      return { hint: `Video of the <b>${sp.name}</b> (${S.found.length} of 5 found). The texts come one at a time. <b>Tap the screen</b> to pause it; <b>Back</b> (top left) leaves the video and goes back to searching.` };
+    },
+    another() {
+      S.from = 'another';
+      wire();
+      pic('linterna-another.png', 549, 0, 731, 800, 'mult');
+      text('ttl1', TX.anotherTitle, 436, 258, 387, 40, 52);
+      ring({ spin: true });
+      text('lbl', TX.anotherSub, 447, 324, 385, 40 * ILMI, 28);
+      const left = 5 - S.found.length;
+      return { phys: ['aim'], hint: (left > 0 ? `${left} creature${left > 1 ? 's' : ''} left. ` : '<b>All five found</b> (what happens next is not defined yet). ') + '<b>Sweep the beam</b> to find another one (creatures already found can always be detected again).' };
+    }
+  };
+  const NEXT = {
+    idle: () => go('lang'),
+    lang: () => go('search'),
+    prompt: () => go('search'),
+    search: () => { aimAt(nextCreature()); },
+    detect: () => go('ident'),
+    another: () => { aimAt(nextCreature()); }
+  };
+  const nextOf = id => { if (NEXT[id]) return NEXT[id](); const i = ORDER.findIndex(o => o[0] === id); i < ORDER.length - 1 ? go(ORDER[i + 1][0]) : toIdle(); };
+  function toIdle() { S = fresh(); go('idle'); }
+  const nextCreature = () => { const i = SP.findIndex((_, k) => !S.found.includes(k)); return i < 0 ? 0 : i; };
+
+  // ================= SALA =================
+  const room = document.getElementById('room');
+  room.style.width = RW + 'px'; room.style.height = RH + 'px';
+  // copia del dibujo con el lector RFID pintado como círculo en los dos atriles (el original trae un rectángulo)
+  const IMG = '<img class="draw" src="img/sala-sketchup-60-rfid.jpg" alt="">';
+  const dim = mk('div', 'lay dim'); dim.innerHTML = IMG; room.appendChild(dim);
+  // los dos atriles quedan a media luz (su pantalla los ilumina): se ven la linterna, la pantalla y el lector
+  ['polygon(1050px 734px, 1218px 734px, 1218px 672px, 1258px 672px, 1258px 734px, 1410px 734px, 1410px 1000px, 1050px 1000px)',
+   'polygon(565px 606px, 592px 606px, 600px 650px, 690px 640px, 708px 925px, 628px 925px, 560px 705px)'].forEach(cp => {
+    const d = mk('div', 'lay desk'); d.innerHTML = IMG; d.style.clipPath = cp; room.appendChild(d);
+  });
+  const lit = mk('div', 'lay lit'); lit.innerHTML = IMG; room.appendChild(lit);
+  // Bichos a tamaño real (Montse 25/11), solo visibles dentro de la luz. Escala estimada del dibujo: ~0,24 px por mm
+  // (persona de pie y atril). Tamaños y cantidades del MB 60 % (#267): mealworm 6 mm × 25, escarabajo 4 mm × 18,
+  // araña ~10 mm × 5, geco 17 cm × 1. La cucaracha no tiene dato: ~40 mm (talla típica de P. americana) × 1, PROVISIONAL.
+  // Un sensor IR detrás de cada grupo (respuesta de ICARIA al #267).
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let specks = '';
+  SP.forEach(s => {
+    if (s.draw === 'img') {
+      const w = s.mm * PXMM, b = mk('img', 'bug'); b.src = 'img/' + s.img; b.alt = ''; b.style.width = w + 'px';
+      b.style.left = (s.pos[0] - w / 2) + 'px'; b.style.top = (s.pos[1] - w * .36) + 'px'; lit.appendChild(b); return;
+    }
+    const L = s.mm * PXMM;
+    for (let i = 0; i < s.n; i++) {
+      const a = rnd() * 6.283, d = s.n > 1 ? Math.sqrt(rnd()) * s.spread : 0;
+      const x = s.pos[0] + Math.cos(a) * d, y = s.pos[1] + Math.sin(a) * d * .7, rot = rnd() * 360;
+      specks += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(L / 2).toFixed(2)}" ry="${(L * s.ratio / 2).toFixed(2)}" fill="${s.col}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+    }
+  });
+  const speckLay = mk('div', 'lay'); speckLay.innerHTML = `<svg width="${RW}" height="${RH}" viewBox="0 0 ${RW} ${RH}">${specks}</svg>`; lit.appendChild(speckLay);
+  const coneLay = mk('div', 'lay cone'); room.appendChild(coneLay);
+  const scrGlow = mk('div', 'scrglow'); room.appendChild(scrGlow);     // la pantalla del atril (amarillo) se ilumina al detectar
+  // La pantalla amarilla del atril 1 muestra en directo lo mismo que la pantalla real (Montse 25/11):
+  // copia de la escena que se mantiene al día con un MutationObserver (sin reiniciar animaciones).
+  const mirror = mk('div', 'mirror'); mirror.setAttribute('aria-hidden', 'true'); mirror.inert = true; room.appendChild(mirror); MIRROR = mirror;
+  // el Restart también se ve en la pantalla del atril (copia sin ids)
+  { const r = document.getElementById('rstBtn').cloneNode(true); r.removeAttribute('id'); r.removeAttribute('role'); r.removeAttribute('tabindex'); r.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); mirror.appendChild(r); }
+  const MAP = new WeakMap();
+  const cloneMap = n => { const k = n.cloneNode(true); (function walk(a, b) { MAP.set(a, b); for (let i = 0; i < a.childNodes.length; i++) walk(a.childNodes[i], b.childNodes[i]); })(n, k); return k; };
+  mirror.appendChild(cloneMap(scene));
+  function syncKids(T) {
+    const mT = MAP.get(T); if (!mT) return;
+    const want = [...T.childNodes].map(c => MAP.get(c) || cloneMap(c));
+    [...mT.childNodes].forEach(n => { if (!want.includes(n)) n.remove(); });
+    let ref = null;
+    for (let i = want.length - 1; i >= 0; i--) { const n = want[i]; if (n.parentNode !== mT || n.nextSibling !== ref) mT.insertBefore(n, ref); ref = n; }
+  }
+  new MutationObserver(ms => ms.forEach(m => {
+    if (m.type === 'childList') return syncKids(m.target);
+    const k = MAP.get(m.target); if (!k) return;
+    if (m.type === 'characterData') { k.data = m.target.data; return; }
+    const v = m.target.getAttribute(m.attributeName); v == null ? k.removeAttribute(m.attributeName) : k.setAttribute(m.attributeName, v);
+  })).observe(scene, { subtree: true, childList: true, attributes: true, characterData: true });
+  const beamSvg = mk('div', 'lay'); room.appendChild(beamSvg);
+  const readerBtn = mk('button', 'reader', '<span class="rl">RFID?</span>');
+  readerBtn.type = 'button'; readerBtn.setAttribute('aria-label', 'Wristband reader on the lectern, the turquoise circle (scan)');
+  Object.assign(readerBtn.style, { left: READER.x + 'px', top: READER.y + 'px', width: READER.w + 'px', height: READER.h + 'px' });
+  room.appendChild(readerBtn);
+  const tagScreen = mk('div', 'tag', '10″ screen?'); tagScreen.style.left = '1082px'; tagScreen.style.top = '806px'; room.appendChild(tagScreen);
+  const tagLamp = mk('div', 'tag', 'Station 1 · IA01<br><small>flashlight with touch sensor</small>'); tagLamp.style.left = '1082px'; tagLamp.style.top = '890px'; room.appendChild(tagLamp);
+  const tag2 = mk('div', 'tag', 'Station 2 · IA02<br><small>accessible height · works the same</small>'); tag2.style.left = '250px'; tag2.style.top = '935px'; room.appendChild(tag2);
+  let showSensors = false, touched = false;
+  const lampState = document.getElementById('lampState');
+
+  function drawRoom() {
+    const { x, y } = spot;
+    const m = `radial-gradient(circle at ${x}px ${y}px, #000 0 ${BEAM.r}px, rgba(0,0,0,.55) ${(BEAM.r + BEAM.soft) / 2}px, transparent ${BEAM.soft}px)`;
+    lit.style.webkitMaskImage = m; lit.style.maskImage = m;
+    const onScr = LIT.includes(S.screen), det = S.screen === 'detect';
+    // variante de color: la luz cambia de color al detectar y se apaga cuando la pieza pasa a la pantalla («Species identified!») (Montse 25/11)
+    const dark = onScr && (LAMP_MODE === 'off' || (LAMP_MODE === 'colour' && !det)), low = onScr && LAMP_MODE === 'dim', tint = det && LAMP_MODE === 'colour';
+    const vid = S.screen === 'video';               // durante el vídeo la linterna se apaga del todo (Montse 25/11)
+    const op = vid || dark ? 0 : low ? DIM : 1;
+    lit.style.opacity = op; coneLay.style.opacity = op;
+    lit.classList.toggle('tint', tint);
+    stage.classList.toggle('on', onScr); scrGlow.classList.toggle('on', onScr); mirror.classList.toggle('on', onScr);
+    const lc = tint ? '#9dffcf' : '#fffbe8';
+    // cono de luz visible desde la linterna hasta el punto
+    const dx = x - LAMP.x, dy = y - LAMP.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const p1 = [x + nx * BEAM.r, y + ny * BEAM.r], p2 = [x - nx * BEAM.r, y - ny * BEAM.r];
+    let extra = '';
+    if (showSensors) {
+      extra += `<rect x="${RANGE.x0}" y="${RANGE.y0}" width="${RANGE.x1 - RANGE.x0}" height="${RANGE.y1 - RANGE.y0}" fill="none" stroke="#39b8d8" stroke-width="4" stroke-dasharray="18 14"/>`;
+      extra += `<text x="${RANGE.x0 + 16}" y="${RANGE.y0 + 40}" fill="#39b8d8" font-family="Roboto" font-size="30" font-weight="600">Flashlight range (guano pile only)</text>`;
+      SP.forEach((s, k) => { extra += `<circle cx="${s.pos[0]}" cy="${s.pos[1]}" r="${BEAM.detect}" fill="none" stroke="#ff5a4e" stroke-width="4"/><text x="${s.pos[0]}" y="${s.pos[1] - BEAM.detect - 12}" fill="#ff5a4e" font-family="Roboto" font-size="24" font-weight="600" text-anchor="middle">IR ${k + 1}</text>`; });
+      extra += `<line x1="${LAMP.x}" y1="${LAMP.y}" x2="${x}" y2="${y}" stroke="#ff5a4e" stroke-width="4" stroke-dasharray="10 10"/><circle cx="${x}" cy="${y}" r="10" fill="#ff5a4e"/>`;
+    }
+    coneLay.innerHTML = `<svg width="${RW}" height="${RH}" viewBox="0 0 ${RW} ${RH}"><defs><linearGradient id="cone" gradientUnits="userSpaceOnUse" x1="${LAMP.x}" y1="${LAMP.y}" x2="${x}" y2="${y}"><stop offset="0" stop-color="${lc}" stop-opacity="${tint ? .45 : .34}"/><stop offset="1" stop-color="${lc}" stop-opacity="${tint ? .12 : .08}"/></linearGradient></defs>` +
+      `<polygon points="${LAMP.x},${LAMP.y} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}" fill="url(#cone)"/></svg>`;
+    beamSvg.innerHTML = extra ? `<svg width="${RW}" height="${RH}" viewBox="0 0 ${RW} ${RH}">${extra}</svg>` : '';
+    const searching = SEARCHING.includes(S.screen);
+    lampState.textContent = !touched ? 'Flashlight: waiting for a visitor'
+      : S.screen === 'detect' ? (low ? 'Flashlight: dimmed, look at the screen (the invisible IR beam stays on the creature)' : dark ? 'Flashlight: off (the invisible IR beam stays on the creature)' : 'Flashlight: light changed colour')
+      : vid ? 'Flashlight: off while the video plays'
+      : onScr ? (low ? 'Flashlight: dimmed' : dark ? 'Flashlight: off' : 'Flashlight: coloured light') + ' · not searching (screen shows the creature)'
+      : searching ? 'Flashlight: searching' : 'Flashlight: in use';
+  }
+  const creatureAt = () => SP.findIndex(s => Math.hypot(s.pos[0] - spot.x, s.pos[1] - spot.y) <= BEAM.detect);
+  // El haz infrarrojo comprueba los sensores cada vez que se mueve la linterna
+  function checkBeam() {
+    const k = creatureAt();
+    if (SEARCHING.includes(S.screen) && k >= 0) { S.creature = k; beamOn = true; go('detect'); return; }
+    if (S.screen === 'detect') beamOn = (k === S.creature);
+  }
+  function moveBeam(x, y) {
+    spot.x = Math.max(RANGE.x0, Math.min(RANGE.x1, x));
+    spot.y = Math.max(RANGE.y0, Math.min(RANGE.y1, y));
+    if (!touched) { touched = true; }
+    // primer movimiento = el sensor táctil de debajo de la linterna detecta la mano
+    if (S.screen === 'idle') { paused = false; go('lang'); }
+    else if (S.screen === 'prompt') { paused = false; go('search'); }
+    checkBeam(); drawRoom(); armIdle();
+  }
+  function roomPoint(ev) {
+    const r = room.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) * RW / r.width, y: (ev.clientY - r.top) * RH / r.height };
+  }
+  room.addEventListener('pointermove', ev => { if (ev.target === readerBtn) return; const p = roomPoint(ev); moveBeam(p.x, p.y); });
+  room.addEventListener('pointerdown', ev => { if (ev.target === readerBtn) return; const p = roomPoint(ev); moveBeam(p.x, p.y); });
+  readerBtn.addEventListener('click', ev => { ev.stopPropagation(); rfid(); });
+  function aimAt(k) { const s = SP[k]; touched = true; spot.x = s.pos[0]; spot.y = s.pos[1]; if (S.screen === 'idle') go('lang'); else if (S.screen === 'prompt') go('search'); checkBeam(); drawRoom(); }
+
+  // ---------- controles físicos simulados
+  function rfid() { paused = false; S = fresh(); S.lang = 'wristband'; touched = true; go('prompt'); }
+  function markPhys() {
+    aimBtn.classList.toggle('next', !!(current.phys && current.phys.includes('aim')));
+    rfidBtn.classList.toggle('next', !!(current.phys && current.phys.includes('rfid')));
+    readerBtn.classList.toggle('next', !!(current.phys && current.phys.includes('reader')));
+  }
+  let flashT = 0;
+  function flash(msg) { hint.innerHTML = '<b>' + msg + '</b>'; clearTimeout(flashT); flashT = setTimeout(showHint, 2200); }
+
+  // ---------- inactividad (solo con la variante «on»)
+  function armIdle() {
+    clearTimeout(idleTimer); idleTimer = null;
+    if (IDLE !== 'on' || S.screen === 'idle') return;
+    if (!['lang', 'prompt', 'search', 'another'].includes(S.screen)) return;
+    idleTimer = setTimeout(() => { if (!paused) { touched = false; toIdle(); } }, T.idle);
+  }
+
+  // ---------- navegación y revisión
+  const snap = () => JSON.parse(JSON.stringify(S));
+  function showHint() { hint.innerHTML = (paused ? '<b>Paused</b> (Back / Next, or move the flashlight to continue). ' : '') + (current.hint || ''); }
+  function render() {
+    clearTimers();
+    scene.replaceChildren();
+    if (['detect', 'ident', 'ident2', 'grow', 'video'].includes(S.screen) && S.creature == null) S.creature = nextCreature();
+    if (S.screen !== 'detect') beamOn = false;
+    current = SCREENS[S.screen]() || {};
+    const rOn = RESTART_ON && !['idle', 'lang'].includes(S.screen);
+    stage.classList.toggle('rstOn', rOn); stage.classList.toggle('tapv', S.screen === 'video');
+    if (MIRROR) MIRROR.classList.toggle('rstOn', rOn);
+    showHint(); armIdle(); markPhys(); drawRoom();
+    cur = snap();
+    backBtn.disabled = !past.length;
+  }
+  function go(id) { if (cur) past.push(cur); future = []; S.screen = id; render(); }
+  function back() { if (!past.length) return; paused = true; future.push(cur); S = past.pop(); render(); }
+  function fwd() { paused = true; if (future.length) { past.push(cur); S = future.pop(); render(); } else nextOf(S.screen); }
+  function reset() { S = fresh(); past = []; future = []; cur = null; paused = false; touched = false; spot.x = 1110; spot.y = 470; render(); }
+
+  backBtn.addEventListener('click', back);
+  fwdBtn.addEventListener('click', fwd);
+  document.getElementById('restart').addEventListener('click', reset);
+  rfidBtn.addEventListener('click', rfid);
+  aimBtn.addEventListener('click', () => { paused = false; if (['search', 'another', 'idle', 'prompt', 'lang'].includes(S.screen)) { if (S.screen === 'lang') { flash('Choose a language on the screen first.'); return; } aimAt(nextCreature()); } else flash('The flashlight does not search while the screen shows a creature.'); });
+  const sensorsBtn = document.getElementById('sensors');
+  try { showSensors = localStorage.getItem(KEY + '-sensors') === '1'; } catch (e) {}
+  sensorsBtn.setAttribute('aria-pressed', showSensors);
+  sensorsBtn.addEventListener('click', () => { showSensors = !showSensors; sensorsBtn.setAttribute('aria-pressed', showSensors); try { localStorage.setItem(KEY + '-sensors', showSensors ? '1' : '0'); } catch (e) {} drawRoom(); });
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t.closest && t.closest('select')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); fwd(); }
+    else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) aimBtn.click(); }
+    else if (e.key === 'r' || e.key === 'R') rfid();
+    else if (e.key === 'Escape') closeNotes();
+  });
+
+  const lampSel = document.getElementById('lampMode');
+  lampSel.value = LAMP_MODE;
+  lampSel.addEventListener('change', () => { LAMP_MODE = lampSel.value; try { localStorage.setItem(KEY + '-lamp2', LAMP_MODE); } catch (e) {} lampSel.blur(); drawRoom(); });
+  const sndSel = document.getElementById('sndMode');
+  sndSel.value = SND;
+  sndSel.addEventListener('change', () => { SND = sndSel.value; chargeStop(); try { localStorage.setItem(KEY + '-snd', SND); } catch (e) {} sndSel.blur(); });
+  const soundBtn = document.getElementById('sound');
+  soundBtn.setAttribute('aria-pressed', SOUND);
+  soundBtn.addEventListener('click', () => { SOUND = !SOUND; soundBtn.setAttribute('aria-pressed', SOUND); try { localStorage.setItem(KEY + '-sound', SOUND ? '1' : '0'); } catch (e) {} if (!SOUND) chargeStop(); });
+  const modeSel = document.getElementById('mode');
+  modeSel.value = IDLE;
+  modeSel.addEventListener('change', () => { IDLE = modeSel.value; try { localStorage.setItem(KEY + '-idle', IDLE); } catch (e) {} armIdle(); modeSel.blur(); });
+  const jump = document.getElementById('jump');
+  ORDER.forEach(([id, label]) => { const o = document.createElement('option'); o.value = id; o.textContent = label; jump.appendChild(o); });
+  jump.addEventListener('change', () => { const v = jump.value; jump.value = ''; jump.blur(); if (v) { paused = false; if (v !== 'idle') touched = true; go(v); } });
+
+  // ---------- notas
+  const notes = document.getElementById('notes'), notesBtn = document.getElementById('notesBtn');
+  function openNotes() { notes.hidden = false; notesBtn.setAttribute('aria-expanded', 'true'); }
+  function closeNotes() { notes.hidden = true; notesBtn.setAttribute('aria-expanded', 'false'); }
+  notesBtn.addEventListener('click', e => { e.stopPropagation(); notes.hidden ? openNotes() : closeNotes(); });
+  document.getElementById('notesClose').addEventListener('click', closeNotes);
+  document.addEventListener('pointerdown', e => { if (!notes.hidden && !notes.contains(e.target) && e.target !== notesBtn) closeNotes(); });
+
+  // ---------- escalar sala y pantalla a sus huecos
+  const fitTo = (el, hole, w, h) => () => {
+    const pw = hole.clientWidth, ph = hole.clientHeight;
+    const s = Math.max(0.01, Math.min(pw / w, ph / h));
+    el.style.transform = `translate(${(pw - w * s) / 2}px, ${(ph - h * s) / 2}px) scale(${s})`;
+  };
+  const roomHole = document.getElementById('roomHole'), screenHole = document.getElementById('screenHole');
+  const fitRoom = () => {
+    const pw = roomHole.clientWidth, ph = roomHole.clientHeight, sc = Math.max(0.01, Math.min(pw / VIEW.w, ph / VIEW.h));
+    room.style.transform = `translate(${(pw - VIEW.w * sc) / 2 - VIEW.x * sc}px, ${(ph - VIEW.h * sc) / 2 - VIEW.y * sc}px) scale(${sc})`;
+  };
+  const fitStage = fitTo(stage, screenHole, W + 28, H + 28);
+  const fitStage2 = () => { fitStage(); stage.style.transform = stage.style.transform.replace(/translate\(([-\d.]+)px, ([-\d.]+)px\)/, (m, a, b) => `translate(${+a + 14 * parseFloat(stage.style.transform.match(/scale\(([\d.]+)\)/)[1])}px, ${+b + 14 * parseFloat(stage.style.transform.match(/scale\(([\d.]+)\)/)[1])}px)`); };
+  new ResizeObserver(fitRoom).observe(roomHole); new ResizeObserver(fitStage2).observe(screenHole);
+  fitRoom(); fitStage2();
+
+  const fonts = document.fonts && document.fonts.load
+    ? Promise.all(['500 56px Roboto', '700 32px Roboto', '400 37px Roboto', '500 52px "Noto Sans Arabic"', '600 80px "Noto Sans Arabic"'].map(f => document.fonts.load(f)))
+    : Promise.resolve();
+  fonts.then(render, render);
+})();
+</script>
