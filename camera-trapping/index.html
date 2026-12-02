@@ -68,7 +68,7 @@ h1.t{font-size:56px;font-weight:600;line-height:1.12;letter-spacing:-.5px;text-w
 .att-tri{position:absolute;left:0;top:0;pointer-events:none}
 .att-leo{transform-box:fill-box;transform-origin:35% 30%;animation:attLeo 14s ease-in-out infinite alternate}
 @keyframes attLeo{from{transform:scale(1)}to{transform:scale(1.06) translate(-10px,-6px)}}
-.att-title{position:absolute;left:1180px;top:405px;font:500 90px/90px Inter,sans-serif;color:#fff;letter-spacing:-.5px;margin:0}
+.att-title{position:absolute;left:1050px;top:450px;font:500 80px/92px Inter,sans-serif;color:#fff;letter-spacing:-.5px;margin:0}
 .att-cta{position:absolute;right:128px;top:880px;display:flex;flex-direction:column;align-items:flex-end;gap:0;color:#fff;font:600 40px/46px Inter,sans-serif;white-space:nowrap}
 .att-cta span[lang=ar]{font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif}
 .att-rf{border-color:#fff}
@@ -553,7 +553,7 @@ const R={
   <svg class="att-tri" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"><defs><clipPath id="attClip"><path d="M288.7,237.1 Q300,168 357.4,208.0 L847.6,550.0 Q905,590 839.3,614.0 L253.7,828.0 Q188,852 199.3,782.9 Z"/></clipPath></defs>
    <g clip-path="url(#attClip)"><image class="att-leo" href="${LEO_DRAW}" x="10" y="140" width="1260" height="840" preserveAspectRatio="xMidYMid slice"/></g>
    <path d="M288.7,237.1 Q300,168 357.4,208.0 L847.6,550.0 Q905,590 839.3,614.0 L253.7,828.0 Q188,852 199.3,782.9 Z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></svg>
-  <h1 class="att-title">Leopard,<br>Camera,<br>Action!</h1>
+  <h1 class="att-title">Can you photograph<br>the Arabian leopard?</h1>
   <div class="att-cta"><span>Scan your wristband or tap to start</span><span lang="ar" dir="rtl">امسح سوارك للبدء</span></div>
   <div class="rf att-rf" style="left:1887px;top:866px;width:121px;height:121px;border-width:8px"></div>
   <div class="rf att-rf" style="left:1857px;top:836px;width:181px;height:181px;border-width:6px"></div>
@@ -724,7 +724,7 @@ let idleT;function resetIdle(){clearTimeout(idleT);if(!INACTIVITY||['idle','end'
 
 /* ================= REVIEW BAR ================= */
 function hint(){const h=$('#hint'),s=S.alb?(S.alb.v==='photo'?'photo':'album'):S.screen;const t={
- idle:'Attract (gallery style): darkened landscape, leopard drawing in the triangle, «Leopard, Camera, Action!». <b>Tap the screen</b> to start (or scan the wristband).',
+ idle:'Attract (gallery style): darkened landscape, leopard drawing in the triangle, «Can you photograph the Arabian leopard?». <b>Tap the screen</b> to start (or scan the wristband).',
  intro:'Intro: 3 short story cards over the landscape (6 s each). <b>Tap</b> to go on (left side = back). On the last card, <b>Place your cameras</b>.',
  map:`${S.day===1&&!S.tipSeen?'Tip card before placing. <b>Got it</b> closes it. ':''}Day ${S.day}/${maxDays()}. <b>Tap a spot</b> to place a camera-trap (tap it again to pick it up). A short note says what kind of place it is. <b>Tap a clue at the top</b> to show or hide its evidence on the map (layers can be combined). Then <b>Leave them overnight</b>. The <b>field album</b> is always in the bottom bar: tap it (or one photo) to see the photos bigger.`,
  results:'Morning: the cameras appear closed. <b>Tap each camera</b> to open it; each photo flies into the album bar. Every card says why that animal was there and which leopard clues the spot has or misses. With all open, the strip sums up what was learned and the button for the next night appears. Once the leopard has been recorded, every morning also shows <b>Finish</b>; on the last day it is the only button.',
