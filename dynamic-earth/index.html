@@ -311,12 +311,49 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #attract .scanAr{position:absolute;right:130px;top:904px;font-family:"Noto Sans Arabic","Segoe UI","Geeza Pro",Tahoma,sans-serif;font-size:40px;line-height:56px;font-weight:600;color:#fff;direction:rtl;white-space:nowrap}
 #attract .rf{border-color:#fff}
 @media (prefers-reduced-motion:reduce){#attractBg{animation:none}}
+
+/* ===== v3.6 (02/12): intro 3 secuencial dentro de la tarjeta (el globo queda libre). La línea activa amplía su círculo con la animación; al acabar se encoge y la imagen se queda ===== */
+#ask.seq{top:150px;cursor:pointer}
+#ask.seq .colm{opacity:0}
+#ask.seq .colm.in{opacity:1;animation:askcol .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes askcol{from{opacity:0;transform:translateX(-40px)}}
+#ask.seq .colm b{width:108px;height:108px;overflow:hidden;box-sizing:border-box;border:4px solid #fff;background:#4a4a4a;font-size:0;
+  transition:width .6s cubic-bezier(.5,0,.25,1),height .6s cubic-bezier(.5,0,.25,1)}
+#ask.seq .colm.act b{width:250px;height:250px}
+#ask.seq .colm b svg{width:100%;height:100%;display:block}
+/* el estado base de cada dibujo es el final; las animaciones parten del estado inicial (así, sin movimiento, se ve el final) */
+#ask .w{animation:askfade .6s 1.5s both}
+@keyframes askfade{from{opacity:0}}
+/* 1 · animales vivos en una sola tierra → la tierra se parte y el océano los separa → se convierten en fósiles */
+#ask .ll{animation:askll 1.1s .9s cubic-bezier(.5,0,.3,1) both}
+#ask .lr{animation:asklr 1.1s .9s cubic-bezier(.5,0,.3,1) both}
+@keyframes askll{from{transform:translateX(24px)}}
+@keyframes asklr{from{transform:translateX(-24px)}}
+#ask .live{opacity:0;animation:asklive .7s 2.3s both}
+@keyframes asklive{from{opacity:1}}
+#ask .fos{animation:askfos .7s 2.5s cubic-bezier(.2,.9,.3,1.4) both;transform-box:fill-box;transform-origin:center}
+@keyframes askfos{from{opacity:0;transform:scale(.6)}}
+/* 2 · una cordillera entera se parte y el mar entra en medio */
+#ask .ml{animation:askml 1.2s .9s cubic-bezier(.5,0,.3,1) both}
+#ask .mr{animation:askmr 1.2s .9s cubic-bezier(.5,0,.3,1) both}
+@keyframes askml{from{transform:translateX(22px)}}
+@keyframes askmr{from{transform:translateX(-22px)}}
+#ask .ic1 .w{animation-delay:1.7s}
+/* 3 · Sudamérica y África empiezan unidas y se separan */
+#ask .pl{animation:askpl 1.6s 1s cubic-bezier(.5,0,.3,1) both}
+#ask .pr{animation:askpr 1.6s 1s cubic-bezier(.5,0,.3,1) both}
+@keyframes askpl{from{transform:translate(13px,-2px)}}
+@keyframes askpr{from{transform:translate(-13px,2px)}}
+#ask .ic2 .w{animation-delay:2s}
+#cta{transition:opacity .5s}
+#cta.wait{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#ask.seq .colm,#ask.seq .colm b,#ask.seq .colm b *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.4 of 01/12 (new black-and-white idle screen, English and Arabic), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
+    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.6 of 02/12 (A/B test on intro 3: static text by default, animated version in the A/B selector), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Forward →</button></span>
@@ -332,6 +369,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         <select id="vNames" aria-label="Variants: plate names">
           <option value="off">Plate names · hidden (24/11)</option>
           <option value="on">Plate names · shown (24/11)</option>
+        </select></span>
+      <span class="ctl"><label for="vAsk">A/B · Intro 3</label>
+        <select id="vAsk" aria-label="A/B test: intro 3, animated or static">
+          <option value="static">A · Static, text only (24/11)</option>
+          <option value="seq">B · Animated, one by one (02/12)</option>
         </select></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
       <button id="reset" type="button">Restart</button>
@@ -482,7 +524,7 @@ const $ = id => document.getElementById(id);
 const KEY = 'proto-wr1-406';              // localStorage prefix
 
 // ===== Timings (ms). Copied from prototype v3; none is fixed by a design yet: ALL PROVISIONAL =====
-const T = { introPlates: 6000, introHeat: 10000 /* sin uso desde v2.5 */, heatP1: 7000, heatRot: 2600, heatOpen: 2600, heatZoom: 1600, heatP2: 9000, heatBack: 1000, heatFact: 0.55 /* fracción de heatP2 */, introAsk: 9000, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishPangaea: 3000, finishMsg: 5200, finishRead: 6000,
+const T = { askStart: 900, askHold: 4000, askShrink: 600, askGap: 300 /* v3.6: intro 3 secuencial */, introPlates: 6000, introHeat: 10000 /* sin uso desde v2.5 */, heatP1: 7000, heatRot: 2600, heatOpen: 2600, heatZoom: 1600, heatP2: 9000, heatBack: 1000, heatFact: 0.55 /* fracción de heatP2 */, introAsk: 9000, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishPangaea: 3000, finishMsg: 5200, finishRead: 6000,
   tlAutoplay: 1600, tlSpeed: 20 /* Ma per second */, tlStop: 6000, tlEndToEnd: 12000, compareSpeed: 140 /* Ma per second */, redSeaReturn: 45000, rsReturn: 3000, idleAsk: 30000 /* sin tocar → «Still there?» */, idleReset: 30000 /* sin respuesta → Idle */, toastFit: 2800, toast: 3200, compareHighlight: 4000 };
 
 // ===== Texts (English only for now). Edit here. =====
@@ -551,14 +593,14 @@ const ORDER = [['attract','1 · Idle (wristband or tap)'],['motor','2 · Intro �
 const HINT = {
   attract: '<b>Tap anywhere</b> to start (in the museum, scanning the wristband also works). Idle screen v3.4 (01/12): black and white, the globe inside the triangle, call to action in English and Arabic (Arabic to be validated).',
   motor: 'Intro 1 and 2 of 3: the plates (real boundaries, PB2002; names with the <b>Plate names</b> selector). <b>Tap "What moves them?"</b>, then the heat diagram (the forest splits into two continents, the Earth turns to a ridge between two ocean plates, zoom into its hydrothermal vents; the fun fact appears with the vents): <b>Continue</b>. The globe can be turned on every intro screen.',
-  ask: 'Intro 3 of 3: how scientists know. <b>Tap "Let\'s find evidence"</b>.',
+  ask: 'Intro 3 of 3: how scientists know. A/B test (02/12): A = static text (default), B = each clue opens inside the card with an animated picture (choose it in «A/B · Intro 3»). <b>Tap "Let\'s find evidence"</b>.',
   evid: '<b>Tap the glowing markers on the globe</b> (drag to turn it). Each clue lights up its sites in its colour and opens its card. All 5 are needed; then <b>Rebuild Pangaea</b>. After ' + T.evidHelp/1000 + ' s without a touch the globe turns to a clue not seen yet.',
   puzle: '<b>Drag the glowing piece</b> along the arrow to its outline. 7 moves, one continent at a time: South America, Arabia, North America (with Greenland), Europe, India, Antarctica, Australia. A hand shows the gesture on the first piece, and again after ' + T.puzzleHelp/1000 + ' s without success. At the end it moves on by itself.',
   tiempo: 'Not automatic: <b>drag along the line</b> or <b>tap a milestone</b>. Each milestone shows its image and text in a different place (images and texts provisional). At "Today" the evidence leaves the globe and it turns to the Red Sea: <b>tap the glowing ring or the pill</b> to go to the ending. You can still turn the globe: if the Red Sea is hidden, an arrow on the rim points to it, and after ' + T.rsReturn/1000 + ' s without a touch the globe turns back.',
   redsea: '<b>Tap "Start again"</b>. With no touch it returns to the idle screen after ' + T.redSeaReturn/1000 + ' s (no "Still there?" here).'
 };
-const V = { idle: 'on', tips: 'off', names: 'off' };
-try { V.idle = localStorage.getItem(KEY + '-idle2') === 'off' ? 'off' : 'on'; V.tips = localStorage.getItem(KEY + '-tips') === 'on' ? 'on' : 'off'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; } catch (e) {}
+const V = { idle: 'on', tips: 'off', names: 'off', ask: 'static' };
+try { V.idle = localStorage.getItem(KEY + '-idle2') === 'off' ? 'off' : 'on'; V.tips = localStorage.getItem(KEY + '-tips') === 'on' ? 'on' : 'off'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; V.ask = localStorage.getItem(KEY + '-ask2') === 'seq' ? 'seq' : 'static'; } catch (e) {}
 let paused = false;
 
 // ===== v2.5: diagrama del calor (fase 1, la de siempre) + zoom a la dorsal + fumarola hidrotermal (fase 2). Grises estrictos =====
@@ -1118,7 +1160,7 @@ function intro(n,ms,next){clearTimeout(S.motorT);S.introNext=next;$('introNav').
   S.motorT=setTimeout(()=>{if(!paused&&S.introNext===next){S.introNext=null;next();}},ms);}
 function setSteps(sc){const i={evid:0,puzle:1,tiempo:2,redsea:3}[sc];$('steps').hidden=sc==='attract'||sc==='redsea';[...$('steps').children].forEach((li,j)=>{li.className=i===undefined?'':j<i?'done':j===i?'now':'';});}
 function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.anyT=performance.now();S.stillPreview=false;if(typeof hideStill==='function')hideStill();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
-  ALLH.forEach(id=>$(id).hidden=true);canvas.classList.toggle('dim',false);
+  if(typeof askSeqStop==='function')askSeqStop();ALLH.forEach(id=>$(id).hidden=true);canvas.classList.toggle('dim',false);
   S.hi=null;S.sel=null;S.rotTarget=null;S.auto=false;S.done=false;gA.distTo=5.05;gA.features=false;setPlay(false);ctaFn=null;
   S.boundTo=0;S.redTo=0;S.edgeTo=0;
   setSteps(sc);
@@ -1127,7 +1169,7 @@ function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fro
   if(early){fullPangea(0);S.alive=false;}
   if(sc==='attract'){$('attract').hidden=false;$('attractBg').hidden=false;S.on.clear();S.placed.clear();set(gA,'attract',true);S.auto=true;S.rot=[S.rot[0],8];S.boundTo=0;}
   if(sc==='motor'){set(gA,'intro',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.motorBubble,TX.motorBubbleS);introDots(0);setCta(TX.whatMoves,showHeat);}
-  if(sc==='ask'){$('ask').hidden=false;set(gA,'intro2',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.askTitle,TX.askP);introDots(2);setCta(TX.findEvidence,()=>go('evid'));}
+  if(sc==='ask'){$('ask').hidden=false;set(gA,'intro2',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.askTitle,TX.askP);introDots(2);setCta(TX.findEvidence,()=>go('evid'));askSeq();}
   if(sc==='evid'){$('col').hidden=false;set(gA,'evid',true);gA.features=true;S.placed.clear();renderEv();evidPrompt();S.rotTarget=[-5,-12];}
   if(sc==='puzle'){CLUES.forEach(c=>S.on.add(c.id));S.placed.clear();$('col').hidden=false;set(gA,'evid',true);gA.features=true;S.edgeTo=1;renderEv();setCta(null);S.pieceT=performance.now();S.hand=true;puzzlePrompt();focusPiece(nextPiece());}
   if(sc==='tiempo'){CLUES.forEach(c=>S.on.add(c.id));set(gA,'tl',true);gA.features=true;['tl','tip'].forEach(id=>$(id).hidden=false);msKey=null;setMa(TMAX);S.rotTarget=[5,-15];S.playAt=0;}
@@ -1146,7 +1188,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('s
 const jump=$('jump');ORDER.forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;jump.appendChild(o);});
 {const o=document.createElement('option');o.value='__still';o.textContent='U · Inactivity: "Still there?" (over Step 1)';jump.appendChild(o);}
 jump.addEventListener('change',()=>{const v=jump.value;jump.value='';if(v==='__still'){paused=false;go('evid');S.anyT=performance.now()-T.idleAsk;return;}if(v){paused=false;go(v);}});
-[['vIdle','idle'],['vTips','tips'],['vNames','names']].forEach(([el,k])=>{const s=$(el);s.value=V[k];s.addEventListener('change',()=>{V[k]=s.value;try{localStorage.setItem(KEY+'-'+k+(k==='idle'?'2':''),V[k]);}catch(e){}S.lastTouch=performance.now();S.anyT=performance.now();hideStill();});});
+[['vIdle','idle'],['vTips','tips'],['vNames','names'],['vAsk','ask']].forEach(([el,k])=>{const s=$(el);s.value=V[k];s.addEventListener('change',()=>{V[k]=s.value;try{localStorage.setItem(KEY+'-'+k+(k==='idle'||k==='ask'?'2':''),V[k]);}catch(e){}if(k==='ask'&&S.scene==='ask')go('ask',true);S.lastTouch=performance.now();S.anyT=performance.now();hideStill();});});
 
 // v3.2: inactividad. Cualquier toque reinicia la cuenta; el toque sobre el aviso solo lo cierra (no llega a lo de debajo)
 S.anyT=performance.now();S.stillAt=0;
@@ -1209,6 +1251,49 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
 gB.show=false;gB.rect=Object.assign({},LAY.off);
 const fontsReady=document.fonts&&document.fonts.load?Promise.all(['700 64px Roboto','400 26px Roboto','500 26px Roboto','300 26px Roboto'].map(f=>document.fonts.load(f))):Promise.resolve();
 fontsReady.then(()=>{},()=>{}).then(()=>{go('attract',true);$('back').disabled=true;requestAnimationFrame(frame);});
+
+// ---------- v3.6 (02/12): intro 3 secuencial dentro de la tarjeta ----------
+// Dibujos en grises (el color es solo de las evidencias). viewBox 200 × 200, recortado por el círculo.
+const ASK_OCEAN='<rect x="-10" y="-10" width="220" height="220" fill="#4a4a4a"/>';
+const ASK_WAVE=(x,y)=>`<path class="w" d="M${x-12} ${y}q3 -5 6 0t6 0t6 0t6 0" stroke="#8f8f8f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+const ASK_LIVE=`<g class="live" fill="#5a5a5a" stroke="#5a5a5a" stroke-linecap="round"><ellipse rx="17" ry="6.5" stroke="none"/><ellipse cx="-21" cy="-1" rx="9" ry="3.6" stroke="none"/>
+  <path d="M14 0Q26 -8 32 3" stroke-width="4" fill="none"/><path d="M-9 4l-4 8M-1 5l-3 8M8 5l3 8M13 3l5 7" stroke-width="2.6" fill="none"/></g>`;
+const ASK_FOS=`<g class="fos"><ellipse rx="31" ry="22" fill="#262626"/><path d="M-22 4Q0 -9 22 3" stroke="#e8e8e8" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${[-15,-10,-5,0,5,10,15].map(i=>`<path d="M${i} ${-3+Math.abs(i)/5}v8" stroke="#e8e8e8" stroke-width="2" stroke-linecap="round"/>`).join('')}
+  <path d="M22 3q5 2 6 -3" stroke="#e8e8e8" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="-24" cy="5" rx="5" ry="3" fill="#e8e8e8"/></g>`;
+const ASK_MOUNT=`<path d="M-40 136L-6 84L18 112L46 58L74 106L100 70L128 110L152 62L182 114L206 82L240 136Z" fill="#616161"/>
+  <path d="M46 58L37 75L55 75ZM100 70L92 84L108 84ZM152 62L143 79L161 79ZM-6 84L-13 95L1 95ZM206 82L199 93L213 93Z" fill="#fff"/>
+  <rect x="-40" y="134" width="280" height="24" fill="#3d3d3d"/><rect x="-40" y="158" width="280" height="22" fill="#9a9a9a"/><rect x="-40" y="180" width="280" height="30" fill="#262626"/>`;
+// Sudamérica y África esquemáticas: comparten la costa (golfo de Guinea ↔ saliente de Brasil)
+const ASK_SA='M34 44L27 45L19 44L11 41L4 37L-4 32L-12 30L-19 32L-25 37L-30 45L-29 53L-24 60L-21 68L-22 80L-21 92L-17 104L-11 114L-3 121L1 118L3 108L9 101L18 97L26 90L33 82L37 72L37 62L36 54Z';
+const ASK_AF='M34 44L27 45L19 44L11 41L4 37L0 30L0 22L5 12L13 5L26 2L40 0L45 6L54 8L63 6L67 14L72 25L79 31L87 31L83 39L76 46L71 57L69 68L63 79L56 88L49 93L43 91L40 80L37 72L37 62L36 54Z';
+const ASK_ICON=[
+  `<svg viewBox="0 0 200 200" class="ic0">${ASK_OCEAN}${[45,82,118,155].map(y=>ASK_WAVE(100,y)).join('')}
+    <g transform="translate(-24 0)"><g class="ll"><path d="M-80 -10H97L104 30L94 70L106 110L95 150L103 210H-80Z" fill="#d6d6d6"/><g transform="translate(60 100)">${ASK_LIVE}${ASK_FOS}</g></g></g>
+    <g transform="translate(24 0)"><g class="lr"><path d="M280 -10H97L104 30L94 70L106 110L95 150L103 210H280Z" fill="#c2c2c2"/><g transform="translate(140 100) scale(-1 1)">${ASK_LIVE}${ASK_FOS}</g></g></g></svg>`,
+  `<svg viewBox="0 0 200 200" class="ic1"><defs><clipPath id="askCL"><path d="M-80 0H104L96 210H-80Z"/></clipPath><clipPath id="askCR"><path d="M280 0H104L96 210H280Z"/></clipPath></defs>
+    <rect x="-10" y="-10" width="220" height="220" fill="#ededed"/><rect x="60" y="130" width="80" height="80" fill="#4a4a4a"/>${[148,168,188].map(y=>ASK_WAVE(100,y)).join('')}
+    <g transform="translate(-22 0)"><g class="ml"><g clip-path="url(#askCL)">${ASK_MOUNT}</g></g></g><g transform="translate(22 0)"><g class="mr"><g clip-path="url(#askCR)">${ASK_MOUNT}</g></g></g></svg>`,
+  `<svg viewBox="0 0 200 200" class="ic2">${ASK_OCEAN}<g transform="translate(64 26) scale(1.25)">
+    <g transform="translate(-13 2)"><g class="pl"><path d="${ASK_SA}" fill="#d6d6d6" stroke="#d6d6d6" stroke-width="1.5" stroke-linejoin="round"/></g></g>
+    <g transform="translate(13 -2)"><g class="pr"><path d="${ASK_AF}" fill="#b4b4b4" stroke="#b4b4b4" stroke-width="1.5" stroke-linejoin="round"/></g></g></g>
+    ${[[103,96],[108,122],[112,148]].map(p=>ASK_WAVE(p[0],p[1])).join('')}</svg>`];
+const askCols=()=>[...document.querySelectorAll('#ask .colm')];
+function askSeqStop(){(S.askT||[]).forEach(clearTimeout);S.askT=[];S.askAct=-1;$('cta').classList.remove('wait');}
+function askSeq(){askSeqStop();const seq=V.ask!=='static',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('ask').classList.toggle('seq',seq);askCols().forEach((c,i)=>{c.classList.remove('in','act');c.querySelector('b').innerHTML=seq?(rm?ASK_ICON[i]:''):String(i+1);});S.askI=0;
+  if(!seq){S.askI=3;return;}
+  if(rm){askCols().forEach(c=>c.classList.add('in'));S.askI=3;return;}
+  $('cta').classList.add('wait');S.askT.push(setTimeout(askNext,T.askStart));}
+function askNext(){if(S.scene!=='ask'||S.askI>2)return;const i=S.askI,c=askCols()[i];
+  c.querySelector('b').innerHTML=ASK_ICON[i];c.classList.add('in','act');S.askAct=i;if(i===2)$('cta').classList.remove('wait');
+  S.askI=i+1;S.askT.push(setTimeout(()=>askShrink(false),T.askHold));}
+function askShrink(fast){const i=S.askAct;if(i<0)return;S.askT.forEach(clearTimeout);S.askT=[];S.askAct=-1;askCols()[i].classList.remove('act');
+  if(S.askI<3)S.askT.push(setTimeout(askNext,fast?150:T.askShrink+T.askGap));}
+// tocar la tarjeta adelanta: la línea abierta se recoge ya y entra la siguiente
+function askTap(){if(S.scene!=='ask'||!$('ask').classList.contains('seq'))return;
+  if(S.askAct>=0)askShrink(true);else if(S.askI<3){S.askT.forEach(clearTimeout);S.askT=[];askNext();}}
+$('ask').addEventListener('click',askTap);
 window.__DE={S,go,gA,gB,place,setPf,tapEv,setMa,nextPiece};
 })();
 
