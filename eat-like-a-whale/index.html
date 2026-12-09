@@ -203,7 +203,7 @@ body[data-view="sim"] .ctx3 { display: block; }
 /* inicio del juego */
 .gs-wrap { inset: 0; z-index: 6; pointer-events: none; transition: opacity .45s; } .gs-wrap.out { opacity: 0; }
 .gs-wrap::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.78); }   /* Figma v3: 78 % */
-.gs-arrow { position: absolute; left: 946px; top: 120px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 22px solid #111; animation: gsUp 1.2s ease-in-out infinite; }
+.gs-arrow { position: absolute; left: 946px; top: 100px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 22px solid #111; animation: gsUp 1.2s ease-in-out infinite; }
 @keyframes gsUp { 50% { transform: translateY(-8px) } }
 .gs-start { position: absolute; left: 0; width: 1920px; top: 152px; text-align: center; font-weight: 700; font-size: 44px; color: #111; }
 .gs-kc { position: absolute; left: 0; width: 1920px; top: 214px; text-align: center; font-size: 32px; color: #111; text-shadow: 0 0 8px #fff, 0 0 16px #fff; }
@@ -220,7 +220,8 @@ body[data-view="sim"] .ctx3 { display: block; }
 .skip-btn { left: 1520px; top: 948px; width: 336px; height: 72px; box-sizing: border-box; border-radius: 36px; background: #fff; border: 3px solid #222; font: 600 30px var(--ex); color: #111; cursor: pointer; z-index: 4; box-shadow: 0 6px 20px rgba(0,0,0,.12); transition: opacity .4s; }   /* Montse 09/12: «Saltar tutorial» al volver a jugar */
 .skip-btn.out { opacity: 0; pointer-events: none; }
 .gs-tap2 { position: absolute; left: 50%; top: 330px; transform: translateX(-50%); white-space: nowrap; box-sizing: border-box; padding: 18px 40px; border-radius: 44px; background: #fff; border: 3px solid #222; font-weight: 600; font-size: 36px; color: #111; box-shadow: 0 6px 24px rgba(0,0,0,.12); }   /* Montse 09/12: «Tap to start» más visible */
-.gs-wrap.b .gs-tap2 { animation: tapP 1.6s ease-in-out infinite; } @keyframes tapP { 50% { transform: translateX(-50%) scale(1.05); } }
+.gs-wrap.b .gs-tap2 { animation: tapP 1.6s ease-in-out infinite; }
+.gs-tap2 { display: none; }   /* Montse 09/12: sin «Toca para empezar» en la barra de energía; el juego arranca solo a los 6 s */ @keyframes tapP { 50% { transform: translateX(-50%) scale(1.05); } }
 .ebar.gs-hi { z-index: 7; box-shadow: 0 0 0 5px #fff, 0 0 0 9px #111; animation: gsHi 1.2s ease-in-out infinite; } @keyframes gsHi { 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 9px rgba(17,17,17,.35) } }
 .ebar-l { z-index: 7; position: absolute; }
 /* indicadores de la intro */
@@ -335,43 +336,66 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 .su2-ln { border-left: 1px dashed #000; }
 
 @media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; transition: none !important; } }
+
+/* ===== Montse 09/12 · HUD con el diseño del Figma «11 · Partida» (6032:1429) ===== */
+/* texto «Energía» dentro de la barra (Figma 6033:1489: Roboto Medium 30, blanco, centrado en x 778) */
+.ebar-t { left: -182px; top: 42px; width: 1920px; line-height: 38px; text-align: center; font-weight: 500; font-size: 30px; color: #fff; z-index: 4; pointer-events: none; text-shadow: 0 0 6px rgba(160,60,40,.45); }
+.ebar-l { display: none; }   /* el diseño no lleva rótulo encima de la barra */
+.ebar { left: 690px; top: 40px; width: 554px; height: 47px; border-radius: 25.2px; overflow: visible; }
+.ebar i { border-radius: 25.2px; background-size: 554px 100%; }
+.o2-l { left: -22px; top: 131px; font-weight: 700; }
+.o2 { left: 30px; top: 178px; }
+.dep-l { display: none; }   /* sin rótulo «Profundidad», como en el diseño */
+.dep { left: 1866px; top: 292px; }
+.dep-t b { display: block; position: absolute; left: 47px; top: 50%; width: 14px; height: 1px; margin-top: 3px; background: #000; }
+.dep-m { left: 1723px; }
+.pz-btn { left: 1804px !important; top: 906px !important; }
+.fb { font-weight: 700; }
+.rs-btn { left: 0; top: 835px; width: 137px; height: 107px; border: 0; background: none; padding: 0; cursor: pointer; z-index: 4; transition: opacity .35s; }   /* misma posición que en las demás piezas */
+.rs-btn svg { display: block; width: 100%; height: 100%; } .rs-btn.hid { opacity: 0; pointer-events: none; }
+.pz-btn:focus-visible { outline: 3px solid #39B8D8; outline-offset: 3px; } .rs-btn:focus-visible { outline: 3px solid #111; outline-offset: 2px; border-radius: 0 40px 40px 0; }
+/* microinteracción al comer: más grande cuanto más denso el krill */
+.gn { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; font-weight: 800; color: #111; white-space: nowrap; text-shadow: 0 0 10px #fff, 0 0 18px #fff, 0 2px 0 #fff; will-change: transform, opacity; }
+.gn-dot { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; border-radius: 50%; background: #e8664f; will-change: transform, opacity; }
+.gn-ring { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; border-radius: 50%; border: 4px solid #ffb36b; will-change: transform, opacity; }
+.ebar .gn-shine { position: absolute; inset: 0; border-radius: 25.2px; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.85) 50%, transparent 70%) no-repeat; background-size: 40% 100%; }
 </style>
 
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Come como una ballena · Juego interactivo</strong><span>WR1-302-IA01 · v2 · español e inglés (variable «Idioma») · prototipo del texto del MB 90 % + pantallas del taller WR1 60 % · baja fidelidad, grises · 09/12/2026</span></div>
+    <div class="ttl"><strong>Eat Like a Whale · Interactive game</strong><span>WR1-302-IA01 · v2 · Spanish and English («Language» variable) · prototype from the 90% MB text + WR1 60% workshop screens · low fidelity, greys · 09/12/2026</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
-      <span class="ctl"><button id="back" type="button" aria-label="Paso anterior">← Atrás</button><button id="fwd" type="button" aria-label="Paso siguiente">Siguiente →</button></span>
-      <button id="wrist" class="phys" type="button" title="Simula pasar la pulsera RFID por el lector (tecla W). Empieza el juego desde el reposo.">Pulsera (W)</button>
-      <span class="ctl"><label for="lang">Idioma</label><select id="lang" aria-label="Idioma de la pantalla">
-          <option value="es" title="Textos de la pantalla en español (traducción nuestra).">ES</option>
-          <option value="en" title="Textos de la pantalla en inglés: los del MB 90 % y del taller; los nuevos de hoy, traducción provisional nuestra.">EN</option>
+      <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Next →</button></span>
+      <button id="wrist" class="phys" type="button" title="Simulates tapping the RFID wristband on the reader (W key). Starts the game from the attract screen.">Wristband (W)</button>
+      <span class="ctl"><label for="lang">Language</label><select id="lang" aria-label="Screen language">
+          <option value="es" title="Screen texts in Spanish (our translation).">ES</option>
+          <option value="en" title="Screen texts in English: those from the 90% MB and the workshop; today's new ones are our provisional translation.">EN</option>
         </select></span>
-      <span class="ctl"><label for="view">Vista</label><select id="view" aria-label="Vista">
-          <option value="sim" title="La pantalla con su contexto al lado, en 3D: mostrador, isla, un niño (8 años, 1,28 m) y un adulto (1,75 m) a escala, sacados de los planos EXD-526203 y EXD-426210. La pantalla del 3D copia la real en directo. Arrastra para girar, rueda para acercar.">Simulación</option>
-          <option value="screen" title="Solo la táctil de 32&quot; a 1920 × 1080.">Pantalla</option>
+      <span class="ctl"><label for="view">View</label><select id="view" aria-label="View">
+          <option value="sim" title="The screen in its 3D context: counter, island, a child (8 years, 1.28 m) and an adult (1.75 m) to scale, from drawings EXD-526203 and EXD-426210. The 3D screen mirrors the real one live. Drag to rotate, scroll to zoom.">Simulation</option>
+          <option value="screen" title="Only the 32&quot; touchscreen at 1920 × 1080.">Screen</option>
         </select></span>
       <span class="ctl"><label for="room">Room</label><select id="room" aria-label="Room">
-          <option value="on" title="En Simulación, añade el plano de la sala (EXD-426210) como minimapa en la esquina del 3D.">Sí</option>
-          <option value="off" title="Oculta el plano de la sala.">No</option>
+          <option value="on" title="In Simulation, adds the room plan (EXD-426210) as a minimap in the corner of the 3D view.">Yes</option>
+          <option value="off" title="Hides the room plan.">No</option>
         </select></span>
-      <span class="ctl"><label for="pract">Práctica</label><select id="pract" aria-label="Práctica «Probemos»">
-          <option value="off" title="Montse 09/12: quitada por ahora. La intro acaba en «Ahora te toca a ti» y pasa al juego.">No</option>
-          <option value="on" title="Versión guardada: tras la intro, «Probemos» (embestir krill grande y pequeño, y oxígeno arrastrando) y luego el juego.">Sí («Probemos»)</option>
+      <span class="ctl"><label for="pract">Practice</label><select id="pract" aria-label="«Let's try» practice">
+          <option value="off" title="Removed for now (Montse, 09/12). The intro ends on «Now it’s your turn» and goes to the game.">No</option>
+          <option value="on" title="Saved version: after the intro, «Let's try» (lunge at big and small krill, and oxygen by dragging), then the game.">Yes («Let's try»)</option>
         </select></span>
-      <span class="ctl"><label for="tilt">Inclinación</label><select id="tilt" aria-label="Inclinación">
-          <option value="gentle" title="Provisional (Montse, 04/12: «se pone de cabeza muy fácilmente»): la ballena se inclina como mucho 25° arriba o abajo; para el máximo hay que arrastrar 260 px desde el primer toque.">±25°</option>
-          <option value="mb" title="MB 90 % (diap. 5): la ballena puede girar arriba o abajo en un rango de 180° hacia delante (±90°).">±90° (MB)</option>
+      <span class="ctl"><label for="tilt">Tilt</label><select id="tilt" aria-label="Tilt">
+          <option value="gentle" title="Provisional (Montse, 04/12: it flipped too easily): the whale tilts at most 25° up or down; reaching the maximum takes a 260 px drag from the first touch.">±25°</option>
+          <option value="mb" title="90% MB (slide 5): the whale can turn up or down across a 180° forward range (±90°).">±90° (MB)</option>
         </select></span>
-      <span class="ctl"><label for="swim">Gasto al nadar</label><select id="swim" aria-label="Gasto al nadar">
-          <option value="off" title="Solo gastan energía las embestidas, como en la tabla del MB 90 %. Con 4 enjambres grandes se llena la barra (victoria).">Apagado</option>
-          <option value="low" title="Provisional: nadar también gasta 1 punto cada 20 s (respuesta del taller al #99: la barra baja al nadar y al embestir). Con los valores del MB ya no se puede ganar.">1 pt / 20 s</option>
-          <option value="high" title="Provisional (propuesta UX de ICARIA, 04/12): nadar gasta 1 punto cada 10 s. Con los valores del MB ya no se puede ganar.">1 pt / 10 s</option>
-        </select><span class="note" title="El gasto al nadar está apagado a propósito (Montse, 04/12/2026). La respuesta del taller al #99 dice que la barra también baja al nadar, pero con la tabla del MB 90 % la partida perfecta (4 enjambres grandes) llena la barra justo: con cualquier gasto al nadar nunca se gana. Antes de activarlo hay que reequilibrar los enjambres, la energía inicial o el máximo.">⚠ Apagado: con gasto al nadar nadie puede ganar</span></span>
-      <span class="ctl"><label for="jump">Ir a</label><select id="jump"><option value="">Pantalla…</option></select></span>
-      <button id="restart" type="button">Reiniciar</button>
-      <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Comentarios del cliente<span class="cp-badge" id="cbadge">0</span></button>
+      <span class="ctl"><label for="swim">Swim cost</label><select id="swim" aria-label="Swim cost">
+          <option value="off" title="Only lunges cost energy, as in the 90% MB table. Four big swarms fill the bar (win).">Off</option>
+          <option value="low" title="Provisional: swimming also costs 1 point every 20 s (workshop reply to #99: the bar drops when swimming and lunging). With the MB values the game can no longer be won.">1 pt / 20 s</option>
+          <option value="high" title="Provisional (ICARIA UX proposal, 04/12): swimming costs 1 point every 10 s. With the MB values the game can no longer be won.">1 pt / 10 s</option>
+        </select><span class="note" title="Swim cost is off on purpose (Montse, 04/12/2026). The workshop reply to #99 says the bar also drops while swimming, but with the 90% MB table a perfect game (4 big swarms) fills the bar exactly: with any swim cost nobody can win. Rebalance swarms, starting energy or maximum before turning it on.">⚠ Off: with swim cost nobody can win</span></span>
+      <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
+      <button id="restart" type="button">Restart</button>
+      <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Client comments<span class="cp-badge" id="cbadge">0</span></button>
       <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/eat-like-a-whale/" target="_blank" rel="noopener" title="Same prototype on the team web (GitHub Pages), for people without Claude">GitHub ↗</a>
     </div>
   </header>
@@ -463,17 +487,17 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
   const LOC = LANG === 'en' ? 'en-GB' : 'es-ES'; document.documentElement.lang = LANG;
 
   const ORDER = [
-    ['1', '1 · Reposo'],
-    ['2', '2 · Intro · 1 Memoria y termómetro'],
-    ['2.2', '2 · Intro · 2 Krill abundante'],
-    ['2.3', '2 · Intro · 3 Krill denso: embestir'],
-    ['2.4', '2 · Intro · 4 Oxígeno'],
-    ['2.5', '2 · Intro · 5 Ahora te toca a ti'],
-    ['2b', '2 · Probemos (práctica)'],
-    ['3', '3 · Juego'],
-    ['4', '4 · Resumen']
+    ['1', '1 · Attract'],
+    ['2', '2 · Intro · 1 Memory and thermometer'],
+    ['2.2', '2 · Intro · 2 Abundant krill'],
+    ['2.3', '2 · Intro · 3 Dense krill: lunge'],
+    ['2.4', '2 · Intro · 4 Oxygen'],
+    ['2.5', '2 · Intro · 5 Now it’s your turn'],
+    ['2b', '2 · Let’s try (practice)'],
+    ['3', '3 · Game'],
+    ['4', '4 · Summary']
   ];
-  const JUMP_EXTRA = [['4a', '4 · Resumen · ejemplo flojo'], ['4b', '4 · Resumen · ejemplo de victoria']];
+  const JUMP_EXTRA = [['4a', '4 · Summary · low example'], ['4b', '4 · Summary · win example']];
   const SAMPLE = {
     low:  { spent: 5 * P.COST, gained: P.GAIN.S * 2 + P.GAIN.N + P.GAIN.L, final: 0, reason: 'empty', lunges: 5 },
     high: { spent: 4 * P.COST, gained: 4 * P.GAIN.L, final: P.MAX, reason: 'full', lunges: 4 }
@@ -662,7 +686,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       function step2(keep) {   // keep: viene seguido del bocadillo y el texto ya está puesto
         tell(HT.h2); if (!keep) { say(''); lt(() => say(TX.st.s2), 1500); }   // el texto sale abajo cuando la ballena ya ha subido
         mv(wh, 560, 340, 2000, -4);
-        lt(() => { world.style.transform = `translateX(${-W}px)`; mv(wh, 620, 290, 3600, 2); }, 900);   // Montse 09/12: nada hacia el krill que llega, para encontrarlo y abrir la boca   // texto s2 abajo (y 705): la ballena va por encima
+        lt(() => { mv(wh, 620, 290, 3600, 2); }, 900);   // Montse 09/12: sin el acelerón del fondo (el plano ya no se desplaza)   // Montse 09/12: nada hacia el krill que llega, para encontrarlo y abrir la boca   // texto s2 abajo (y 705): la ballena va por encima
         // el krill entra por la derecha y pasa junto a la ballena, que sigue nadando
         lt(() => { stream.classList.add('go'); swarmGo(); }, 300);
         // Montse 09/12: abre la boca ella sola solo cuando el krill le llega a la boca; la cierra cuando lo deja atrás
@@ -694,19 +718,42 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
         // Montse 09/12: quitado el texto de abajo «Así que tiene que seleccionar…» (s3b)
         lt(() => { say(TX.st.s4b); mv(wh, 320, 454, 1400); at(kL, 1311, 288); kL.classList.add('hi'); }, 8600 + D2);
         lt(() => say(''), 8600 + D2 + 6500);   // Montse 09/12: se lee el texto, se va, y luego sale «Toca la ballena para embestir»
-        lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 508, 759); touch(wh, 848, 639, () => { hideTip(); kL.classList.remove('hi'); lunge(320, 454, 600, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
-          lt(() => cap2.classList.remove('on'), 1300);
-          paused = false; auto(() => adv('2.4', step5), 2100 * SP); }); }, 8600 + D2 + 7400);
+        // Montse 09/12: se puede tocar la ballena para embestir; si no la tocan en ~4 s, embiste sola
+        lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 508, 759); let done = false;
+          const eat = () => { if (done) return; done = true; wh.classList.remove('st-touch'); hand.classList.remove('on'); hideTip(); kL.classList.remove('hi'); lunge(320, 454, 600, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
+            lt(() => cap2.classList.remove('on'), 1300);
+            paused = false; auto(() => adv('2.4', step5), 2100 * SP); };
+          touch(wh, 848, 639, eat); later(eat, 4000); }, 8600 + D2 + 7400);
       }
       function step5() {
         tell(HT.h5o); say(''); ieb.classList.remove('on'); mv(wh, 540, 630, 1100, 8);   // baja primero para dejar sitio al texto (arriba a la izq.)
         lt(() => say(TX.st.s5 || TX.o2.s5), 1800);
-        const ui = o2ui(); scene.querySelectorAll('.o2-l, .o2, .dep-l, .dep, .dep-m').forEach(e => e.classList.add('a-fade'));
+        const ui0 = o2ui(); scene.querySelectorAll('.o2-l, .o2, .dep-l, .dep, .dep-m').forEach(e => e.classList.add('a-fade'));
+        // Montse 09/12: se puede arrastrar la ballena arriba y abajo y ver cómo cambian el oxígeno y la profundidad; si no la tocan, baja y sube sola
+        let manual = false, o2v = .85;
+        const ui = { set: (o, f) => { if (manual) return; o2v = o; ui0.set(o, f); } };
+        lt(() => { if (!manual) showTip(TX.tips.drag, 300, 540); }, 2600);
+        lt(() => { if (!manual) hideTip(); }, 9400 + D2);
+        wh.addEventListener('click', ev => { if (S.screen === '2.4') ev.stopPropagation(); });   // arrastrar no cuenta como tocar la pantalla
+        wh.addEventListener('pointerdown', ev => {
+          if (S.screen !== '2.4') return; ev.stopPropagation(); ev.preventDefault();
+          const sr = scene.getBoundingClientRect(), k = sr.width / W, sy = e => (e.clientY - sr.top) / k;
+          const off = sy(ev) - WY; wh.setPointerCapture(ev.pointerId);
+          if (!manual) { manual = true; hideTip(); let last = performance.now();
+            const loop = () => { if (S.screen !== '2.4') return; const now = performance.now(), dt = (now - last) / 1000; last = now;
+              const f = Math.max(0, Math.min(1, (WY - 110) / 560));
+              o2v = f < .06 ? Math.min(1, o2v + .4 * dt) : Math.max(0, o2v - (.02 + .1 * f) * dt);   // más hondo, se gasta antes; en la superficie respira
+              ui0.set(o2v, f); later(loop, 50); };
+            loop(); }
+          const moveTo = e => { const y = Math.max(110, Math.min(670, sy(e) - off)); const r = Math.max(-16, Math.min(16, (y - WY) * .6)); mv(wh, WX, y, 140, r); };
+          const mvH = e => moveTo(e), upH = () => { wh.removeEventListener('pointermove', mvH); wh.removeEventListener('pointerup', upH); wh.removeEventListener('pointercancel', upH); mv(wh, WX, WY, 400, 0); };
+          wh.addEventListener('pointermove', mvH); wh.addEventListener('pointerup', upH); wh.addEventListener('pointercancel', upH);
+        });
         const tween = (ms, fn) => { const n = Math.round(ms / 50); for (let i = 0; i <= n; i++) lt(() => fn(i / n), i * 50); };
         const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         ui.set(.85, .34);
-        lt(() => { mv(wh, 540, 640, 8300 + D2, 12); tween(8300 + D2, t => { const e = ease(t); ui.set(.85 - .65 * e, .34 + .6 * e); }); }, 600);
-        lt(() => { say(''); mv(wh, 700, 130, 3600, -16); /* sube cuando el texto ya se ha ido (si no, lo pisaría) */ tween(3600, t => { const e = ease(t); ui.set(.2 + .8 * Math.max(0, e - .45) / .55, .94 - .94 * e); }); }, 9400 + D2);   // Montse 09/12: el texto del oxígeno, ~2 s más
+        lt(() => { if (manual) return; mv(wh, 540, 640, 8300 + D2, 12); tween(8300 + D2, t => { const e = ease(t); ui.set(.85 - .65 * e, .34 + .6 * e); }); }, 600);
+        lt(() => { if (manual) return; say(''); mv(wh, 700, 130, 3600, -16); /* sube cuando el texto ya se ha ido (si no, lo pisaría) */ tween(3600, t => { const e = ease(t); ui.set(.2 + .8 * Math.max(0, e - .45) / .55, .94 - .94 * e); }); }, 9400 + D2);   // Montse 09/12: el texto del oxígeno, ~2 s más
         auto(() => adv('2.5', step6), (13900 + D2) * SP);
       }
       function step6() {   // fundido a negro + «Ahora te toca a ti» / «¡Aprovecha al máximo tu energía!»
@@ -850,6 +897,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     const ctx = cv.getContext('2d');
     add(mk('div', 'abs ebar-l', TX.bar));
     const bar = add(mk('div', 'abs ebar')); const fill = mk('i'); bar.appendChild(fill);
+    add(mk('div', 'abs ebar-t', L('Energía', 'Energy')));   // Montse 09/12: texto «Energía» en la barra, como en el Figma (6033:1489)
     const O2 = o2ui();
     // Inicio (Montse 09/12): «Empiezas con esta energía» señalando la barra + el objetivo. El juego espera; toca para empezar (o sola a los 6 s)
     const gs = add(mk('div', 'abs gs-wrap'));
@@ -874,6 +922,9 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       if (sec !== tmLast) { tmLast = sec; tmTx.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); tm.classList.toggle('low', sec <= 10 && sec > 0); } };
     tick(0); tm.style.display = 'none';   // Montse 09/12: «quítame el tiempo» — cuenta atrás oculta; el límite T.limit sigue por dentro
     const pb = add(mk('button', 'abs pz-btn', '<b>i</b>')); pb.type = 'button'; pb.setAttribute('aria-label', L('Información', 'Information'));   // Montse 09/12: botón de info en vez de pausa (abrirlo sigue parando el juego)
+    // Montse 09/12: botón Restart (abajo a la izq.): vuelve al reposo
+    const rs = add(mk('button', 'abs rs-btn', `<svg aria-hidden="true" viewBox="0 0 137 107" fill="none" xmlns="http://www.w3.org/2000/svg"> <g opacity="0.9" filter="url(#rstShadow)"> <path d="M0 1.83203H92.2188C114.023 1.83203 131.699 19.508 131.699 41.3124V59.3516C131.699 81.1561 114.023 98.832 92.2188 98.832H0V1.83203Z" fill="#111111" shape-rendering="crispEdges"/> <path d="M63.905 21.0576C66.9699 20.4526 70.1459 20.7687 73.031 21.9668C75.9161 23.165 78.3823 25.1909 80.1169 27.7891C81.8516 30.3873 82.7776 33.4423 82.7781 36.5664C82.7784 40.7228 81.1414 44.713 78.2224 47.6719C75.3033 50.6307 71.3355 52.321 67.1794 52.377H66.9675V52.376C62.9294 52.3859 59.042 50.8414 56.113 48.0615V48.0605C55.9577 47.9134 55.8323 47.7373 55.7449 47.542C55.6573 47.3462 55.6092 47.1343 55.6033 46.9199C55.5974 46.7057 55.6342 46.4922 55.7107 46.292C55.7872 46.0919 55.9023 45.9086 56.0496 45.7529C56.1969 45.5972 56.3734 45.4713 56.5691 45.3838C56.7647 45.2964 56.9761 45.2482 57.1902 45.2422C57.4045 45.2363 57.6189 45.2731 57.8191 45.3496C58.0192 45.4261 58.2025 45.5413 58.3582 45.6885L58.7 45.999C60.4341 47.5177 62.5562 48.5311 64.8337 48.9238C67.2632 49.3426 69.7628 49.0371 72.0193 48.0439C74.2756 47.0508 76.1892 45.4142 77.5212 43.3398C78.8532 41.2654 79.5453 38.844 79.5095 36.3789C79.4736 33.9138 78.7119 31.5134 77.3201 29.4785C75.9283 27.4437 73.9676 25.8637 71.6833 24.9365C69.3989 24.0094 66.8907 23.7763 64.4744 24.2656C62.0584 24.7551 59.8399 25.9458 58.0964 27.6885L58.0955 27.6875C58.0787 27.7051 58.061 27.7222 58.0427 27.7383L54.4138 31.0664H57.9451C58.3779 31.0665 58.7933 31.2389 59.0994 31.5449C59.4054 31.851 59.5778 32.2664 59.5779 32.6992C59.5779 33.132 59.4053 33.5474 59.0994 33.8535C58.7933 34.1596 58.3779 34.3319 57.9451 34.332H50.2117C49.7787 34.332 49.3635 34.1596 49.0574 33.8535C48.7512 33.5473 48.5789 33.1322 48.5789 32.6992V24.9658C48.5789 24.5329 48.7513 24.1176 49.0574 23.8115C49.3635 23.5056 49.7789 23.333 50.2117 23.333C50.6445 23.3332 51.0599 23.5055 51.366 23.8115C51.672 24.1176 51.8444 24.533 51.8445 24.9658V28.9873L55.8201 25.3564C58.0319 23.1575 60.845 21.6618 63.905 21.0576ZM67.5554 52.0234L67.9226 52.0049C67.9702 52.0019 68.0176 51.9966 68.0652 51.9932C67.8956 52.0054 67.7258 52.017 67.5554 52.0234ZM68.1658 51.9863C68.3351 51.973 68.5042 51.9581 68.6726 51.9395C68.5042 51.9581 68.3351 51.973 68.1658 51.9863ZM71.0417 48.7861C71.1201 48.76 71.1992 48.7357 71.2771 48.708L71.3044 48.6973C71.2173 48.7284 71.1294 48.7569 71.0417 48.7861ZM82.4333 36.5664C82.4334 36.8204 82.4272 37.0737 82.4148 37.3262C82.421 37.2001 82.4263 37.0737 82.4294 36.9473L82.4343 36.5664C82.4343 36.3809 82.4305 36.1957 82.4236 36.0107L82.4333 36.5664ZM58.072 33.9824L58.1814 33.9668C58.1837 33.9664 58.1859 33.9653 58.1882 33.9648C58.1498 33.9722 58.1111 33.9785 58.072 33.9824ZM59.2332 32.6992C59.2332 32.7817 59.2251 32.8635 59.2097 32.9434C59.2171 32.905 59.2234 32.8662 59.2273 32.8271L59.2341 32.6992H59.2332ZM59.0115 31.9766C58.9897 31.9445 58.9668 31.913 58.9421 31.8828L58.9382 31.8789C58.9642 31.9104 58.9887 31.943 59.0115 31.9766ZM51.4998 29.7676L51.5007 29.7666V24.9658H51.4998V29.7676ZM79.8298 27.9805C80.0392 28.2941 80.2365 28.6149 80.4216 28.9414C80.3303 28.7802 80.2367 28.62 80.1394 28.4619L79.8308 27.9805C79.7262 27.8238 79.6175 27.67 79.5076 27.5176C79.6175 27.6699 79.7253 27.8239 79.8298 27.9805ZM58.1755 27.1338C58.0661 27.2356 57.9583 27.3394 57.8523 27.4453H57.8533C57.9591 27.3396 58.0664 27.2356 58.1755 27.1338ZM51.2781 24.2432C51.2563 24.2111 51.2334 24.1796 51.2087 24.1494L51.2048 24.1455C51.2308 24.177 51.2553 24.2096 51.2781 24.2432ZM64.8513 23.8477C64.7026 23.8724 64.5541 23.8987 64.406 23.9287H64.407C64.5547 23.8988 64.703 23.8722 64.8513 23.8477ZM65.8103 23.7236C65.5069 23.7509 65.204 23.7898 64.9021 23.8389C65.0484 23.8152 65.1949 23.794 65.3416 23.7754C65.4976 23.7556 65.6539 23.7387 65.8103 23.7246V23.7236ZM73.9802 22.7842C73.9236 22.7553 73.8664 22.7274 73.8093 22.6992C73.8664 22.7274 73.9236 22.7553 73.9802 22.7842ZM73.5164 22.5586C73.4852 22.544 73.4548 22.528 73.4236 22.5137L73.3689 22.4893C73.4184 22.5118 73.4672 22.5356 73.5164 22.5586Z" fill="#FFFFFF"/> <path d="M27.84 64.748H34.1964C35.4997 64.748 36.6195 64.9431 37.556 65.3333C38.5003 65.7235 39.2261 66.301 39.7333 67.0658C40.2406 67.8306 40.4942 68.771 40.4942 69.8869C40.4942 70.8 40.3382 71.5843 40.026 72.2399C39.7216 72.8876 39.2885 73.43 38.7266 73.867C38.1725 74.2962 37.5209 74.6396 36.7717 74.8971L35.6596 75.4824H30.1344L30.111 72.7432H34.2198C34.8363 72.7432 35.3475 72.634 35.7533 72.4154C36.1591 72.1969 36.4635 71.8926 36.6664 71.5024C36.8771 71.1122 36.9824 70.6595 36.9824 70.1445C36.9824 69.5982 36.881 69.1261 36.6781 68.728C36.4752 68.33 36.1669 68.0257 35.7533 67.815C35.3397 67.6043 34.8207 67.4989 34.1964 67.4989H31.3518V81.792H27.84V64.748ZM37.3687 81.792L33.4823 74.1948L37.1931 74.1714L41.1264 81.6281V81.792H37.3687ZM48.8172 82.0261C47.8339 82.0261 46.9521 81.87 46.1717 81.5579C45.3913 81.2379 44.7279 80.797 44.1816 80.2351C43.6432 79.6732 43.2296 79.0216 42.9408 78.2802C42.6521 77.531 42.5077 76.735 42.5077 75.8921V75.4239C42.5077 74.464 42.6442 73.5861 42.9174 72.79C43.1905 71.994 43.5807 71.3034 44.088 70.7181C44.6031 70.1328 45.2274 69.684 45.961 69.3719C46.6945 69.0519 47.5218 68.8919 48.4426 68.8919C49.3401 68.8919 50.1361 69.0402 50.8307 69.3368C51.5252 69.6333 52.1066 70.0547 52.5749 70.601C53.0509 71.1473 53.4099 71.8028 53.6518 72.5676C53.8938 73.3246 54.0147 74.1675 54.0147 75.0961V76.5009H43.9475V74.2533H50.7019V73.9958C50.7019 73.5275 50.6161 73.11 50.4444 72.7432C50.2805 72.3686 50.0308 72.0721 49.6952 71.8536C49.3596 71.635 48.9304 71.5258 48.4075 71.5258C47.9627 71.5258 47.5803 71.6233 47.2603 71.8184C46.9404 72.0135 46.6789 72.2867 46.476 72.6379C46.2809 72.989 46.1327 73.4027 46.0312 73.8787C45.9376 74.3469 45.8907 74.862 45.8907 75.4239V75.8921C45.8907 76.3994 45.961 76.8676 46.1014 77.2969C46.2497 77.7261 46.4565 78.0968 46.7219 78.4089C46.995 78.7211 47.3228 78.963 47.7052 79.1347C48.0954 79.3064 48.5363 79.3923 49.0279 79.3923C49.6367 79.3923 50.2025 79.2752 50.7253 79.0411C51.256 78.7991 51.7125 78.4363 52.0949 77.9524L53.7338 79.7317C53.4684 80.1141 53.1056 80.4809 52.6451 80.8321C52.1925 81.1833 51.6462 81.472 51.0063 81.6983C50.3663 81.9169 49.6367 82.0261 48.8172 82.0261ZM62.7826 78.2919C62.7826 78.05 62.7123 77.8314 62.5718 77.6363C62.4314 77.4412 62.1699 77.2618 61.7875 77.0979C61.4129 76.9262 60.8706 76.7701 60.1604 76.6296C59.5205 76.4892 58.9235 76.3136 58.3694 76.1029C57.8231 75.8843 57.347 75.6229 56.9412 75.3185C56.5432 75.0142 56.2311 74.6552 56.0047 74.2416C55.7784 73.8202 55.6653 73.3402 55.6653 72.8017C55.6653 72.2711 55.7784 71.7716 56.0047 71.3034C56.2389 70.8351 56.5705 70.4215 56.9998 70.0625C57.4368 69.6957 57.9675 69.4109 58.5918 69.208C59.2239 68.9973 59.9341 68.8919 60.7223 68.8919C61.8227 68.8919 62.7669 69.0675 63.5551 69.4187C64.3512 69.7699 64.9599 70.2537 65.3813 70.8703C65.8105 71.479 66.0251 72.1735 66.0251 72.9539H62.6538C62.6538 72.6262 62.5835 72.3335 62.4431 72.076C62.3104 71.8106 62.0997 71.6038 61.8109 71.4556C61.53 71.2995 61.1632 71.2214 60.7106 71.2214C60.336 71.2214 60.0121 71.2878 59.739 71.4204C59.4658 71.5453 59.2551 71.717 59.1068 71.9355C58.9664 72.1462 58.8961 72.3803 58.8961 72.6379C58.8961 72.833 58.9352 73.0086 59.0132 73.1646C59.099 73.3129 59.2356 73.4495 59.4229 73.5743C59.6102 73.6992 59.8521 73.8163 60.1487 73.9255C60.453 74.027 60.8276 74.1206 61.2725 74.2065C62.1855 74.3938 63.0011 74.6396 63.719 74.944C64.437 75.2405 65.0067 75.6463 65.4281 76.1614C65.8495 76.6686 66.0602 77.3359 66.0602 78.1631C66.0602 78.725 65.9354 79.2401 65.6856 79.7083C65.4359 80.1766 65.0769 80.5863 64.6087 80.9375C64.1404 81.2808 63.5786 81.5501 62.923 81.7452C62.2753 81.9325 61.5456 82.0261 60.734 82.0261C59.5556 82.0261 58.5567 81.8154 57.7372 81.394C56.9256 80.9726 56.3091 80.438 55.8877 79.7903C55.4741 79.1347 55.2673 78.4636 55.2673 77.7768H58.463C58.4786 78.2373 58.5957 78.6079 58.8142 78.8889C59.0405 79.1698 59.3254 79.3727 59.6687 79.4976C60.0199 79.6225 60.3984 79.6849 60.8042 79.6849C61.2413 79.6849 61.6041 79.6264 61.8929 79.5093C62.1816 79.3844 62.4002 79.2206 62.5484 79.0177C62.7045 78.8069 62.7826 78.565 62.7826 78.2919ZM74.4535 69.1261V71.5141H67.0787V69.1261H74.4535ZM68.9048 66.0005H72.2762V77.9758C72.2762 78.3426 72.323 78.6236 72.4166 78.8187C72.5181 79.0138 72.6664 79.1503 72.8615 79.2284C73.0566 79.2986 73.3024 79.3337 73.5989 79.3337C73.8096 79.3337 73.9969 79.3259 74.1608 79.3103C74.3325 79.2869 74.4769 79.2635 74.594 79.2401L74.6057 81.7218C74.3169 81.8154 74.0047 81.8895 73.6692 81.9442C73.3336 81.9988 72.9629 82.0261 72.5571 82.0261C71.8157 82.0261 71.168 81.9052 70.6139 81.6632C70.0676 81.4135 69.6462 81.0155 69.3496 80.4692C69.0531 79.9229 68.9048 79.205 68.9048 78.3153V66.0005ZM83.2096 78.9357V73.2934C83.2096 72.8876 83.1433 72.5403 83.0106 72.2516C82.8779 71.955 82.6711 71.7248 82.3902 71.5609C82.117 71.397 81.7619 71.3151 81.3249 71.3151C80.9503 71.3151 80.6265 71.3814 80.3533 71.5141C80.0802 71.6389 79.8695 71.8223 79.7212 72.0643C79.5729 72.2984 79.4988 72.5754 79.4988 72.8954H76.1274C76.1274 72.3569 76.2523 71.8458 76.502 71.3619C76.7518 70.8781 77.1147 70.4527 77.5907 70.0859C78.0667 69.7114 78.6325 69.4187 79.2881 69.208C79.9514 68.9973 80.6928 68.8919 81.5122 68.8919C82.4955 68.8919 83.3696 69.0558 84.1344 69.3836C84.8992 69.7114 85.5001 70.203 85.9371 70.8585C86.3819 71.5141 86.6044 72.3335 86.6044 73.3168V78.7367C86.6044 79.4313 86.6473 80.001 86.7331 80.4458C86.819 80.8828 86.9438 81.2652 87.1077 81.593V81.792H83.7013C83.5374 81.4486 83.4125 81.0194 83.3267 80.5043C83.2486 79.9815 83.2096 79.4586 83.2096 78.9357ZM83.6544 74.0777L83.6778 75.9858H81.7932C81.3483 75.9858 80.962 76.0365 80.6343 76.138C80.3065 76.2394 80.0373 76.3838 79.8266 76.5711C79.6158 76.7506 79.4598 76.9613 79.3583 77.2032C79.2647 77.4451 79.2178 77.7105 79.2178 77.9992C79.2178 78.288 79.2842 78.5494 79.4168 78.7835C79.5495 79.0099 79.7407 79.1893 79.9904 79.322C80.2402 79.4469 80.5328 79.5093 80.8684 79.5093C81.3756 79.5093 81.8166 79.4079 82.1912 79.205C82.5658 79.0021 82.8545 78.7523 83.0574 78.4558C83.2681 78.1592 83.3774 77.8783 83.3852 77.6129L84.2748 79.0411C84.15 79.361 83.9783 79.6927 83.7598 80.0361C83.5491 80.3795 83.2798 80.7033 82.9521 81.0077C82.6243 81.3042 82.2302 81.5501 81.7698 81.7452C81.3093 81.9325 80.763 82.0261 80.1309 82.0261C79.3271 82.0261 78.5974 81.8661 77.9419 81.5462C77.2941 81.2184 76.7791 80.7697 76.3967 80.2C76.0221 79.6225 75.8348 78.9669 75.8348 78.2334C75.8348 77.57 75.9597 76.9808 76.2094 76.4657C76.4591 75.9507 76.8259 75.5176 77.3098 75.1664C77.8014 74.8074 78.414 74.5381 79.1476 74.3587C79.8812 74.1714 80.7318 74.0777 81.6995 74.0777H83.6544ZM92.5744 71.8887V81.792H89.2031V69.1261H92.3754L92.5744 71.8887ZM96.3906 69.0441L96.3321 72.1696C96.1682 72.1462 95.9692 72.1267 95.7351 72.1111C95.5088 72.0877 95.3019 72.076 95.1146 72.076C94.6386 72.076 94.225 72.1384 93.8738 72.2633C93.5304 72.3803 93.2417 72.5559 93.0076 72.79C92.7812 73.0242 92.6096 73.309 92.4925 73.6446C92.3832 73.9802 92.3208 74.3626 92.3052 74.7918L91.6262 74.5811C91.6262 73.7616 91.7082 73.0086 91.8721 72.3218C92.036 71.6272 92.274 71.0224 92.5861 70.5074C92.9061 69.9923 93.2963 69.5943 93.7567 69.3133C94.2172 69.0324 94.7439 68.8919 95.3371 68.8919C95.5244 68.8919 95.7156 68.9075 95.9107 68.9388C96.1058 68.9622 96.2657 68.9973 96.3906 69.0441ZM104.772 69.1261V71.5141H97.3973V69.1261H104.772ZM99.2235 66.0005H102.595V77.9758C102.595 78.3426 102.642 78.6236 102.735 78.8187C102.837 79.0138 102.985 79.1503 103.18 79.2284C103.375 79.2986 103.621 79.3337 103.918 79.3337C104.128 79.3337 104.316 79.3259 104.479 79.3103C104.651 79.2869 104.796 79.2635 104.913 79.2401L104.924 81.7218C104.636 81.8154 104.323 81.8895 103.988 81.9442C103.652 81.9988 103.282 82.0261 102.876 82.0261C102.134 82.0261 101.487 81.9052 100.933 81.6632C100.386 81.4135 99.9649 81.0155 99.6683 80.4692C99.3717 79.9229 99.2235 79.205 99.2235 78.3153V66.0005Z" fill="#FFFFFF"/> </g> <defs> <filter id="rstShadow" x="-4.57945" y="0.00025171" width="140.858" height="106.159" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"> <feFlood flood-opacity="0" result="BackgroundImageFix"/> <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/> <feMorphology radius="0.91589" operator="erode" in="SourceAlpha" result="effect1_dropShadow_60_2"/> <feOffset dy="2.74767"/> <feGaussianBlur stdDeviation="2.74767"/> <feComposite in2="hardAlpha" operator="out"/> <feColorMatrix type="matrix" values="0 0 0 0 0.109804 0 0 0 0 0.290196 0 0 0 0 0.34902 0 0 0 1 0"/> <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_60_2"/> <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_60_2" result="shape"/> </filter> </defs> </svg>`)); rs.type = 'button';   // componente «Restart button» de las demás piezas (Guano Pile, Toolbar Camera): pestaña en el borde izq. rs.setAttribute('aria-label', L('Volver a empezar', 'Restart'));
+    rs.addEventListener('click', ev => { ev.stopPropagation(); cancelAnimationFrame(raf); toIdle(); });
     const n1 = v => (Math.round(v * 10) / 10).toLocaleString(LOC);
     const pz = add(mk('div', 'abs pz-wrap'));
     // Montse 09/12: panel de información nuevo (Figma 6020:1332) — solo «Cómo se juega», sin leyenda
@@ -889,7 +940,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       <div class="pz2 pz2-goal">${TX.obGoal}</div>`;
     const resume = button(L('Seguir jugando', 'Keep playing'), 820, 872, 330, () => {});
     resume.classList.add('pz-res'); resume.classList.remove('glow'); pz.appendChild(resume); resume.style.left = '820px'; resume.style.top = '872px'; resume.style.font = '700 30px var(--ex)';
-    const setPause = v => { G.paused = v; pz.classList.toggle('on', v); pb.classList.toggle('hid', v); };
+    const setPause = v => { G.paused = v; pz.classList.toggle('on', v); pb.classList.toggle('hid', v); rs.classList.toggle('hid', v); };
     pb.addEventListener('click', ev => { ev.stopPropagation(); if (!G.over) { if (!G.ready) { gsStep = 2; go3(); } setPause(true); } });
     resume.addEventListener('click', ev => { ev.stopPropagation(); setPause(false); });
     pz.addEventListener('click', ev => ev.stopPropagation());
@@ -917,7 +968,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     });
 
     const NOSE = { 'whale-steer': [252, 36, -22, 2.35], 'whale-feed': [425, 35, -8.5, 1.48] };   // punta del morro, inclinación del dibujo, escala
-    const MAXA = TILT[TILTV] * Math.PI / 180, TOP = 190, BOT = 870, EDGE = 160;   // inclinación máxima y bordes (provisional)
+    const MAXA = TILT[TILTV] * Math.PI / 180, TOP = 250, BOT = 870, EDGE = 160;   // Montse 09/12: la ballena nunca pasa por debajo de la barra (su punto más alto queda ≥ 110 px)   // inclinación máxima y bordes (provisional)
     const G = { x: 900, y: 540, th: 0, w: 0, tgt: 0, v: SPEED, o: 0, e: P.START, spent: 0, gained: 0, lunges: 0, t: 0, lunge: -1, caught: null, cam: 0, over: false, last: performance.now(), swim: SWIM[SWIMV], o2: 1, noAir: false, warned: false, ready: false, paused: false };
     let drag = null, raf = 0, fbEl = null, fbT = 0;
 
@@ -942,6 +993,33 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       if (fbEl) fbEl.remove();
       const sx = G.x - G.cam, sy = G.y;
       fbEl = add(mk('div', 'abs fb', msg)); at(fbEl, Math.max(320, Math.min(W - 320, sx)), Math.max(220, sy - 110)); fbT = T.fb;
+    }
+    // Montse 09/12: microinteracción al comer, mayor cuanto más denso el krill (y más puntos)
+    const FX = { S: { fs: 40, dots: 7, dist: 70, ring: 0, pulse: 1.04, ms: 900 }, N: { fs: 56, dots: 14, dist: 120, ring: 1, pulse: 1.08, ms: 1100 }, L: { fs: 84, dots: 28, dist: 190, ring: 2, pulse: 1.14, ms: 1350 } };
+    function gainFx(k, gain, sx, sy) {
+      const f = FX[k], ease = 'cubic-bezier(.2,.8,.3,1)';
+      for (let i = 0; i < f.dots; i++) {   // chispas de krill que salen de la boca
+        const d = add(mk('div', 'gn-dot')), a = Math.random() * Math.PI * 2, r = f.dist * (.5 + Math.random() * .6), z = 6 + Math.random() * (k === 'L' ? 12 : 7);
+        d.style.width = d.style.height = z + 'px'; d.style.background = ['#e8664f', '#f49a6c', '#ffd089'][i % 3];
+        d.animate([{ transform: `translate(${sx}px, ${sy}px) scale(.4)`, opacity: 1 }, { transform: `translate(${sx + Math.cos(a) * r}px, ${sy + Math.sin(a) * r}px) scale(1)`, opacity: .9, offset: .6 }, { transform: `translate(${sx + Math.cos(a) * r * 1.15}px, ${sy + Math.sin(a) * r * 1.15 + 20}px) scale(.2)`, opacity: 0 }], { duration: f.ms * (.8 + Math.random() * .4), easing: ease }).onfinish = () => d.remove();
+      }
+      for (let i = 0; i < f.ring; i++) {   // onda (krill normal: 1; denso: 2)
+        const g = add(mk('div', 'gn-ring')), z = 60;
+        g.style.width = g.style.height = z + 'px';
+        g.animate([{ transform: `translate(${sx - z / 2}px, ${sy - z / 2}px) scale(.4)`, opacity: .9 }, { transform: `translate(${sx - z / 2}px, ${sy - z / 2}px) scale(${k === 'L' ? 6 : 3.5})`, opacity: 0 }], { duration: 900, delay: i * 180, easing: 'ease-out', fill: 'both' }).onfinish = () => g.remove();
+      }
+      // «+N» que sale de la boca y vuela a la barra
+      const t = add(mk('div', 'gn', '+' + n1(gain))); t.style.fontSize = f.fs + 'px';
+      const bx = 690 + 554 * Math.max(0, Math.min(1, G.e / P.MAX)) - 30, by = 63;
+      const fly = t.animate([
+        { transform: `translate(${sx + 30}px, ${sy}px) translate(-50%, -50%) scale(.3)`, opacity: 0 },
+        { transform: `translate(${sx + 60 + f.dist * .4}px, ${sy + 10}px) translate(-50%, -50%) scale(1.15)`, opacity: 1, offset: .25 },
+        { transform: `translate(${sx + 70 + f.dist * .4}px, ${sy}px) translate(-50%, -50%) scale(1)`, opacity: 1, offset: .5 },
+        { transform: `translate(${bx}px, ${by}px) translate(-50%, -50%) scale(.45)`, opacity: .9 }], { duration: f.ms + 500, easing: 'ease-in-out', fill: 'forwards' });
+      fly.onfinish = () => { t.remove();   // llega a la barra: late y brilla
+        bar.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,179,107,0)' }, { transform: `scale(${f.pulse})`, boxShadow: `0 0 ${k === 'L' ? 40 : k === 'N' ? 24 : 12}px ${k === 'L' ? 12 : 6}px rgba(255,179,107,.8)` }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,179,107,0)' }], { duration: k === 'L' ? 700 : 500, easing: 'ease-out' });
+        if (k !== 'S') { const sh = mk('div', 'gn-shine'); bar.appendChild(sh); sh.animate([{ backgroundPosition: '-60% 0' }, { backgroundPosition: '160% 0' }], { duration: k === 'L' ? 900 : 650, iterations: k === 'L' ? 2 : 1, easing: 'ease-in-out' }).onfinish = () => sh.remove(); }
+        paint(); };
     }
     function paint() { fill.style.width = Math.max(0, Math.min(1, G.e / P.MAX)) * 100 + '%'; }
     function end(reason) {
@@ -979,7 +1057,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
             for (const s of swarms) {
               if (s.eaten) continue;
               const nx = (mx2 - s.x) / (s.rx * 1.1 + 30), ny = (my2 - s.y) / (s.ry * 1.1 + 30);
-              if (nx * nx + ny * ny < 1) { s.eaten = now; G.caught = s; G.gained += P.GAIN[s.k]; G.e += P.GAIN[s.k]; paint(); feedback(TX.fb[s.k]); break; }
+              if (nx * nx + ny * ny < 1) { s.eaten = now; G.caught = s; G.gained += P.GAIN[s.k]; G.e += P.GAIN[s.k]; gainFx(s.k, P.GAIN[s.k], mx2 - G.cam + 60, my2); feedback(TX.fb[s.k]); break; }
             }
           }
           if (L >= T.lunge) { G.lunge = -1; if (!G.caught) feedback(TX.fb.miss); }
@@ -1013,12 +1091,12 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       for (let i = 0; i < 6; i++) { const x0 = ((i * 420 - cam * 0.1) % 2520 + 2520) % 2520 - 300; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + 90, 0); c.lineTo(x0 + 330, H); c.lineTo(x0 + 190, H); c.fill(); }
       c.restore();
       // superficie del mar (arriba del todo)
-      c.save(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 150);
-      for (let x = 0; x <= W; x += 40) c.lineTo(x, 150 + Math.sin((x + cam * .8) / 90 + now / 700) * 7); c.lineTo(W, 0); c.fill();
-      c.strokeStyle = '#9a9a9a'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= W; x += 40) { const y = 150 + Math.sin((x + cam * .8) / 90 + now / 700) * 7; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.restore();
+      c.save(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 200);
+      for (let x = 0; x <= W; x += 40) c.lineTo(x, 200 + Math.sin((x + cam * .8) / 90 + now / 700) * 7); c.lineTo(W, 0); c.fill();
+      c.strokeStyle = '#9a9a9a'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= W; x += 40) { const y = 200 + Math.sin((x + cam * .8) / 90 + now / 700) * 7; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.restore();
       // peces lejanos y fondo marino (paralaje)
       c.save(); c.globalAlpha = .55;
-      const fishes = [['fish-a', 300, 150], ['fish-b', 1250, 230], ['fish-c', 2100, 690], ['fish-a', 2900, 400]];
+      const fishes = [['fish-a', 300, 260], ['fish-b', 1250, 300], ['fish-c', 2100, 690], ['fish-a', 2900, 400]];
       for (const [n, fx, fy] of fishes) { const x = ((fx - cam * 0.3) % 3400 + 3400) % 3400 - 300; if (IMG[n].complete) c.drawImage(IMG[n], x, fy); }
       c.restore();
       if (IMG.seabed.complete) { const off = ((cam * 0.6) % W + W) % W; c.drawImage(IMG.seabed, -off, 872, W, 208); c.drawImage(IMG.seabed, W - off, 872, W, 208); }
@@ -1046,7 +1124,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     current.cleanup = () => cancelAnimationFrame(raf);
     // Montse 09/12: en la segunda vuelta («Jugar otra vez») sin los pasos explicativos (objetivo y barra de energía): el juego empieza ya
     if (S.replay) { gsStep = 2; gs.remove(); G.ready = true; G.last = performance.now(); }
-    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la izq.): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). <b>Oxígeno</b> (izq.): baja más rápido cuanto más hondo y se recupera en la superficie; a 0 la ballena sube sola y no embiste hasta el 40 %. Profundidad (dcha.) 0–300 m. El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
+    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la dcha.; Restart: pestaña en el borde izq., como en las demás piezas): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). <b>Oxígeno</b> (izq.): baja más rápido cuanto más hondo y se recupera en la superficie; a 0 la ballena sube sola y no embiste hasta el 40 %. Profundidad (dcha.) 0–300 m. El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
   }
 
   // ---------- navegación
