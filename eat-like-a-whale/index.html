@@ -289,11 +289,11 @@ img.pz2 { object-fit: contain; }
 .st-stream.go { opacity: 1; } .st-stream.out { opacity: 0; transition: opacity 1.2s; }
 .st-sw { will-change: transform; } .st-swb { animation: swBob 4s ease-in-out infinite; }
 @keyframes swBob { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(-14px, 18px) } }
-.st-big2 { margin-top: 36px; font-size: 56px; font-weight: 600; }
+.st-big { font: 700 110px/1.25 Roboto, var(--ui); } .st-big2 { margin-top: 22px; font-size: 56px; font-weight: 600; line-height: 1.25; }   /* Figma 6022:76 */
 .st-ieb { opacity: 0; transition: opacity .5s; } .st-ieb.on { opacity: 1; }
 /* variante «Oxígeno y profundidad: juntos» (Figma Montse 6008:1052): la barra de oxígeno a la dcha. junto a las cifras de profundidad */
 /* (quitada el 09/12: Montse prefiere oxígeno y profundidad separados) */
-.st-th2 { left: 1760px; top: 720px; width: 70px; height: 170px; z-index: 3; opacity: 0; transition: opacity .5s; } .st-th2.on { opacity: .4; }   /* Figma v3 (Montse 09/12): termómetro sutil, al 40 % */
+.st-th2 { display: none !important; left: 1760px; top: 720px; width: 70px; height: 170px; z-index: 3; opacity: 0; transition: opacity .5s; } .st-th2.on { opacity: .4; }   /* Figma v3 (Montse 09/12): termómetro sutil, al 40 % */
 .st-th2 svg { width: 70px; height: 170px; display: block; } .st-th2 .lvl, .st-th2 .blb { transition: fill .4s; }
 .st-thermo { position: absolute; left: 285px; top: 28px; width: 70px; height: 170px; }
 .st-thermo svg { width: 70px; height: 170px; display: block; } .st-thermo b { position: absolute; left: 66px; top: 12px; font-size: 26px; }
@@ -333,7 +333,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 .su2 { font-family: Roboto, var(--ui); color: #111; line-height: 1.25; }
 .su2-t { font-size: 75px; font-weight: 700; } .su2-v { font-size: 44px; } .su2-c { font-size: 44px; font-weight: 300; } .su2-l { font-size: 28px; font-weight: 700; }
 .su2-bar { background: #dbdbdb; overflow: hidden; } .su2-bar i { display: block; height: 100%; }
-.su2-ln { border-left: 1px dashed #000; }
+.su2-ln { border-left: 1px dotted #000; } .su2-again::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; transition: none !important; } }
 
@@ -436,8 +436,9 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
   // ===== Energía en «energy points» (taller 10/12: los resultados van en puntos). 1 pt = 91.400 kcal (PROVISIONAL, propuesta ICARIA UX)
   const KCAL = 91400;
   const P = { MAX: 1645200 / KCAL, START: 548400 / KCAL, COST: 182800 / KCAL,
-              GAIN: { S: 91400 / KCAL, N: 192800 / KCAL, L: 457000 / KCAL } };   // 18 · 6 · 2 · 1 / 2,1 / 5
+              GAIN: { S: 91400 / KCAL, N: 191940 / KCAL, L: 457000 / KCAL } };   // Montse 09/12: cálculo exacto, kcal = puntos × 91.400 (normal 2,1 pt = 191.940 kcal; antes 192.800 no cuadraba)   // 18 · 6 · 2 · 1 / 2,1 / 5
   const SWIM = { off: 0, low: 1 / 20, high: 1 / 10 };
+  const KRILL_MAX = 4 * P.GAIN.L + 6 * P.GAIN.N + 8 * P.GAIN.S;   // todo el krill de una partida (4 densos, 6 normales, 8 pequeños) = 40,6 puntos: el máximo que se podría conseguir
   const TILT = { gentle: 25, mb: 90 };                                             // inclinación máxima de la ballena, en grados                              // puntos por segundo (provisional)
 
   // ===== Textos, tal cual del MB 90 % y del taller =====
@@ -454,7 +455,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     obGoal: 'Llena tu reserva de energía comiendo en los enjambres de kril más densos que encuentres.', obBtn: 'Empezar a comer',
     bar: 'Reserva de energía',
     fb: { miss: 'No has cogido kril. Energía gastada', S: 'Poca ganancia. ¿Valía la pena esa embestida?', N: 'Buena ganancia', L: '¡Gran ganancia!' },
-    suTitle: 'Resumen de alimentación', suBar: 'Reserva de energía', suSpent: 'Energía gastada al comer:', suGained: 'Energía ganada con el kril:', suFinal: 'Energía final:', suRest: 'Restante final', suSpent2: 'Energía gastada', suGained2: 'Energía obtenida por krill',
+    suTitle: 'Resumen de alimentación', suBar: 'Reserva de energía', suSpent: 'Energía gastada al comer:', suGained: 'Energía ganada con el kril:', suFinal: 'Energía final:', suRest: 'Puntuación final', suSpent2: 'Energía gastada', suGained2: 'Energía obtenida por krill',
     unit: 'puntos de energía',
     suLow: 'La ballena necesita más energía: la próxima vez, elige enjambres de kril más densos.',          // taller, diap. 18
     suHigh: 'Los enjambres densos de kril pueden dar más energía de la que cuesta nadar y comer.',           // MB s.11 (PROVISIONAL: el taller solo trae la de bajo rendimiento)
@@ -474,7 +475,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     obGoal: 'Fill your energy reserves by feeding on the densest krill swarms you can find.', obBtn: 'Start feeding',
     bar: 'Energy reserve',
     fb: { miss: 'No krill caught. Energy spent', S: 'Low return. Was that lunge worth it?', N: 'Good return', L: 'High return!' },
-    suTitle: 'Feeding summary', suBar: 'Energy reserve', suSpent: 'Energy spent feeding:', suGained: 'Energy gained from krill:', suFinal: 'Final energy:', suRest: 'Final remaining', suSpent2: 'Energy spent', suGained2: 'Energy gained from krill',
+    suTitle: 'Feeding summary', suBar: 'Energy reserve', suSpent: 'Energy spent feeding:', suGained: 'Energy gained from krill:', suFinal: 'Final energy:', suRest: 'Final score', suSpent2: 'Energy spent', suGained2: 'Energy gained from krill',
     unit: 'energy points',
     suLow: 'The whale needs more energy, so choose denser krill swarms on your next try.',
     suHigh: 'Dense krill swarms can provide more energy than swimming and feeding cost.',
@@ -534,7 +535,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
   const button = (label, x, y, w, fn) => { const b = add(on(mk('button', 'abs btn glow a-fade', label), fn)); b.type = 'button'; size(at(b, x, y), w, 82); return b; };
   const fish = () => { pic('fish-a', 1392, 112, null, null, 'drift'); pic('fish-b', 560, 232, null, null, 'drift'); pic('fish-c', 1550, 622, null, null, 'drift'); };
   const seabed = () => pic('seabed', 0, 872, 1920, 208);
-  const pts = v => Math.round(v);
+  const pts = v => Math.round(v * 10) / 10;   // puntos con un decimal (2,1 · 9,1…): así las calorías = puntos × 91.400 cuadran siempre
 
   // ---------- oxígeno y profundidad (PROPUESTA ICARIA UX 09/12: 0–300 m, provisional)
   const DEPTH_MAX = 300;
@@ -606,9 +607,25 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       // Montse 09/12: la ballena sale con la boca cerrada y solo la abre ella sola cuando llega al krill
       const wc = mk('img', 'pic st-swim st-closed'); wc.src = 'img/whale-closed.png'; wc.alt = ''; wc.draggable = false; size(wc, WW, WH); wh.appendChild(wc);
       const mouth = open => wh.classList.toggle('open', open);
-      let WX = 0, WY = 0;
-      const mv = (el, x, y, ms, r = 0) => { if (el === wh) { WX = x; WY = y; } el.style.transitionDuration = (ms * SP) + 'ms'; el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`; };
+      let WX = 0, WY = 0, userY = false, dragMoved = false, onUserDrag = null;
+      // Montse 09/12: la ballena NUNCA va hacia atrás (x solo crece) y se puede mover arriba/abajo todo el tiempo:
+      // si el visitante la ha arrastrado en esta pantalla, los movimientos del guion respetan su altura
+      const mv = (el, x, y, ms, r = 0) => { if (el === wh) { if (WX > -900) x = Math.max(x, WX); if (userY) { y = WY; r = 0; } WX = x; WY = y; } el.style.transitionDuration = (ms * SP) + 'ms'; el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`; };
       mv(wh, -1000, 430, 0);
+      // Montse 09/12: «que puedas mover todo el tiempo la ballena»: arrastrar arriba/abajo en cualquier pantalla de la intro; un toque corto sigue siendo «tocar»
+      wh.addEventListener('pointerdown', ev => {
+        if (!['2', '2.2', '2.3', '2.4'].includes(S.screen)) return; ev.stopPropagation(); ev.preventDefault();
+        const sr = scene.getBoundingClientRect(), kk = sr.width / W, sy = e => (e.clientY - sr.top) / kk, y0 = sy(ev), off = y0 - WY; dragMoved = false;
+        try { wh.setPointerCapture(ev.pointerId); } catch (e) {}
+        const mvH = e => { const yy = sy(e); if (!dragMoved && Math.abs(yy - y0) < 12) return;
+          if (!dragMoved) { dragMoved = true; userY = true; if (onUserDrag) onUserDrag(); }
+          const y = Math.max(110, Math.min(670, yy - off)), r = Math.max(-16, Math.min(16, (y - WY) * .6)); WY = y;
+          wh.style.transitionDuration = '140ms'; wh.style.transform = `translate(${WX}px, ${y}px) rotate(${r}deg)`; };
+        const upH = () => { wh.removeEventListener('pointermove', mvH); wh.removeEventListener('pointerup', upH); wh.removeEventListener('pointercancel', upH);
+          if (dragMoved) { wh.style.transitionDuration = '400ms'; wh.style.transform = `translate(${WX}px, ${WY}px) rotate(0deg)`; } };
+        wh.addEventListener('pointermove', mvH); wh.addEventListener('pointerup', upH); wh.addEventListener('pointercancel', upH);
+      });
+      wh.addEventListener('click', ev => { if (dragMoved) { ev.stopImmediatePropagation(); ev.stopPropagation(); dragMoved = false; } }, true);   // arrastrar no cuenta como tocar
       // bocadillo de pensamiento con krill
       const bub = add(mk('div', 'abs st-bub')); at(bub, 420 + 664, 330 - 255); size(bub, 420, 230);   // Montse 09/12 (Figma v4): sobre la cabeza, pensando — no desde la boca
       bub.innerHTML = '<i class="d1"></i><i class="d2"></i><span class="cl"></span>';
@@ -634,29 +651,29 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       const hideTip = () => tip.classList.remove('on');
       const dragHand = add(mk('div', 'abs st-dhand')); dragHand.innerHTML = '<i></i>'; const dhi = mk('img', 'pic'); dhi.src = 'img/tap-hand.png'; dhi.alt = ''; size(dhi, 130, 120); dragHand.appendChild(dhi);
       const shade = add(mk('div', 'blackout'));
-      const big = add(mk('div', 'abs h1 st-big', PRACT ? 'Probemos' : TX.st.turn + '<div class="st-big2">' + TX.st.s0 + '</div>'));   // Montse 09/12: aquí solo «Probemos»; «Aprovecha al máximo…» va tras la práctica size(at(big, 0, 490), W); big.style.textAlign = 'center';
+      const big = add(mk('div', 'abs h1 st-big', PRACT ? 'Probemos' : TX.st.turn + '<div class="st-big2">' + TX.st.s0 + '</div>')); size(at(big, 0, 430), W); big.style.textAlign = 'center';   // Montse 09/12: aquí solo «Probemos»; «Aprovecha al máximo…» va tras la práctica. Centrado como en el Figma (6022:76)
       const touch = (el, hx, hy, fn) => { el.classList.add('st-touch'); at(hand, hx, hy); hand.classList.add('on');
         const h = ev => { ev.stopPropagation(); el.classList.remove('st-touch'); hand.classList.remove('on'); el.removeEventListener('click', h); fn(); }; el.addEventListener('click', h); };
-      const lunge = (x, y, dx, then) => { mouth(true); lt(() => mouth(false), 1300); lines.style.transform = `translate(${x - 170}px, ${y + 80}px)`; lines.classList.add('on'); mv(wh, x + dx, y, 420); lt(() => { lines.classList.remove('on'); mv(wh, x + dx * .35, y, 900); }, 460); lt(then, 1400); };
+      const lunge = (x, y, dx, then) => { mouth(true); lt(() => mouth(false), 1300); lines.style.transform = `translate(${x - 170}px, ${y + 80}px)`; lines.classList.add('on'); mv(wh, x + dx, y, 420); lt(() => { lines.classList.remove('on'); mv(wh, x + dx + 30, y, 900); }, 460); lt(then, 1400); };   // tras embestir sigue hacia delante (nunca vuelve atrás)
       // 1 · la ballena entra nadando por la izquierda a la vez que sale el texto; luego piensa en krill
       // desde el segundo 0 se ve entrar nadando (antes saltaba al centro: faltaba fijar la posición inicial antes de la transición)
       function step1() {
       mv(wh, -520, 430, 0); wh.getBoundingClientRect();
-      tell(HT.h1); mv(wh, 360, 430, 4200);
+      tell(HT.h1); mv(wh, 360, 430, 4200);   // x: 360 → 380 → 400 (2.1) → 440 (2.2) → 460 (2.3) → embestida → 790+ (2.4): siempre hacia delante
       lt(() => say(TX.st.s1), 100);
       // Montse 09/12: el bocadillo con el texto 1, al poco de salir (sobre la cabeza, donde llega la ballena); luego sube con ella
       at(bub, 360 + 744, 430 - 255); bub.style.transition = 'opacity .45s, transform .45s cubic-bezier(.2,.8,.3,1.3), left 1.4s ease-in-out, top 1.4s ease-in-out';
       lt(() => bub.classList.add('on'), 4200);   // Montse 09/12: cuando la ballena ya ha llegado a su sitio
-      lt(() => th.classList.add('on'), 4200 + 1200);   // Montse 09/12: el termómetro ya con el texto 1 (memoria y temperatura)
+      // Montse 09/12 (tarde): «quítame el termómetro» — ya no sale
       // piensa en krill (no se toca) y sigue nadando recta; luego, el indicador de arrastrar
       // Montse 09/12: primero el texto; cuando se va, sale el bocadillo y luego el termómetro
       const B0 = 8400 + D2 - 3000 / SP;   // Montse 09/12: el bocadillo antes (texto 1 → 3 s menos que la versión de +2 s)
       // Montse 09/12: «Esto hace que vuelvan…» sale a la vez que el bocadillo (se entiende que la ballena está recordando);
       // la ballena sube antes para que el texto de abajo no la toque
       lt(() => say(''), B0);
-      lt(() => { mv(wh, 420, 330, 1400); at(bub, 420 + 664, 330 - 255); }, B0 + 500);   // sube cuando el texto 1 ya se ha ido (si no, lo pisa)
+      lt(() => { mv(wh, 380, 330, 1400); at(bub, 380 + 664, 330 - 255); }, B0 + 500);   // sube cuando el texto 1 ya se ha ido (si no, lo pisa)
       lt(() => { cap.textContent = TX.st.s2; const q = CAPPOS.get(TX.st.s2); size(at(cap, q[0], q[1]), q[2]); cap.classList.add('on'); }, B0 + 2400);   // Montse 09/12: texto 2 del tirón, a la vez que el bocadillo, pero solo cuando el texto 1 ya se ha ido del todo (fundido .35 s)
-      lt(() => { bub.classList.remove('on'); th.classList.remove('on'); mv(wh, 460, 330, 2400); }, B0 + 1900 + 5400);   // el termómetro solo con el bocadillo
+      lt(() => { bub.classList.remove('on'); th.classList.remove('on'); mv(wh, 400, 330, 2400); }, B0 + 1900 + 5400);   // el termómetro solo con el bocadillo
       auto(() => adv('2.2', () => step2(true)), (B0 + 1900 + 5800) * SP);
       }
       // Arrastrar CAMBIA LA DIRECCIÓN (como en el juego): nada recta; al arrastrar se inclina y avanza en esa dirección; al soltar mantiene el rumbo
@@ -685,8 +702,8 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       }
       function step2(keep) {   // keep: viene seguido del bocadillo y el texto ya está puesto
         tell(HT.h2); if (!keep) { say(''); lt(() => say(TX.st.s2), 1500); }   // el texto sale abajo cuando la ballena ya ha subido
-        mv(wh, 560, 340, 2000, -4);
-        lt(() => { mv(wh, 620, 290, 3600, 2); }, 900);   // Montse 09/12: sin el acelerón del fondo (el plano ya no se desplaza)   // Montse 09/12: nada hacia el krill que llega, para encontrarlo y abrir la boca   // texto s2 abajo (y 705): la ballena va por encima
+        mv(wh, 420, 330, 2000, -4);
+        lt(() => { mv(wh, 440, 290, 3600, 2); }, 900);   // Montse 09/12: sin el acelerón del fondo (el plano ya no se desplaza)   // Montse 09/12: nada hacia el krill que llega, para encontrarlo y abrir la boca   // texto s2 abajo (y 705): la ballena va por encima
         // el krill entra por la derecha y pasa junto a la ballena, que sigue nadando
         lt(() => { stream.classList.add('go'); swarmGo(); }, 300);
         // Montse 09/12: abre la boca ella sola solo cuando el krill le llega a la boca; la cierra cuando lo deja atrás
@@ -712,21 +729,21 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       function step4() {
         // Figma v3 (Montse 09/12): 05 = el krill grande asoma por la dcha. con s4 arriba y, después, s3b abajo a la dcha.;
         // 06 = se va s4, la ballena sube, el krill se acerca y sale «Toca la ballena para embestir» (único toque); tras comer → oxígeno
-        tell(HT.h4a); say(''); mouth(false); stream.classList.add('out'); mv(wh, 130, 420, 1000);
+        tell(HT.h4a); say(''); mouth(false); stream.classList.add('out'); mv(wh, 450, 520, 1000);   // baja (deja el texto de arriba libre), sin ir hacia atrás
         kL.style.transition = 'opacity .6s, left 1.6s ease-in-out, top 1.6s ease-in-out, filter .6s'; at(kL, 1622, 288);
         lt(() => { kL.classList.add('on'); say(TX.st.s4a); }, 1000);   // cuando la ballena ya ha bajado (si no, pisa el texto)   // Montse 09/12: el texto partido en dos (Figma v4)
         // Montse 09/12: quitado el texto de abajo «Así que tiene que seleccionar…» (s3b)
-        lt(() => { say(TX.st.s4b); mv(wh, 320, 454, 1400); at(kL, 1311, 288); kL.classList.add('hi'); }, 8600 + D2);
-        lt(() => say(''), 8600 + D2 + 6500);   // Montse 09/12: se lee el texto, se va, y luego sale «Toca la ballena para embestir»
+        lt(() => { say(TX.st.s4b); mv(wh, 460, 520, 1400); at(kL, 1400, 250); kL.classList.add('hi'); }, 5600);
+        lt(() => say(''), 5600 + 6500);   // Montse 09/12: se lee el texto, se va, y luego sale «Toca la ballena para embestir»
         // Montse 09/12: se puede tocar la ballena para embestir; si no la tocan en ~4 s, embiste sola
-        lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 508, 759); let done = false;
-          const eat = () => { if (done) return; done = true; wh.classList.remove('st-touch'); hand.classList.remove('on'); hideTip(); kL.classList.remove('hi'); lunge(320, 454, 600, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
+        lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 640, 410); let done = false;   // encima de la ballena (el texto ya se ha ido)
+          const eat = () => { if (done) return; done = true; wh.classList.remove('st-touch'); hand.classList.remove('on'); hideTip(); kL.classList.remove('hi'); lunge(WX, userY ? WY : 360, 300, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
             lt(() => cap2.classList.remove('on'), 1300);
             paused = false; auto(() => adv('2.4', step5), 2100 * SP); };
-          touch(wh, 848, 639, eat); later(eat, 4000); }, 8600 + D2 + 7400);
+          touch(wh, WX + 528, WY + 185, eat); later(eat, 4000); }, 5600 + 7400);
       }
       function step5() {
-        tell(HT.h5o); say(''); ieb.classList.remove('on'); mv(wh, 540, 630, 1100, 8);   // baja primero para dejar sitio al texto (arriba a la izq.)
+        tell(HT.h5o); say(''); ieb.classList.remove('on'); mv(wh, 800, 630, 1100, 8);   // baja primero para dejar sitio al texto (arriba a la izq.)
         lt(() => say(TX.st.s5 || TX.o2.s5), 1800);
         const ui0 = o2ui(); scene.querySelectorAll('.o2-l, .o2, .dep-l, .dep, .dep-m').forEach(e => e.classList.add('a-fade'));
         // Montse 09/12: se puede arrastrar la ballena arriba y abajo y ver cómo cambian el oxígeno y la profundidad; si no la tocan, baja y sube sola
@@ -735,29 +752,21 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
         lt(() => { if (!manual) showTip(TX.tips.drag, 300, 540); }, 2600);
         lt(() => { if (!manual) hideTip(); }, 9400 + D2);
         wh.addEventListener('click', ev => { if (S.screen === '2.4') ev.stopPropagation(); });   // arrastrar no cuenta como tocar la pantalla
-        wh.addEventListener('pointerdown', ev => {
-          if (S.screen !== '2.4') return; ev.stopPropagation(); ev.preventDefault();
-          const sr = scene.getBoundingClientRect(), k = sr.width / W, sy = e => (e.clientY - sr.top) / k;
-          const off = sy(ev) - WY; wh.setPointerCapture(ev.pointerId);
-          if (!manual) { manual = true; hideTip(); let last = performance.now();
-            const loop = () => { if (S.screen !== '2.4') return; const now = performance.now(), dt = (now - last) / 1000; last = now;
-              const f = Math.max(0, Math.min(1, (WY - 110) / 560));
-              o2v = f < .06 ? Math.min(1, o2v + .4 * dt) : Math.max(0, o2v - (.02 + .1 * f) * dt);   // más hondo, se gasta antes; en la superficie respira
-              ui0.set(o2v, f); later(loop, 50); };
-            loop(); }
-          const moveTo = e => { const y = Math.max(110, Math.min(670, sy(e) - off)); const r = Math.max(-16, Math.min(16, (y - WY) * .6)); mv(wh, WX, y, 140, r); };
-          const mvH = e => moveTo(e), upH = () => { wh.removeEventListener('pointermove', mvH); wh.removeEventListener('pointerup', upH); wh.removeEventListener('pointercancel', upH); mv(wh, WX, WY, 400, 0); };
-          wh.addEventListener('pointermove', mvH); wh.addEventListener('pointerup', upH); wh.addEventListener('pointercancel', upH);
-        });
+        onUserDrag = () => { if (S.screen !== '2.4' || manual) return; manual = true; hideTip(); let last = performance.now();
+          const loop = () => { if (S.screen !== '2.4') return; const now = performance.now(), dt = (now - last) / 1000; last = now;
+            const f = Math.max(0, Math.min(1, (WY - 110) / 560));
+            o2v = f < .06 ? Math.min(1, o2v + .4 * dt) : Math.max(0, o2v - (.02 + .1 * f) * dt);   // más hondo, se gasta antes; en la superficie respira
+            ui0.set(o2v, f); later(loop, 50); };
+          loop(); };
         const tween = (ms, fn) => { const n = Math.round(ms / 50); for (let i = 0; i <= n; i++) lt(() => fn(i / n), i * 50); };
         const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         ui.set(.85, .34);
-        lt(() => { if (manual) return; mv(wh, 540, 640, 8300 + D2, 12); tween(8300 + D2, t => { const e = ease(t); ui.set(.85 - .65 * e, .34 + .6 * e); }); }, 600);
-        lt(() => { if (manual) return; say(''); mv(wh, 700, 130, 3600, -16); /* sube cuando el texto ya se ha ido (si no, lo pisaría) */ tween(3600, t => { const e = ease(t); ui.set(.2 + .8 * Math.max(0, e - .45) / .55, .94 - .94 * e); }); }, 9400 + D2);   // Montse 09/12: el texto del oxígeno, ~2 s más
+        lt(() => { if (manual) return; mv(wh, 810, 640, 8300 + D2, 12); tween(8300 + D2, t => { const e = ease(t); ui.set(.85 - .65 * e, .34 + .6 * e); }); }, 600);
+        lt(() => { if (manual) return; say(''); mv(wh, 830, 130, 3600, -16); /* sube cuando el texto ya se ha ido (si no, lo pisaría) */ tween(3600, t => { const e = ease(t); ui.set(.2 + .8 * Math.max(0, e - .45) / .55, .94 - .94 * e); }); }, 9400 + D2);   // Montse 09/12: el texto del oxígeno, ~2 s más
         auto(() => adv('2.5', step6), (13900 + D2) * SP);
       }
       function step6() {   // fundido a negro + «Ahora te toca a ti» / «¡Aprovecha al máximo tu energía!»
-        tell(HT.h0); say(''); if (k === 5) mv(wh, 700, 130, 0); shade.classList.add('on'); if (skip) skip.classList.add('out');
+        tell(HT.h0); say(''); if (k === 5) mv(wh, 830, 130, 0); shade.classList.add('on'); if (skip) skip.classList.add('out');
         lt(() => big.classList.add('on'), 1100);
         lt(() => big.classList.remove('on'), 3600 + D2);
         auto(() => go(PRACT ? '2b' : '3'), (4400 + D2) * SP);
@@ -765,15 +774,15 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       // cada pantalla empieza con la ballena donde la dejó la anterior
       // Montse 09/12: la animación sigue sin cortes — al pasar sola de una pantalla a la siguiente no se repinta nada,
       // solo cambia la pantalla «actual» (para Atrás/Siguiente y los comentarios). Con Siguiente/Atrás sí empieza de cero esa pantalla.
-      function adv(id, fn) { if (cur) past.push(cur); future = []; S.screen = id; cur = snap(); backBtn.disabled = !past.length; renderComments(); fn(); }
+      function adv(id, fn) { userY = false; onUserDrag = null; if (cur) past.push(cur); future = []; S.screen = id; cur = snap(); backBtn.disabled = !past.length; renderComments(); fn(); }
       // Montse 09/12: al volver con «Jugar otra vez», botón «Saltar tutorial» (va directo al juego)
       const skip = S.replay ? add(mk('button', 'abs skip-btn', L('Saltar tutorial', 'Skip tutorial'))) : null;
       if (skip) { skip.type = 'button'; skip.addEventListener('click', ev => { ev.stopPropagation(); paused = false; go('3'); }); }
       const shiftWorld = () => { world.style.transitionDuration = '0ms'; world.style.transform = `translateX(${-W}px)`; };
       if (k === 1) step1();
-      else if (k === 2) { mv(wh, 460, 330, 0); step2(); }
-      else if (k === 3) { shiftWorld(); mv(wh, 340, 330, 0); step4(); }
-      else if (k === 4) { shiftWorld(); mv(wh, 530, 454, 0); step5(); }
+      else if (k === 2) { mv(wh, 400, 330, 0); step2(); }
+      else if (k === 3) { shiftWorld(); mv(wh, 440, 290, 0); step4(); }
+      else if (k === 4) { shiftWorld(); mv(wh, 790, 360, 0); step5(); }
       else { shiftWorld(); step6(); }
       return {};
     },
@@ -813,7 +822,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       const dHand = add(mk('div', 'abs st-dhand')); dHand.innerHTML = '<i></i>'; const dhi = mk('img', 'pic'); dhi.src = 'img/tap-hand.png'; dhi.alt = ''; size(dhi, 130, 120); dHand.appendChild(dhi);
       const title = add(mk('div', 'abs pr-title', PT.title));
       const shade = add(mk('div', 'blackout'));
-      const big = add(mk('div', 'abs h1 st-big', PT.turn + '<div class="st-big2">' + TX.st.s0 + '</div>')); size(at(big, 0, 490), W); big.style.textAlign = 'center';
+      const big = add(mk('div', 'abs h1 st-big', PT.turn + '<div class="st-big2">' + TX.st.s0 + '</div>')); size(at(big, 0, 430), W); big.style.textAlign = 'center';
       const tell = h => { current.hint = h + ' Práctica = PROPUESTA ICARIA UX sobre la idea de Montse (09/12); textos por validar.'; showHint(); };
       const touch = (fn) => { wh.classList.add('st-touch'); at(hand, WX + 640, WY + 200); hand.classList.add('on');
         const h = ev => { ev.stopPropagation(); wh.classList.remove('st-touch'); hand.classList.remove('on'); wh.removeEventListener('click', h); fn(); }; wh.addEventListener('click', h); };
@@ -864,30 +873,32 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       seabed(); fish();
       // Resumen rediseñado por Montse (Figma v3, 6008:1185, 09/12): «Restante final» + puntos, barra grande en degradado,
       // dos columnas separadas por una línea de puntos (gastada en azul · obtenida por krill en naranja), calorías y puntos
-      const kc = v => Math.round(v * KCAL).toLocaleString(LOC) + ' ' + L('calorías', 'calories');
-      const pp = v => { const n = pts(v); return n + (n === 1 ? L(' punto', ' point') : L(' puntos', ' points')); };
+      const kc = v => Math.round(pts(v) * KCAL).toLocaleString(LOC) + ' ' + L('calorías', 'calories');
+      const pp = v => { const n = pts(v); return n.toLocaleString(LOC) + (n === 1 ? L(' punto', ' point') : L(' puntos', ' points')); };
       const sv = (cls, html, x, y, w, align, css) => { const t = add(mk('div', 'abs su2 ' + cls, html)); size(at(t, x, y), w); t.style.textAlign = align || 'left'; if (css) t.style.cssText += css; return t; };
       const bar = (x, y, w, h, frac, grad) => { const o = add(mk('div', 'abs su2-bar')); size(at(o, x, y), w, h); o.style.borderRadius = h / 2 + 'px';
         const i = mk('i'); i.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%'; i.style.background = 'linear-gradient(90deg,' + grad + ')'; i.style.backgroundSize = w + 'px 100%'; i.style.borderRadius = h / 2 + 'px'; o.appendChild(i); return o; };
-      sv('su2-t', TX.suRest, 526, 157, 622, 'center');
-      sv('su2-v', pp(R.final), 1159, 187, 400, 'left', 'font-weight:500');
-      bar(593, 270, 831, 23, R.final / P.MAX, '#e8664f,#ffd089');
-      sv('su2-l', TX.suSpent2, 571, 429, 380);
-      sv('su2-c', kc(R.spent), 566, 490, 380);
-      sv('su2-v', pp(R.spent), 567, 550, 380, 'left', 'font-weight:500');
-      bar(566, 645, 298, 8, R.spent / P.MAX, '#3387fc,#89deff');
-      const ln = add(mk('div', 'abs su2-ln')); size(at(ln, 963, 369), 0, 327);
-      sv('su2-l', TX.suGained2, 1080, 426, 600);
-      sv('su2-c', kc(R.gained), 1080, 474, 600);
-      sv('su2-v', pp(R.gained), 1082, 529, 600, 'left', 'font-weight:500');
-      bar(1083, 645, 298, 8, R.gained / P.MAX, '#f34323,#ffd089');
+      // Montse 09/12: resumen nuevo (Figma 6022:256): título a la izq., barra 800 × 21, «N puntos» + calorías en la misma línea; columnas más pequeñas
+      sv('su2-t', TX.suRest, 522, 230, 800, 'left', 'font-size:58px;line-height:84px');
+      bar(514, 314, 800, 21, R.final / P.MAX, '#e8664f,#ffd089');
+      sv('su2-v', `${pp(R.final)} <span style="font-weight:300;font-size:36.7px;margin-left:14px">${kc(R.final)}</span>`, 514, 348, 1000, 'left', 'font-weight:500;font-size:53.6px;line-height:67px;white-space:nowrap');
+      sv('su2-l', TX.suSpent2, 666, 504, 250, 'left', 'font-size:24px;line-height:30px');
+      sv('su2-c', kc(R.spent), 662, 556, 250, 'left', 'font-size:27.5px;line-height:34px');
+      sv('su2-v', pp(R.spent), 662, 593, 250, 'left', 'font-weight:500;font-size:37.7px;line-height:47px');
+      bar(662, 689, 256, 7, R.spent / KRILL_MAX, '#3387fc,#89deff');
+      const ln = add(mk('div', 'abs su2-ln')); size(at(ln, 924, 504), 0, 219);
+      sv('su2-l', TX.suGained2, 993, 504, 520, 'left', 'font-size:24px;line-height:30px');
+      sv('su2-c', kc(R.gained), 995, 559, 400, 'left', 'font-size:27.5px;line-height:34px');
+      sv('su2-v', pp(R.gained), 995, 596, 400, 'left', 'font-weight:500;font-size:37.7px;line-height:47px');
+      bar(995, 682, 256, 7, R.gained / KRILL_MAX, '#f34323,#ffd089');
+      // Montse 09/12: las barras de gastada y obtenida, proporcionales al máximo que se podría haber conseguido (todo el krill de la partida), con el fondo gris como la de arriba
       const high = R.final > P.START + 1e-6;
-      { const bb = button(TX.again, 790, 729, 340, () => { S.res = null; S.replay = true; go('2'); /* Montse 09/12: vuelve a la intro, con «Saltar tutorial» */ }); bb.style.height = '124px'; bb.style.borderRadius = '62px'; bb.style.fontSize = '34px'; bb.style.fontFamily = 'Roboto, var(--ui)'; bb.style.fontWeight = '500'; }
+      { const bb = button(TX.again, 768, 752, 340, () => { S.res = null; S.replay = true; go('2'); /* Montse 09/12: vuelve a la intro, con «Saltar tutorial» */ }); bb.style.height = '124px'; bb.style.borderRadius = '62px'; bb.style.fontSize = '34px'; bb.style.fontFamily = 'Roboto, var(--ui)'; bb.style.fontWeight = '500'; bb.classList.remove('glow'); bb.classList.add('su2-again'); }   // Figma 6022:256: sin flecha ni brillo
       auto(toIdle, T.results);
       const why = { full: 'barra llena (victoria)', empty: 'barra vacía (derrota)', time: 'se acabaron los 80 s', skip: 'terminada con Siguiente →' }[R.reason] || '';
       return { hint: (!R.sample ? 'Resultado de tu partida: ' + why + ', ' + R.lunges + (R.lunges === 1 ? ' embestida. ' : ' embestidas. ') : 'Valores de ejemplo. ') +
         '<b>Toca «' + TX.again + '»</b> para volver a jugar; si nadie toca, vuelve al reposo a los ' + T.results / 1000 + ' s. ' +
-        'Diseño del resumen de Montse (Figma v3): sin frase final. Barras sobre el máximo (18 puntos). Puntos redondeados; calorías = puntos × 91.400.' };
+        'Diseño del resumen de Montse (Figma 6022:256): sin frase final. Barras sobre el máximo (18 puntos). Puntos con un decimal; calorías = puntos × 91.400; restante = 6 + obtenida − gastada (tope 18).' };
     }
   };
 
@@ -1062,7 +1073,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
           }
           if (L >= T.lunge) { G.lunge = -1; if (!G.caught) feedback(TX.fb.miss); }
         }
-        if (G.swim) { G.e -= G.swim * dt; paint(); }
+        if (G.swim) { G.e -= G.swim * dt; G.spent += G.swim * dt; paint(); }   // lo que cuesta nadar también cuenta como energía gastada (restante = inicio + obtenida − gastada)
         G.v += (vt - G.v) * Math.min(1, dt * (vt > G.v ? 7 : 3));          // acelera rápido, frena despacio
         G.o += ((G.lunge > T.open && G.lunge < T.close ? 1 : 0) - G.o) * Math.min(1, dt * 14);   // boca: fundido entre dibujos
         G.x += Math.cos(G.th) * G.v * dt; G.y += Math.sin(G.th) * G.v * dt;
@@ -1075,7 +1086,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
       }
       if (!G.over && !G.ready && !G.paused) { const d = G.v * dt; G.x += d; swarms.forEach(sw => sw.x += d); }   // antes de empezar ya nada (sin gastar ni contar tiempo)
       // cámara: sigue a la ballena en horizontal; en la embestida se adelanta y la cámara la alcanza
-      const tgtCam = G.x - 900; G.cam += (tgtCam - G.cam) * Math.min(1, dt * 2.6);
+      const tgtCam = G.x - 900; G.cam = tgtCam;   // Montse 09/12: la ballena nunca va hacia atrás en pantalla — la cámara va pegada a ella (antes se adelantaba al embestir y luego volvía)
       if (fbEl && (fbT -= dt * 1000) <= 0) { const e = fbEl; fbEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 400); }
       tick();
       draw(now);
