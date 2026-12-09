@@ -178,8 +178,8 @@ body[data-view="sim"] .ctx3 { display: block; }
 .st-k.hi { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px rgba(255,214,90,.95)); animation: stPulse 1.4s ease-in-out infinite; }
 .st-k.eaten { opacity: 0; transform: scale(.3); transition-duration: .5s; }
 .st-lines { left: 0; top: 0; opacity: 0; transition: opacity .15s; } .st-lines.on { opacity: 1; }
-.blackout { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .9s; z-index: 5; } .blackout.on { opacity: 1; }
-.blackout.out { opacity: 1; animation: bOut .9s ease-out .1s forwards; } @keyframes bOut { to { opacity: 0 } }
+.blackout { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .9s; z-index: 5; } .blackout.on { opacity: .6; }   /* Montse 09/12: fundido más leve, no negro del todo */
+.blackout.out { opacity: .6; animation: bOut .9s ease-out .1s forwards; } @keyframes bOut { to { opacity: 0 } }
 .st-wh .pic { position: absolute; left: 0; top: 0; transition: opacity .25s; } .st-wh:not(.open) .pic:not(.st-closed), .st-wh.open .st-closed { opacity: 0; }   /* boca: cerrada / abierta */
 .st-swim { animation: stSwim 2.6s ease-in-out infinite; transform-origin: 60% 50%; }
 @keyframes stSwim { 0%, 100% { transform: translateY(-8px) rotate(-1.2deg) } 50% { transform: translateY(10px) rotate(1.2deg) } }
@@ -363,7 +363,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Eat Like a Whale · Interactive game</strong><span>WR1-302-IA01 · v2 · Spanish and English («Language» variable) · prototype from the 90% MB text + WR1 60% workshop screens · low fidelity, greys · 09/12/2026</span></div>
+    <div class="ttl"><strong>Eat Like a Whale · Interactive game</strong><span>WR1-302-IA01 · v7 · English (Spanish via «Language») («Language» variable) · prototype from the 90% MB text + WR1 60% workshop screens · low fidelity, greys · 09/12/2026</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Next →</button></span>
@@ -455,7 +455,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     obGoal: 'Llena tu reserva de energía comiendo en los enjambres de kril más densos que encuentres.', obBtn: 'Empezar a comer',
     bar: 'Reserva de energía',
     fb: { miss: 'No has cogido kril. Energía gastada', S: 'Poca ganancia. ¿Valía la pena esa embestida?', N: 'Buena ganancia', L: '¡Gran ganancia!' },
-    suTitle: 'Resumen de alimentación', suBar: 'Reserva de energía', suSpent: 'Energía gastada al comer:', suGained: 'Energía ganada con el kril:', suFinal: 'Energía final:', suRest: 'Puntuación final', suSpent2: 'Energía gastada', suGained2: 'Energía obtenida por krill',
+    suTitle: 'Resumen de alimentación', suBar: 'Reserva de energía', suSpent: 'Energía gastada al comer:', suGained: 'Energía ganada con el kril:', suFinal: 'Energía final:', suRest: 'Reserva de energía', suSpent2: 'Energía gastada', suGained2: 'Energía obtenida por krill',
     unit: 'puntos de energía',
     suLow: 'La ballena necesita más energía: la próxima vez, elige enjambres de kril más densos.',          // taller, diap. 18
     suHigh: 'Los enjambres densos de kril pueden dar más energía de la que cuesta nadar y comer.',           // MB s.11 (PROVISIONAL: el taller solo trae la de bajo rendimiento)
@@ -475,14 +475,14 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     obGoal: 'Fill your energy reserves by feeding on the densest krill swarms you can find.', obBtn: 'Start feeding',
     bar: 'Energy reserve',
     fb: { miss: 'No krill caught. Energy spent', S: 'Low return. Was that lunge worth it?', N: 'Good return', L: 'High return!' },
-    suTitle: 'Feeding summary', suBar: 'Energy reserve', suSpent: 'Energy spent feeding:', suGained: 'Energy gained from krill:', suFinal: 'Final energy:', suRest: 'Final score', suSpent2: 'Energy spent', suGained2: 'Energy gained from krill',
+    suTitle: 'Feeding summary', suBar: 'Energy reserve', suSpent: 'Energy spent feeding:', suGained: 'Energy gained from krill:', suFinal: 'Final energy:', suRest: 'Energy reserve', suSpent2: 'Energy spent', suGained2: 'Energy gained from krill',
     unit: 'energy points',
     suLow: 'The whale needs more energy, so choose denser krill swarms on your next try.',
     suHigh: 'Dense krill swarms can provide more energy than swimming and feeding cost.',
     again: 'Play again'
   };
   // Idioma de la pantalla (variable «Idioma», Montse 09/12): ES por defecto; los avisos del panel siguen en español
-  const LANG = (() => { try { return localStorage.getItem(KEY + '-lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } })();
+  const LANG = (() => { try { return localStorage.getItem(KEY + '-lang7') === 'es' ? 'es' : 'en'; } catch (e) { return 'en'; } })();   // web v7: en inglés por defecto
   const TX = LANG === 'en' ? TX_EN : TX_ES;
   const L = (es, en) => LANG === 'en' ? en : es;
   const LOC = LANG === 'en' ? 'en-GB' : 'es-ES'; document.documentElement.lang = LANG;
@@ -1175,7 +1175,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     else if (e.key === ' ' && current.lunge) { e.preventDefault(); current.lunge(); }
     else if (e.key === 'w' || e.key === 'W') wrist();
   });
-  const langSel = document.getElementById('lang'); langSel.value = LANG; langSel.addEventListener('change', () => { store.set('lang', langSel.value); location.reload(); });
+  const langSel = document.getElementById('lang'); langSel.value = LANG; langSel.addEventListener('change', () => { store.set('lang7', langSel.value); location.reload(); });
   const practSel = document.getElementById('pract'); practSel.value = PRACT ? 'on' : 'off';
   const practOpt = () => { const o = [...jump.options].find(x => x.value === '2b'); if (o) o.hidden = !PRACT; };
   practSel.addEventListener('change', () => { PRACT = practSel.value === 'on'; store.set('pract', practSel.value); practOpt(); if (S.screen.startsWith('2')) { paused = false; S = { screen: '2' }; render(); } });
