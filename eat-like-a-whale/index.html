@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo Eat Like a Whale (ES)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+<style>
+/* Prototipo WR1-302-IA01 Eat Like a Whale (skill prototipo-ilmi), 04/12/2026.
+   Fuente: texto del MB 90 % (DD 11/11) + pantallas del taller «WR1 60% OCS Comments» (diap. 16–19).
+   Versión 2 (ES/EN con la variable «Idioma»): en la web del equipo desde el 09/12 (Montse: «súbeme el prototipo como versión 2… a GitHub»). El artefacto sigue siendo la v1 en inglés y no se toca.
+   Baja fidelidad, todo en grises (Montse, 04/12); solo el foco de lo tocable en azul (#39B8D8). */
+:root {
+  --bg: #e9e8e4; --fg: #1c1c1a; --muted: #5c5b57; --line: #cbc9c3; --ctl: #ffffff; --well: #d3d1cb;
+  --ui: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ex: "Roboto", system-ui, sans-serif;
+  --focus: #39B8D8;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #151514; --fg: #ebeae6; --muted: #a29f98; --line: #3a3936; --ctl: #242422; --well: #0d0d0c; color-scheme: dark } }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
+.app { height: 100%; display: flex; flex-direction: column; }
+
+/* --- barra de revisión (en inglés) --- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
+.ttl { display: flex; flex-direction: column; min-width: 0; }
+.ttl strong { font-size: 15px; font-weight: 700; }
+.ttl span { font-size: 12px; color: var(--muted); }
+.hint { flex: 1 1 100%; order: 3; margin: 0; font-size: 13px; line-height: 1.4; height: calc(2 * 1.4em); overflow-y: auto; color: var(--muted); min-width: 0; }
+.hint b { color: var(--fg); font-weight: 600; }
+.ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctrls label { font-size: 12px; color: var(--muted); }
+.ctrls select, .ctrls button { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 100%; }
+.ctrls button:focus-visible, .ctrls select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ctrls button:disabled { opacity: .45; cursor: default; }
+.ctrls button.phys { font-weight: 700; background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.ctrls .gh { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; text-decoration: none; white-space: nowrap; }
+.ctrls .note { font: 500 12px var(--ui); color: var(--c-fg); background: var(--c-bg); border-radius: 8px; padding: 6px 10px; white-space: nowrap; cursor: help; }
+.work { flex: 1; min-height: 0; display: flex; position: relative; }
+.viewport { flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; background: var(--well); padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* --- comentarios del cliente (como en Toolbar Camera) --- */
+:root { --card: #f7f6f3; --b-bg: #fff2cc; --b-fg: #6b4e00; --c-bg: #fbe0de; --c-fg: #8a1c12; --acc: #e8742c; --up-bg: #e6eef0; --up-fg: #234a55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --card: #1d1d1b; --b-bg: #3a3016; --b-fg: #f3d98a; --c-bg: #3d1c19; --c-fg: #f2a59c; --up-bg: #1b2b30; --up-fg: #b9dbe4; } }
+.ctrls button.cp-tog[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.cp-badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--acc); color: #220900; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.cpanel[hidden] { display: none; }
+.cpanel { width: min(440px, 42vw); flex: none; min-width: 0; border-left: 1px solid var(--line); background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; }
+.cpanel button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.cp-ph { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.cp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cp-top strong { font-size: 15px; }
+.cp-src { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.cp-x { font: 500 12px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; flex: none; }
+.cp-segs { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.cp-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cp-seg button { font: 500 12px var(--ui); color: var(--fg); background: var(--ctl); border: 0; padding: 5px 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.cp-seg button + button { border-left: 1px solid var(--line); }
+.cp-seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.cp-list { padding: 12px 16px 24px; display: grid; gap: 12px; align-content: start; }
+.cp-empty { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cp-cm { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; min-width: 0; }
+.cp-cm.hit { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.cp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cp-num { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cp-pill { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; letter-spacing: .02em; }
+.cp-pill.B { background: var(--b-bg); color: var(--b-fg); }
+.cp-pill.C { background: var(--c-bg); color: var(--c-fg); }
+.cp-pg { font-size: 11px; color: var(--muted); margin-left: auto; }
+.cp-blk { display: grid; gap: 6px; min-width: 0; }
+.cp-blk h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cp-blk p { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.cp-blk p .lg { display: inline-block; margin-right: 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--muted); vertical-align: 1px; }
+.cp-blk p.es { color: var(--muted); }
+.cp-resp { border-top: 1px dashed var(--line); padding-top: 10px; }
+.cp-upd { border: 1px solid var(--line); border-left: 4px solid var(--up-fg); background: var(--up-bg); border-radius: 8px; padding: 10px 12px; }
+.cp-upd h4 { color: var(--up-fg); }
+.cp-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+.cp-chips button { font: 500 11px var(--ui); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; cursor: pointer; }
+.cp-chips button:hover { border-color: var(--acc); }
+.cp-chips span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+@media (max-width: 760px) { .cpanel { position: absolute; inset: 0; width: auto; border-left: 0; z-index: 30; } }
+
+/* --- pantalla de la pieza: 32" a 1920 × 1080, en grises --- */
+/* vista «Simulation»: el mostrador desde arriba, a escala del plano EXD-526203 (09/12) */
+.rig { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.device { inset: auto; }
+.room { position: absolute; left: 0; top: 0; display: none; background: #fff; border-radius: 10px; box-shadow: 0 30px 60px rgba(0,0,0,.12); overflow: hidden; }
+
+.room img, .room svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room text { font-family: var(--ui); fill: #333; paint-order: stroke; stroke: #fff; stroke-width: .35em; stroke-linejoin: round; }
+.room text.b { font-weight: 700; fill: #111; }
+.room .ld { stroke: #555; stroke-width: 2.5; fill: none; }
+.device { position: absolute; inset: 0; display: none; font-family: var(--ui); color: #444; }
+body[data-view="sim"] .device { display: none; }
+/* Simulación 3D (09/12): contexto a escala, 1 px del mundo = 1 mm */
+.ctx3 { position: absolute; left: 0; top: 0; display: none; overflow: hidden; border-radius: 10px; background: linear-gradient(#f4f4f4, #dcdcdc); perspective: 1400px; perspective-origin: 50% 42%; cursor: grab; touch-action: none; user-select: none; }
+.ctx3:active { cursor: grabbing; }
+body[data-view="sim"] .ctx3 { display: block; }
+.cam3 { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.f3 { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-style: preserve-3d; }
+.f3.top { background: #e9e9e9; } .f3.fr { background: #c9c9c9; } .f3.sd { background: #b4b4b4; } .f3.bk { background: #bdbdbd; }
+.f3.top.dark { background: #a9a9a9; } .f3.top.hatch { background: repeating-linear-gradient(135deg, #dedede 0 22px, #cdcdcd 22px 44px); }
+.f3.floor { background-color: #f6f6f6; background-image: linear-gradient(90deg, rgba(0,0,0,.16) 0 8px, transparent 8px), linear-gradient(rgba(0,0,0,.16) 0 8px, transparent 8px); background-size: 1000px 1000px; }
+.f3.island { background: #e2e2e2; } .f3.plinth { background: #9d9d9d; }
+.f3.bezel { background: #2b2b2b; border-radius: 16px; }
+.f3.grille { border-radius: 10px; background: #bcbcbc radial-gradient(circle, #5e5e5e 0 8px, transparent 9px) 0 0 / 30px 30px; }
+.f3.tray { background: #cfcfcf; border: 8px solid #a3a3a3; border-radius: 30px; }
+.f3.scr { overflow: hidden; background: #fff; transform-origin: 50% 50%; }
+.f3.scr .mir, .f3.scr canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.f3.scr .mir > .stage { position: absolute; left: 0 !important; top: 0 !important; transform: none !important; background: transparent !important; }
+.f3.rfid3 { border-radius: 50%; border: 10px solid #555; background: radial-gradient(circle, #eee 0 30%, #bbb 31% 100%); cursor: pointer; padding: 0; }
+.f3.rfid3.next { box-shadow: 0 0 0 14px rgba(57,184,216,.5), 0 0 60px 20px rgba(57,184,216,.6); }
+.f3.pp svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.f3.whale3 { background: center / contain no-repeat url(img/whale-steer.png); opacity: .5; }
+.f3.l3 { width: auto !important; height: auto !important; white-space: nowrap; font: 600 50px/1.2 var(--ui); color: #222; background: rgba(255,255,255,.9); padding: 10px 22px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.12); pointer-events: none; }
+.ctx3.pov .pp, .ctx3.pov .l3 { display: none; }
+.c3ui { position: absolute; right: 24px; top: 20px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; max-width: 70%; }
+.c3ui button { font: 600 30px var(--ui); padding: 12px 22px; border-radius: 40px; border: 2px solid #888; background: #fff; color: #222; cursor: pointer; }
+.c3ui button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222; }
+.c3help { position: absolute; right: 24px; bottom: 20px; background: rgba(255,255,255,.85); padding: 6px 14px; border-radius: 10px; font: 500 28px var(--ui); color: #555; }
+.ctx3 .room { box-shadow: 0 6px 24px rgba(0,0,0,.2); border: 3px solid #888; }
+.room.mini text, .room.mini .ld { display: none; }
+.room .mcap { display: none; }
+.room.mini .mcap { display: block; position: absolute; left: 14px; top: 10px; font: 600 26px var(--ui); color: #333; background: rgba(255,255,255,.85); padding: 2px 10px; border-radius: 8px; }
+.dv { position: absolute; box-sizing: border-box; }
+.dv-top { background: #d2d2d2; border: 6px solid #8f8f8f; border-radius: 10px; box-shadow: 0 30px 60px rgba(0,0,0,.18); }
+.dv-stub { background: repeating-linear-gradient(135deg, #e4e4e4 0 18px, #d6d6d6 18px 36px); border: 6px solid #b9b9b9; }
+.dv-bezel { background: #2f2f2f; border-radius: 18px; }
+.dv-spk { border-radius: 12px; background: #c4c4c4 radial-gradient(circle, #6d6d6d 0 9px, transparent 10px) 0 0 / 34px 34px; }
+.dv-rfid { border-radius: 50%; border: 10px solid #5a5a5a; background: radial-gradient(circle, #eee 0 30%, #bdbdbd 31% 100%); cursor: pointer; padding: 0; }
+.dv-rfid.next { box-shadow: 0 0 0 14px rgba(57,184,216,.45), 0 0 70px 24px rgba(57,184,216,.55); }
+.dv-rfid:focus-visible { outline: 8px solid #111; outline-offset: 8px; }
+.dv-lbl { font-size: 52px; font-weight: 500; line-height: 1.2; color: #555; white-space: nowrap; }
+.dv-lbl.wrap { white-space: normal; }
+.dv-dim { border-top: 4px solid #777; }
+.dv-dim::before, .dv-dim::after { content: ""; position: absolute; top: -22px; width: 4px; height: 40px; background: #777; }
+.dv-dim::before { left: 0 } .dv-dim::after { right: 0 }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: linear-gradient(#f6f6f6, #d6d6d6);   /* Montse 09/12: fondo gris del Figma */ font-family: var(--ex); color: #111; user-select: none; -webkit-user-select: none; touch-action: none; }
+.stage.tap { cursor: pointer; }
+.scene { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.pic { display: block; pointer-events: none; }
+.ctr { text-align: center; }
+.h1 { font-weight: 700; font-size: 80px; line-height: 1; letter-spacing: -.5px; }
+.sub { font-weight: 400; font-size: 28px; line-height: 1.2; }
+.h2 { font-weight: 700; font-size: 42px; line-height: 1; }
+.lab { font-weight: 400; font-size: 28px; line-height: 1.2; }
+.val { font-weight: 700; font-size: 44px; line-height: 1; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 22px; box-sizing: border-box; font: 600 23px var(--ex); color: #fff; background: #4a4a4a; border: 0; border-radius: 41px; cursor: pointer; padding: 0; }
+.btn::after { content: ""; width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 22px solid #fff; }
+.glow { box-shadow: 0 0 0 6px rgba(57,184,216,.45), 0 0 34px 10px rgba(57,184,216,.55); }
+.stage button:focus-visible { outline: 6px solid #111; outline-offset: 6px; }
+.bob { animation: bob 4s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(0deg) } 50% { transform: translateY(-18px) rotate(-1.2deg) } }
+.drift { animation: drift 9s ease-in-out infinite; }
+@keyframes drift { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-30px) } }
+/* intro guiada */
+.st-world { left: 0; top: 0; transition: transform 2.4s ease-in-out; }
+.st-cap { text-align: center; font-size: 46px; font-weight: 500; line-height: 1.25; opacity: 0; transition: opacity .35s; }
+.st-cap.on { opacity: 1; }
+.st-big { opacity: 0; transition: opacity .6s; color: #fff; z-index: 6; } .st-big.on { opacity: 1; }
+.st-wh { left: 0; top: 0; transition-property: transform; transition-timing-function: ease-in-out; }
+.st-bub { opacity: 0; transform: scale(.6); transform-origin: 10% 100%; transition: opacity .45s, transform .45s cubic-bezier(.2,.8,.3,1.3); border-radius: 50%; }
+.st-bub.on { opacity: 1; transform: none; }
+.st-bub .cl { position: absolute; inset: 0; border-radius: 50%; background: #fff; border: 0;   /* Montse 09/12: sin trazado */ }
+.st-bub i { position: absolute; border-radius: 50%; background: #fff; border: 0; }
+.st-bub .d1 { left: 40px; top: 200px; width: 44px; height: 44px; } .st-bub .d2 { left: 10px; top: 255px; width: 24px; height: 24px; }
+.st-touch { cursor: pointer; pointer-events: auto; animation: stPulse 1.4s ease-in-out infinite; }
+.st-bub.st-touch .cl, .st-bub.st-touch i { border-color: #39B8D8; box-shadow: 0 0 0 6px rgba(57,184,216,.45), 0 0 34px 10px rgba(57,184,216,.55); }
+.st-wh.st-touch { filter: drop-shadow(0 0 6px #39B8D8) drop-shadow(0 0 22px rgba(57,184,216,.9)); }
+@keyframes stPulse { 0%, 100% { opacity: 1 } 50% { opacity: .78 } }
+.st-k { opacity: 0; transition: opacity .6s, transform .5s, filter .6s; } .st-k.on { opacity: 1; } .st-k.gone { opacity: 0; transform: translateX(-120px); transition-duration: 1.4s; }
+.st-k.hi { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px rgba(255,214,90,.95)); animation: stPulse 1.4s ease-in-out infinite; }
+.st-k.eaten { opacity: 0; transform: scale(.3); transition-duration: .5s; }
+.st-lines { left: 0; top: 0; opacity: 0; transition: opacity .15s; } .st-lines.on { opacity: 1; }
+.blackout { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .9s; z-index: 5; } .blackout.on { opacity: 1; }
+.blackout.out { opacity: 1; animation: bOut .9s ease-out .1s forwards; } @keyframes bOut { to { opacity: 0 } }
+.st-swim { animation: stSwim 2.6s ease-in-out infinite; transform-origin: 60% 50%; }
+@keyframes stSwim { 0%, 100% { transform: translateY(-8px) rotate(-1.2deg) } 50% { transform: translateY(10px) rotate(1.2deg) } }
+.st-f.dim { opacity: .22; }
+.st-hand { width: 130px; height: 120px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; } .st-hand.on { opacity: 1; }
+.st-hand img { position: absolute; left: 0; top: 0; animation: stTap 1.2s ease-in-out infinite; }
+.st-hand i { position: absolute; left: 22px; top: -8px; width: 40px; height: 40px; border-radius: 50%; border: 4px solid #39B8D8; animation: stRing 1.2s ease-out infinite; }
+@keyframes stTap { 0%, 100% { transform: translate(0, 0) } 40% { transform: translate(-6px, -12px) } 55% { transform: translate(0, 0) scale(.94) } }
+@keyframes stRing { 0%, 50% { transform: scale(.4); opacity: 0 } 55% { opacity: 1 } 100% { transform: scale(1.8); opacity: 0 } }
+/* oxígeno y profundidad */
+.o2-l, .dep-l { top: 132px; width: 200px; text-align: center; font-weight: 600; font-size: 26px; color: #222; z-index: 3; }
+.o2-l { left: -10px; } .dep-l { left: 1694px; top: 149px; }
+.o2 { left: 59px; top: 194px; width: 15px; height: 637px; border-radius: 8px; background: #dbdbdb; overflow: hidden; z-index: 3; }   /* Figma Montse 09/12 */
+.o2 i { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; border-radius: 8px; background: linear-gradient(to top, #e0f3f6, #03bbe0) bottom / 100% 637px no-repeat; transition: height .15s linear; }
+.o2.low i { animation: o2p .7s ease-in-out infinite; } @keyframes o2p { 50% { opacity: .35 } }
+.dep { left: 1849px; top: 295px; width: 0; height: 636px; z-index: 3; }   /* Figma Montse: solo las cifras, sin línea */
+.dep-t { position: absolute; left: 0; width: 80px; transform: translateY(-50%); font-size: 16px; color: #4d4d4d; }
+.dep-t b { display: none; }
+.dep-m { left: 1706px; width: 130px;   /* Montse 09/12: que no pise las cifras (acaba en x 1836, las cifras empiezan en 1849) */ transform: translateY(-50%); text-align: right; padding-right: 22px; box-sizing: border-box; font-weight: 700; font-size: 30px; color: #111; z-index: 3; text-shadow: 0 0 6px #fff, 0 0 12px #fff; }
+.dep-m::after { content: ""; position: absolute; right: 0; top: 50%; margin-top: -11px; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 16px solid #111; }
+/* inicio del juego */
+.gs-wrap { inset: 0; z-index: 6; pointer-events: none; transition: opacity .45s; } .gs-wrap.out { opacity: 0; }
+.gs-wrap::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.78); }   /* Figma v3: 78 % */
+.gs-arrow { position: absolute; left: 946px; top: 120px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 22px solid #111; animation: gsUp 1.2s ease-in-out infinite; }
+@keyframes gsUp { 50% { transform: translateY(-8px) } }
+.gs-start { position: absolute; left: 0; width: 1920px; top: 152px; text-align: center; font-weight: 700; font-size: 44px; color: #111; }
+.gs-kc { position: absolute; left: 0; width: 1920px; top: 214px; text-align: center; font-size: 32px; color: #111; text-shadow: 0 0 8px #fff, 0 0 16px #fff; }
+.gs-kc span { display: block; margin-top: 8px; font-size: 24px; color: #555; }
+.gs-card { position: absolute; left: 510px; top: 660px; width: 900px; box-sizing: border-box; padding: 44px 60px; border-radius: 28px; background: #fff; border: 3px solid #222; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.15); }
+.gs-h { font-weight: 700; font-size: 48px; margin-bottom: 18px; } .gs-g { font-size: 34px; line-height: 1.3; } .gs-tap { margin-top: 30px; font-size: 26px; color: #666; }
+/* Montse 09/12: inicio en dos pasos — 1) objetivo en el centro con overlay; 2) al quitarse, la explicación de las calorías señalando la barra */
+.gs-wrap::before { transition: background .45s; }
+.gs-wrap.a::before { background: rgba(0,0,0,.55); }
+.gs-wrap.a .gs-card { top: 50%; transform: translateY(-50%); }
+.gs-arrow, .gs-start, .gs-kc, .gs-tap2, .gs-card { transition: opacity .45s; }
+.gs-wrap.a .gs-arrow, .gs-wrap.a .gs-start, .gs-wrap.a .gs-kc, .gs-wrap.a .gs-tap2 { opacity: 0; }
+.gs-wrap.b .gs-card { opacity: 0; }
+.skip-btn { left: 1520px; top: 948px; width: 336px; height: 72px; box-sizing: border-box; border-radius: 36px; background: #fff; border: 3px solid #222; font: 600 30px var(--ex); color: #111; cursor: pointer; z-index: 4; box-shadow: 0 6px 20px rgba(0,0,0,.12); transition: opacity .4s; }   /* Montse 09/12: «Saltar tutorial» al volver a jugar */
+.skip-btn.out { opacity: 0; pointer-events: none; }
+.gs-tap2 { position: absolute; left: 50%; top: 330px; transform: translateX(-50%); white-space: nowrap; box-sizing: border-box; padding: 18px 40px; border-radius: 44px; background: #fff; border: 3px solid #222; font-weight: 600; font-size: 36px; color: #111; box-shadow: 0 6px 24px rgba(0,0,0,.12); }   /* Montse 09/12: «Tap to start» más visible */
+.gs-wrap.b .gs-tap2 { animation: tapP 1.6s ease-in-out infinite; } @keyframes tapP { 50% { transform: translateX(-50%) scale(1.05); } }
+.ebar.gs-hi { z-index: 7; box-shadow: 0 0 0 5px #fff, 0 0 0 9px #111; animation: gsHi 1.2s ease-in-out infinite; } @keyframes gsHi { 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 9px rgba(17,17,17,.35) } }
+.ebar-l { z-index: 7; position: absolute; }
+/* indicadores de la intro */
+.st-tip { box-sizing: border-box; padding: 18px 34px; border-radius: 44px; background: #fff; border: 3px solid #222; font-weight: 600; font-size: 34px; white-space: nowrap; opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .35s; pointer-events: none; z-index: 4; }
+.st-tip.on { opacity: 1; transform: none; }
+.st-tip::before { content: ""; position: absolute; left: 70px; top: -18px; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 18px solid #222; }
+.st-grab { cursor: grab; filter: drop-shadow(0 0 6px #39B8D8) drop-shadow(0 0 22px rgba(57,184,216,.9)); touch-action: none; }
+.st-dhand { width: 130px; height: 120px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; } .st-dhand.on { opacity: 1; }
+.st-dhand img { position: absolute; left: 0; top: 0; animation: stDrag 2.4s ease-in-out infinite; }
+.st-dhand i { position: absolute; left: 22px; top: -8px; width: 40px; height: 40px; border-radius: 50%; border: 4px solid #39B8D8; animation: stDragR 2.4s ease-in-out infinite; }
+@keyframes stDrag { 0%, 10% { transform: translate(0, 0) scale(1) } 18% { transform: translate(0, 0) scale(.92) } 50% { transform: translate(0, -170px) scale(.92) } 62% { transform: translate(0, -170px) scale(1) } 100% { transform: translate(0, 0) } }
+@keyframes stDragR { 0%, 12% { opacity: 0; transform: translate(0, 0) } 18% { opacity: 1; transform: translate(0, 0) } 50% { opacity: 1; transform: translate(0, -170px) } 58%, 100% { opacity: 0; transform: translate(0, -170px) } }
+/* «Ahora te toca a ti» */
+.tt-small { font-size: 22px; color: #666; }
+.tt-card { box-sizing: border-box; padding: 26px 30px; border-radius: 24px; background: rgba(255,255,255,.92); border: 3px solid #cfcfcf; text-align: center; }
+.tt-h { font-weight: 700; font-size: 32px; margin-bottom: 14px; }
+.tt-v { font-weight: 700; font-size: 44px; margin: 6px 0; }
+.tt-s { font-size: 23px; line-height: 1.25; color: #333; }
+.tt-wl { width: 240px; height: 76px; display: block; margin: 4px auto 6px; }
+.tt-kr { display: flex; justify-content: center; align-items: flex-end; gap: 22px; height: 130px; margin-bottom: 10px; }
+.tt-kr span { display: flex; flex-direction: column; align-items: center; gap: 6px; } .tt-kr b { font-size: 34px; }
+.tt-o2 { width: 34px; height: 120px; margin: 4px auto 18px; border-radius: 17px; background: #cfcfcf; position: relative; overflow: hidden; }
+.tt-o2 i { position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; border-radius: 17px; background: #4f4f4f; }
+/* «Probemos» */
+.pr-bg { inset: 0; background: linear-gradient(#f6f6f6, #d6d6d6); }
+.pr-surf { left: 0; top: 0; width: 1920px; height: 170px; } .pr-surf svg { position: absolute; left: 0; top: 0; width: 100%; height: 170px; }
+.pr-title { left: 0; top: 400px; width: 1920px; text-align: center; font-weight: 700; font-size: 120px; opacity: 0; transition: opacity .5s; z-index: 6; text-shadow: 0 0 20px #fff, 0 0 40px #fff; } .pr-title.on { opacity: 1; }
+.pr-info { left: 360px; top: 170px; width: 1200px; box-sizing: border-box; padding: 24px 40px; border-radius: 30px; background: #fff; border: 3px solid #222; text-align: center; font-size: 36px; line-height: 1.3; opacity: 0; transform: translateY(-10px); transition: opacity .35s, transform .35s; z-index: 5; }
+.pr-info.on { opacity: 1; transform: none; }
+.pr-delta { font-weight: 800; font-size: 60px; color: #111; text-shadow: 0 0 8px #fff, 0 0 16px #fff; animation: prUp 1.7s ease-out forwards; z-index: 5; pointer-events: none; }
+@keyframes prUp { 0% { opacity: 0; transform: translateY(10px) } 15% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0; transform: translateY(-60px) } }
+.pr-dead { filter: grayscale(1) brightness(.8); opacity: .75; }
+.pr-dead img { animation: none; }
+/* pausa */
+.pz-btn { left: 1740px; top: 20px; width: 96px; height: 96px; border-radius: 50%; border: 0; background: #4a4a4a; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 4; box-shadow: 0 0 0 6px rgba(57,184,216,.45), 0 0 24px 6px rgba(57,184,216,.45); }
+/* cuenta atrás sutil (Montse 09/12) */
+.tm { left: 1610px; top: 20px; width: 96px; height: 96px; z-index: 4; pointer-events: none; transition: opacity .4s; }
+.tm svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.tm b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; color: #555; font-variant-numeric: tabular-nums; }
+.tm.low b { color: #111; } .tm.low .arc { stroke: #111; } .tm.low { animation: tmLow 1s ease-in-out infinite; }
+@keyframes tmLow { 50% { transform: scale(1.06); } }
+.pz-btn i { width: 12px; height: 38px; border-radius: 3px; background: #fff; } .pz-btn b { color: #fff; font: 700 italic 32px/1 Georgia, 'Times New Roman', serif; margin-top: 2px; }
+.pz-btn { left: 67px !important; top: 923px !important; width: 53px !important; height: 53px !important; }   /* Figma v3 (Montse 09/12): abajo a la izq., 53 px */ .pz-btn.hid { opacity: 0; pointer-events: none; }
+.pz-wrap { inset: 0; z-index: 8; background: rgba(240,240,240,.82); opacity: 0; pointer-events: none; transition: opacity .3s; } .pz-wrap.on { opacity: 1; pointer-events: auto; }
+.pz2 { position: absolute; } .pz2-card { position: absolute; left: 364px; top: 188px; width: 1224px; height: 659px; box-sizing: border-box; border-radius: 24.5px; background: #fff; border: 2.3px solid #222; }   /* Figma Montse 6020:1332 */
+.pz2-t { left: 410px; top: 219px; width: 1030px; text-align: center; font-weight: 700; font-size: 46px; line-height: 1.25; color: #111; }
+.pz2-ln { left: 410px; top: 312px; width: 1132px; height: 2px; background: #ddd; }
+.pz2-tx { font-size: 21.4px; line-height: 1.25; text-align: center; color: #111; } .pz2-n { font-weight: 700; font-size: 37px; line-height: 1.25; text-align: center; color: #111; }
+.pz2-goal { left: 410px; top: 726px; width: 1132px; height: 95px; box-sizing: border-box; padding: 0 18px; border-radius: 13.8px; background: #f1f1f1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 20.7px; line-height: 1.25; color: #111; }
+img.pz2 { object-fit: contain; }
+.pz-card { position: absolute; left: 160px; top: 60px; width: 1600px; height: 810px; box-sizing: border-box; padding: 40px 60px; border-radius: 32px; background: #fff; border: 3px solid #222; }
+.pz-t { text-align: center; font-weight: 700; font-size: 64px; margin-bottom: 26px; }
+.pz-cols { display: flex; gap: 70px; } .pz-col { flex: 1; }
+.pz-h { font-weight: 700; font-size: 36px; margin-bottom: 22px; padding-bottom: 10px; border-bottom: 2px solid #ddd; }
+.pz-row { display: flex; align-items: center; gap: 26px; margin-bottom: 26px; font-size: 28px; line-height: 1.25; }
+.pz-row > img { width: 110px; height: 90px; object-fit: contain; flex: none; }
+.pz-kr { gap: 18px; align-items: flex-end; } .pz-kr span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .pz-kr b { font-size: 28px; } .pz-kr em { font-style: normal; font-size: 24px; color: #555; margin-left: 10px; }
+.pz-goal { margin-top: 10px; padding: 18px 24px; border-radius: 18px; background: #f1f1f1; font-size: 27px; line-height: 1.3; }
+.pz-ebar { width: 150px; height: 15px; border-radius: 8px; background: #dbdbdb; overflow: hidden; flex: none; } .pz-ebar i { display: block; width: 40%; height: 100%; background: linear-gradient(to right, #e8664f, #ffd089); border-radius: 12px; }
+.pz-o2 { width: 15px; height: 96px; margin: 0 67px; border-radius: 8px; background: #dbdbdb; position: relative; overflow: hidden; flex: none; } .pz-o2 i { position: absolute; left: 0; bottom: 0; width: 100%; height: 55%; background: linear-gradient(to top, #e0f3f6, #03bbe0); border-radius: 14px; }
+.pz-dep { width: 150px; flex: none; text-align: center; font-weight: 700; font-size: 30px; }
+.at-swim { animation: atSwim 16s linear infinite; }
+@keyframes atSwim { 0% { transform: translate(-960px, 0) } 50% { transform: translate(500px, -40px) } 100% { transform: translate(1960px, 0) } }
+.st-stream { left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; pointer-events: none; transition: opacity .6s; }
+.st-stream.go { opacity: 1; } .st-stream.out { opacity: 0; transition: opacity 1.2s; }
+.st-sw { will-change: transform; } .st-swb { animation: swBob 4s ease-in-out infinite; }
+@keyframes swBob { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(-14px, 18px) } }
+.st-big2 { margin-top: 36px; font-size: 56px; font-weight: 600; }
+.st-ieb { opacity: 0; transition: opacity .5s; } .st-ieb.on { opacity: 1; }
+/* variante «Oxígeno y profundidad: juntos» (Figma Montse 6008:1052): la barra de oxígeno a la dcha. junto a las cifras de profundidad */
+/* (quitada el 09/12: Montse prefiere oxígeno y profundidad separados) */
+.st-th2 { left: 1760px; top: 720px; width: 70px; height: 170px; z-index: 3; opacity: 0; transition: opacity .5s; } .st-th2.on { opacity: .4; }   /* Figma v3 (Montse 09/12): termómetro sutil, al 40 % */
+.st-th2 svg { width: 70px; height: 170px; display: block; } .st-th2 .lvl, .st-th2 .blb { transition: fill .4s; }
+.st-thermo { position: absolute; left: 285px; top: 28px; width: 70px; height: 170px; }
+.st-thermo svg { width: 70px; height: 170px; display: block; } .st-thermo b { position: absolute; left: 66px; top: 12px; font-size: 26px; }
+.st-thermo .lvl { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(1); transition: transform 2.2s ease-in-out .5s; }
+.st-bub.on .st-thermo .lvl { transform: scaleY(.3); }
+.st-scroll { left: 0; top: 0; width: 5760px; height: 1080px; animation: stScroll 14s linear infinite; pointer-events: none; }
+@keyframes stScroll { from { transform: translateX(0) } to { transform: translateX(-1920px) } }
+/* capas de texto encima de la ballena: no deben robar el toque */
+.st-big, .pr-title, .pr-info, .st-cap, .st-bub:not(.st-touch) { pointer-events: none; }
+.rfp-t { position: absolute; right: 176px; top: 72px; text-align: right; color: #0c0c0d; font-size: 48px; line-height: 48px; text-shadow: 0 0 6px #fff, 0 0 12px #fff, 0 0 18px #fff; }
+.rfp-en { font-weight: 700; white-space: nowrap; } .rfp-ar { font-weight: 600; text-align: right; }
+.rfp-s { position: absolute; left: 664px; top: 0; width: 120px; height: 240px; overflow: hidden; }
+.rfp-s i { position: absolute; border-radius: 50%; border: solid #0c0c0d; box-sizing: border-box; animation: rfpw 2.4s ease-in-out infinite; }
+.rfp-s .r1 { left: 56px; top: 56px; width: 128px; height: 128px; border-width: 12px; }
+.rfp-s .r2 { left: 28px; top: 28px; width: 184px; height: 184px; border-width: 9px; animation-delay: .25s; }
+.rfp-s .r3 { left: 0; top: 0; width: 240px; height: 240px; border-width: 4px; animation-delay: .5s; }
+@keyframes rfpw { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+.rfid { display: inline-flex; align-items: center; gap: 18px; }
+.rfid svg { width: 54px; height: 54px; flex: none; }
+.rfid .w { animation: wave 1.8s ease-out infinite; opacity: 0; }
+.rfid .w2 { animation-delay: .3s } .rfid .w3 { animation-delay: .6s }
+@keyframes wave { 0% { opacity: 0 } 30% { opacity: 1 } 100% { opacity: 0 } }
+.a-fade { animation: fade .5s ease-out both; }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+/* juego */
+canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.ebar-l { left: 0; width: 1920px; top: 22px; text-align: center; font-weight: 600; font-size: 30px; color: #222; }
+.ebar { left: 309px; top: 63px; width: 1333px; height: 15px; border-radius: 8px; background: #dbdbdb; overflow: hidden; }   /* Figma Montse 09/12 */
+.ebar i { display: block; height: 100%; width: 33%; border-radius: 8px; background: linear-gradient(to right, #e8664f, #ffd089) left / 1333px 100% no-repeat; transition: width .35s ease-out; }
+.fb { box-sizing: border-box; padding: 14px 28px; border-radius: 34px; background: rgba(255,255,255,.94); color: #111; font-weight: 600; font-size: 30px; line-height: 1.2; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.18); transform: translate(-50%, -100%); pointer-events: none; animation: fbIn .25s ease-out both; }
+.fb.out { animation: fbOut .4s ease-in both; }
+@keyframes fbIn { from { opacity: 0; transform: translate(-50%, -80%) } to { opacity: 1; transform: translate(-50%, -100%) } }
+@keyframes fbOut { from { opacity: 1 } to { opacity: 0; transform: translate(-50%, -130%) } }
+.sbar { height: 40px; border-radius: 20px; background: #b5b5b5; overflow: hidden; }
+.sbar i { display: block; height: 100%; border-radius: 20px; background: #4f4f4f; }
+.mini { height: 16px; border-radius: 8px; }
+.su2 { font-family: Roboto, var(--ui); color: #111; line-height: 1.25; }
+.su2-t { font-size: 75px; font-weight: 700; } .su2-v { font-size: 44px; } .su2-c { font-size: 44px; font-weight: 300; } .su2-l { font-size: 28px; font-weight: 700; }
+.su2-bar { background: #dbdbdb; overflow: hidden; } .su2-bar i { display: block; height: 100%; }
+.su2-ln { border-left: 1px dashed #000; }
+
+@media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="ttl"><strong>Come como una ballena · Juego interactivo</strong><span>WR1-302-IA01 · v2 · español e inglés (variable «Idioma») · prototipo del texto del MB 90 % + pantallas del taller WR1 60 % · baja fidelidad, grises · 09/12/2026</span></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="ctrls">
+      <span class="ctl"><button id="back" type="button" aria-label="Paso anterior">← Atrás</button><button id="fwd" type="button" aria-label="Paso siguiente">Siguiente →</button></span>
+      <button id="wrist" class="phys" type="button" title="Simula pasar la pulsera RFID por el lector (tecla W). Empieza el juego desde el reposo.">Pulsera (W)</button>
+      <span class="ctl"><label for="lang">Idioma</label><select id="lang" aria-label="Idioma de la pantalla">
+          <option value="es" title="Textos de la pantalla en español (traducción nuestra).">ES</option>
+          <option value="en" title="Textos de la pantalla en inglés: los del MB 90 % y del taller; los nuevos de hoy, traducción provisional nuestra.">EN</option>
+        </select></span>
+      <span class="ctl"><label for="view">Vista</label><select id="view" aria-label="Vista">
+          <option value="sim" title="La pantalla con su contexto al lado, en 3D: mostrador, isla, un niño (8 años, 1,28 m) y un adulto (1,75 m) a escala, sacados de los planos EXD-526203 y EXD-426210. La pantalla del 3D copia la real en directo. Arrastra para girar, rueda para acercar.">Simulación</option>
+          <option value="screen" title="Solo la táctil de 32&quot; a 1920 × 1080.">Pantalla</option>
+        </select></span>
+      <span class="ctl"><label for="room">Room</label><select id="room" aria-label="Room">
+          <option value="on" title="En Simulación, añade el plano de la sala (EXD-426210) como minimapa en la esquina del 3D.">Sí</option>
+          <option value="off" title="Oculta el plano de la sala.">No</option>
+        </select></span>
+      <span class="ctl"><label for="pract">Práctica</label><select id="pract" aria-label="Práctica «Probemos»">
+          <option value="off" title="Montse 09/12: quitada por ahora. La intro acaba en «Ahora te toca a ti» y pasa al juego.">No</option>
+          <option value="on" title="Versión guardada: tras la intro, «Probemos» (embestir krill grande y pequeño, y oxígeno arrastrando) y luego el juego.">Sí («Probemos»)</option>
+        </select></span>
+      <span class="ctl"><label for="tilt">Inclinación</label><select id="tilt" aria-label="Inclinación">
+          <option value="gentle" title="Provisional (Montse, 04/12: «se pone de cabeza muy fácilmente»): la ballena se inclina como mucho 25° arriba o abajo; para el máximo hay que arrastrar 260 px desde el primer toque.">±25°</option>
+          <option value="mb" title="MB 90 % (diap. 5): la ballena puede girar arriba o abajo en un rango de 180° hacia delante (±90°).">±90° (MB)</option>
+        </select></span>
+      <span class="ctl"><label for="swim">Gasto al nadar</label><select id="swim" aria-label="Gasto al nadar">
+          <option value="off" title="Solo gastan energía las embestidas, como en la tabla del MB 90 %. Con 4 enjambres grandes se llena la barra (victoria).">Apagado</option>
+          <option value="low" title="Provisional: nadar también gasta 1 punto cada 20 s (respuesta del taller al #99: la barra baja al nadar y al embestir). Con los valores del MB ya no se puede ganar.">1 pt / 20 s</option>
+          <option value="high" title="Provisional (propuesta UX de ICARIA, 04/12): nadar gasta 1 punto cada 10 s. Con los valores del MB ya no se puede ganar.">1 pt / 10 s</option>
+        </select><span class="note" title="El gasto al nadar está apagado a propósito (Montse, 04/12/2026). La respuesta del taller al #99 dice que la barra también baja al nadar, pero con la tabla del MB 90 % la partida perfecta (4 enjambres grandes) llena la barra justo: con cualquier gasto al nadar nunca se gana. Antes de activarlo hay que reequilibrar los enjambres, la energía inicial o el máximo.">⚠ Apagado: con gasto al nadar nadie puede ganar</span></span>
+      <span class="ctl"><label for="jump">Ir a</label><select id="jump"><option value="">Pantalla…</option></select></span>
+      <button id="restart" type="button">Reiniciar</button>
+      <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Comentarios del cliente<span class="cp-badge" id="cbadge">0</span></button>
+      <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/eat-like-a-whale/" target="_blank" rel="noopener" title="Same prototype on the team web (GitHub Pages), for people without Claude">GitHub ↗</a>
+    </div>
+  </header>
+  <div class="work">
+    <main class="viewport" id="viewport">
+      <div class="rig" id="rig"><div class="ctx3" id="ctx3"><div class="cam3" id="cam3"></div><div class="c3help">Arrastra para girar · rueda para acercar · suelo en cuadros de 1 m</div><div class="c3ui" id="c3ui"></div></div><div class="room" id="room-plan"><span class="mcap">Plano de sala · EXD-426210</span><img src="img/room-plan.png" alt=""><svg id="roomsvg" viewBox="0 0 1200 947" aria-hidden="true"></svg></div><div class="device" id="device"></div><div class="stage" id="stage" role="region" aria-label="Pantalla del interactivo"></div></div>
+    </main>
+    <aside class="cpanel" id="cpanel" aria-label="Comentarios del cliente, MB 60 %" hidden>
+      <div class="cp-ph">
+        <div class="cp-top"><strong>Comentarios del cliente · MB 60 %</strong><button class="cp-x" id="cclose" type="button">✕ Cerrar</button></div>
+        <p class="cp-src">ilmi · Report for Media Briefs WR1 (60% Design), Batch 3.2, REV.00 (05/11/2026): 12 comentarios sobre WR1-302-IA01 (#8 general, #96–#106). Respuesta de ICARIA tal cual el informe; en #99 y #103, también la actualización del taller «WR1 60% OCS Comments» (10/12/2026). Traducción y enlaces a pantallas: UX de ICARIA (lectura nuestra).</p>
+        <div class="cp-segs">
+          <div class="cp-seg" role="group" aria-label="Qué comentarios"><button id="fScreen" type="button" aria-pressed="true">Esta pantalla (0)</button><button id="fAll" type="button" aria-pressed="false">Todos (12)</button></div>
+          <div class="cp-seg" role="group" aria-label="Idioma"><button id="lBoth" type="button" aria-pressed="true">EN + ES</button><button id="lEn" type="button" aria-pressed="false">EN</button><button id="lEs" type="button" aria-pressed="false">ES</button></div>
+        </div>
+      </div>
+      <div class="cp-list" id="clist"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const W = 1920, H = 1080;                 // 32" Iiyama TF3239AS, 1920 × 1080 (Pantallas_por_Pieza.md)
+  const KEY = 'proto-wr1-302-es';
+  const store = { get(k, d) { try { const v = localStorage.getItem(KEY + '-' + k); return v == null ? d : v; } catch (e) { return d; } },
+                  set(k, v) { try { localStorage.setItem(KEY + '-' + k, v); } catch (e) {} } };
+
+  // ===== Tiempos (ms) =====
+  const T = {
+    limit: 80000,       // MB s.5: límite interno de la partida; Montse 09/12: probada una cuenta atrás visible y quitada el mismo día (oculta, sin borrar)
+    results: 80000,     // MB s.4: el resumen vuelve a Idle a los 80 s sin tocar
+    end: 1300,          // provisional: pausa entre el final de la partida y el resumen
+    fb: 1700,           // provisional: lo que dura el aviso de cada embestida
+    lunge: 900, open: 120, close: 650   // provisional: embestida (acelera, abre la boca, la cierra, frena)
+  };
+
+  // ===== Energía en «energy points» (taller 10/12: los resultados van en puntos). 1 pt = 91.400 kcal (PROVISIONAL, propuesta ICARIA UX)
+  const KCAL = 91400;
+  const P = { MAX: 1645200 / KCAL, START: 548400 / KCAL, COST: 182800 / KCAL,
+              GAIN: { S: 91400 / KCAL, N: 192800 / KCAL, L: 457000 / KCAL } };   // 18 · 6 · 2 · 1 / 2,1 / 5
+  const SWIM = { off: 0, low: 1 / 20, high: 1 / 10 };
+  const TILT = { gentle: 25, mb: 90 };                                             // inclinación máxima de la ballena, en grados                              // puntos por segundo (provisional)
+
+  // ===== Textos, tal cual del MB 90 % y del taller =====
+  const TX_ES = {
+    scanEn: 'Pasa tu pulsera o toca para empezar', scanAr: 'مرّر سوارك أو المس للبدء',
+    st: {"s0": "¡Aprovecha al máximo tu energía!", "s1": "Las ballenas sobreviven gracias a su capacidad de memoria y su percepción térmica.", "s2": "Esto hace que vuelvan a lugares donde saben que el krill es abundante.", "s3": "Para capturar el krill tienen que realizar una embestida, y esto consume mucha energía.", "s3b": "Así que tiene que seleccionar qué le merece la pena y qué no.", "s4": "Los enjambres de krill más densos dan más energía; por ello, es clave decidir qué enjambres embestir y cuáles no.", "s4a": "Los enjambres de krill más densos dan más energía;", "s4b": "por ello, es clave decidir qué enjambres embestir y cuáles no.", "turn": "Ahora te toca a ti"},
+    o2: {"o2": "Oxígeno", "depth": "Profundidad", "o2low": "Queda poco oxígeno. Sube a respirar", "o2out": "¡Sin oxígeno! La ballena sube a respirar", "o2tip": "Vigila el oxígeno: sube a la superficie a respirar.", "s5": "Además, en las inmersiones profundas tienen en cuenta el oxígeno que les queda."},
+    gs: { start: 'Empiezas con esta energía', goal: 'Objetivo', tap: 'Toca para empezar', next: 'Toca para continuar' },
+    tips: { drag: 'Toca y arrastra la ballena para cambiar la dirección', lunge: 'Toca la ballena para embestir' },
+    idleTitle: 'A comer…', idleTap: 'Toca la pantalla para empezar.', idleRfid: 'Pasa tu pulsera para empezar.',
+    obTitle: 'Gana más energía de la que gastas', obDesc: 'Las ballenas azules vuelven a las zonas ricas en kril que recuerdan para cazarlo con embestidas',
+    obCtl: 'Controles', obDrag: 'Arrastra para dirigir.', obTap: 'Toca para embestir.',
+    obFeed: 'Alimento y energía', obL1: 'Cada embestida cuesta energía.', obL2: 'Los enjambres de kril más densos dan más energía.',
+    obGoal: 'Llena tu reserva de energía comiendo en los enjambres de kril más densos que encuentres.', obBtn: 'Empezar a comer',
+    bar: 'Reserva de energía',
+    fb: { miss: 'No has cogido kril. Energía gastada', S: 'Poca ganancia. ¿Valía la pena esa embestida?', N: 'Buena ganancia', L: '¡Gran ganancia!' },
+    suTitle: 'Resumen de alimentación', suBar: 'Reserva de energía', suSpent: 'Energía gastada al comer:', suGained: 'Energía ganada con el kril:', suFinal: 'Energía final:', suRest: 'Restante final', suSpent2: 'Energía gastada', suGained2: 'Energía obtenida por krill',
+    unit: 'puntos de energía',
+    suLow: 'La ballena necesita más energía: la próxima vez, elige enjambres de kril más densos.',          // taller, diap. 18
+    suHigh: 'Los enjambres densos de kril pueden dar más energía de la que cuesta nadar y comer.',           // MB s.11 (PROVISIONAL: el taller solo trae la de bajo rendimiento)
+    again: 'Jugar otra vez'
+  };
+
+  const TX_EN = {
+    scanEn: 'Scan your wristband or tap to start', scanAr: 'مرّر سوارك أو المس للبدء',
+    st: {"s0": "Make the most of your energy!", "s1": "Whales survive thanks to their memory and their thermal perception.", "s2": "This makes them return to places where they know krill is abundant.", "s3": "To catch krill, they have to lunge, and that uses a lot of energy.", "s3b": "So the whale has to choose what is worth it and what is not.", "s4": "Denser krill swarms give more energy, so deciding which swarms to lunge at, and which not, is key.", "s4a": "Denser krill swarms give more energy,", "s4b": "so deciding which swarms to lunge at, and which not, is key.", "turn": "Now it’s your turn"},
+    o2: {"o2": "Oxygen", "depth": "Depth", "o2low": "Low oxygen. Go up to breathe", "o2out": "Out of oxygen! The whale goes up to breathe", "o2tip": "Watch your oxygen: go up to the surface to breathe.", "s5": "On deep dives, they also keep in mind how much oxygen they have left."},
+    gs: { start: 'You start with this energy', goal: 'Goal', tap: 'Tap to start', next: 'Tap to continue' },
+    tips: { drag: 'Tap and drag the whale to change direction', lunge: 'Tap the whale to lunge' },
+    idleTitle: 'Time to eat…', idleTap: 'Tap the screen to begin.', idleRfid: 'Scan your wristband to start.',
+    obTitle: 'Gain more energy than you spend', obDesc: 'Blue whales return to memorized krill-rich areas to hunt them with lunges',
+    obCtl: 'Controls', obDrag: 'Drag to steer.', obTap: 'Tap to lunge.',
+    obFeed: 'Feeding and energy', obL1: 'Each lunge costs energy.', obL2: 'Denser krill swarms give more energy.',
+    obGoal: 'Fill your energy reserves by feeding on the densest krill swarms you can find.', obBtn: 'Start feeding',
+    bar: 'Energy reserve',
+    fb: { miss: 'No krill caught. Energy spent', S: 'Low return. Was that lunge worth it?', N: 'Good return', L: 'High return!' },
+    suTitle: 'Feeding summary', suBar: 'Energy reserve', suSpent: 'Energy spent feeding:', suGained: 'Energy gained from krill:', suFinal: 'Final energy:', suRest: 'Final remaining', suSpent2: 'Energy spent', suGained2: 'Energy gained from krill',
+    unit: 'energy points',
+    suLow: 'The whale needs more energy, so choose denser krill swarms on your next try.',
+    suHigh: 'Dense krill swarms can provide more energy than swimming and feeding cost.',
+    again: 'Play again'
+  };
+  // Idioma de la pantalla (variable «Idioma», Montse 09/12): ES por defecto; los avisos del panel siguen en español
+  const LANG = (() => { try { return localStorage.getItem(KEY + '-lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } })();
+  const TX = LANG === 'en' ? TX_EN : TX_ES;
+  const L = (es, en) => LANG === 'en' ? en : es;
+  const LOC = LANG === 'en' ? 'en-GB' : 'es-ES'; document.documentElement.lang = LANG;
+
+  const ORDER = [
+    ['1', '1 · Reposo'],
+    ['2', '2 · Intro · 1 Memoria y termómetro'],
+    ['2.2', '2 · Intro · 2 Krill abundante'],
+    ['2.3', '2 · Intro · 3 Krill denso: embestir'],
+    ['2.4', '2 · Intro · 4 Oxígeno'],
+    ['2.5', '2 · Intro · 5 Ahora te toca a ti'],
+    ['2b', '2 · Probemos (práctica)'],
+    ['3', '3 · Juego'],
+    ['4', '4 · Resumen']
+  ];
+  const JUMP_EXTRA = [['4a', '4 · Resumen · ejemplo flojo'], ['4b', '4 · Resumen · ejemplo de victoria']];
+  const SAMPLE = {
+    low:  { spent: 5 * P.COST, gained: P.GAIN.S * 2 + P.GAIN.N + P.GAIN.L, final: 0, reason: 'empty', lunges: 5 },
+    high: { spent: 4 * P.COST, gained: 4 * P.GAIN.L, final: P.MAX, reason: 'full', lunges: 4 }
+  };
+  SAMPLE.low.final = Math.max(0, P.START - SAMPLE.low.spent + SAMPLE.low.gained);
+
+  // ---------- imágenes (recortes en grises de las pantallas del taller)
+  const IMG = {};
+  const imgs = ['whale-steer', 'whale-lunge', 'whale-feed', 'krill', 'arrow-hand', 'tap-hand', 'speed-lines', 'fish-a', 'fish-b', 'fish-c', 'seabed'];
+  const imgReady = Promise.all(imgs.map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = 'img/' + n + '.png'; IMG[n] = i; })));
+
+  // ---------- estado
+  const stage = document.getElementById('stage'), viewport = document.getElementById('viewport'), hint = document.getElementById('hint');
+  const backBtn = document.getElementById('back'), fwdBtn = document.getElementById('fwd');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  let S = { screen: '1' };
+  let SWIMV = store.get('swim', 'off'); if (!(SWIMV in SWIM)) SWIMV = 'off';
+  let PRACT = store.get('pract', 'off') === 'on';
+  let TILTV = store.get('tilt', 'gentle'); if (!(TILTV in TILT)) TILTV = 'gentle';
+  let past = [], future = [], cur = null, paused = false, timers = [], current = {};
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const auto = (fn, ms) => later(() => { if (!paused) fn(); }, ms);
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  const scene = document.createElement('div'); scene.className = 'scene'; stage.appendChild(scene);
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const add = e => (scene.appendChild(e), e);
+  const at = (e, x, y) => { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; return e; };
+  const size = (e, w, h) => { if (w != null) e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; return e; };
+  const on = (e, fn) => { e.addEventListener('click', ev => { ev.stopPropagation(); paused = false; fn(); }); return e; };
+  const pic = (src, x, y, w, h, cls) => { const i = mk('img', 'abs pic' + (cls ? ' ' + cls : '')); i.src = 'img/' + src + '.png'; i.alt = ''; i.draggable = false; return add(size(at(i, x, y), w, h)); };
+  // texto centrado en una caja de ancho w cuya línea central está en cy
+  const text = (cls, html, x, cy, w, align) => { const t = add(mk('div', 'abs ' + cls, html)); size(at(t, x, 0), w); t.style.textAlign = align || 'center'; t.style.top = Math.round(cy) + 'px'; t.style.transform = 'translateY(-50%)'; return t; };
+  const button = (label, x, y, w, fn) => { const b = add(on(mk('button', 'abs btn glow a-fade', label), fn)); b.type = 'button'; size(at(b, x, y), w, 82); return b; };
+  const fish = () => { pic('fish-a', 1392, 112, null, null, 'drift'); pic('fish-b', 560, 232, null, null, 'drift'); pic('fish-c', 1550, 622, null, null, 'drift'); };
+  const seabed = () => pic('seabed', 0, 872, 1920, 208);
+  const pts = v => Math.round(v);
+
+  // ---------- oxígeno y profundidad (PROPUESTA ICARIA UX 09/12: 0–300 m, provisional)
+  const DEPTH_MAX = 300;
+  const o2ui = () => {
+    add(mk('div', 'abs o2-l', TX.o2.o2));
+    const ob = add(mk('div', 'abs o2')); const of = mk('i'); ob.appendChild(of);
+    const dl = add(mk('div', 'abs dep-l', TX.o2.depth));
+    const dr = add(mk('div', 'abs dep'));
+    for (let m = 0; m <= DEPTH_MAX; m += 50) { const t = mk('div', 'dep-t', '<b></b>' + m + ' m'); t.style.top = (m / DEPTH_MAX * 636) + 'px'; dr.appendChild(t); }
+    const mark = add(mk('div', 'abs dep-m'));
+    return { set(o2, frac) { of.style.height = Math.max(0, Math.min(1, o2)) * 100 + '%'; ob.classList.toggle('low', o2 < .25);
+        const f = Math.max(0, Math.min(1, frac)); mark.style.top = (295 + f * 636) + 'px'; mark.textContent = Math.round(f * DEPTH_MAX) + ' m'; } };
+  };
+
+  // fondo marino que avanza sin parar (Montse 09/12: la ballena no se para nunca); 3 copias para que el bucle no se corte
+  const swimBg = (parent, secs = 14) => {
+    const sc = mk('div', 'abs st-scroll'); sc.style.animationDuration = secs + 's'; (parent || scene).appendChild(sc);
+    const p = (src, x, y, w, h, cls) => { const i = mk('img', 'abs pic' + (cls ? ' ' + cls : '')); i.src = 'img/' + src + '.png'; i.alt = ''; i.draggable = false; sc.appendChild(size(at(i, x, y), w, h)); };
+    [0, W, 2 * W].forEach(o => { p('seabed', o, 872, 1920, 208); p('fish-a', o + 1392, 112, null, null); p('fish-b', o + 560, 232, null, null); p('fish-c', o + 1550, 622, null, null); });
+    return sc;
+  };
+
+  // ---------- pantallas
+  const SCREENS = {
+    // 1 · Idle — ballena grande como foco (#98), título y llamadas a la acción como apoyo
+    '1'() {
+      seabed(); fish();
+      text('h1', TX.idleTitle, 0, 110, W).style.fontSize = '96px';
+      // la ballena nada desde la primera vez que aparece (Montse 09/12): cruza la pantalla en bucle, ondulando como en la intro
+      const sw = add(mk('div', 'abs at-swim')); size(at(sw, 0, 380), 900, 286);
+      const wi = mk('img', 'pic st-swim'); wi.src = 'img/whale-swim.png'; wi.alt = ''; wi.draggable = false; size(wi, 900, 286); sw.appendChild(wi);
+      // Aviso RFID = componente «RFID prompt» de la DS Lite (Screen 32): abajo a la dcha., EN Bold + AR SemiBold 48 px alineados a la dcha., anillos cortados por el borde
+      const rp = add(mk('div', 'abs rfp')); at(rp, W - 784, H - 240 - 40); size(rp, 784, 240);
+      rp.innerHTML = '<div class="rfp-t"><div class="rfp-en"></div><div class="rfp-ar" dir="rtl" lang="ar"></div></div><div class="rfp-s"><i class="r3"></i><i class="r2"></i><i class="r1"></i></div>';
+      rp.querySelector('.rfp-en').textContent = TX.scanEn; rp.querySelector('.rfp-ar').textContent = TX.scanAr;
+      return { tap: () => go('2'), hint: '<b>Toca la pantalla</b> o pulsa <b>Pulsera (W)</b> para empezar. Bucle de reposo: la ballena flota en bucle. Título «A comer…» (Montse, 09/12). Aviso de pulsera = componente «RFID prompt» de la DS Lite, como en las otras piezas. La maqueta de esta pantalla es nuestra (no está en las imágenes del MB): la ballena como foco (#98).' };
+    },
+    // 2 · Intro guiada (guion de Montse, 09/12; cambios 09/12 tarde: ballena más grande nadando, texto mientras nada, mucho krill, «Make the most…» al final)
+    '2'(k = 1) {   // Montse 09/12: cada texto de la intro es una pantalla (2 → 2.2 → 2.3 → 2.4 → 2.5); Siguiente/Atrás van de una en una
+      // Montse 09/12: intro más corta — todos los tiempos al 65 % (SP)
+      const SP = .65, lt = (fn, ms) => later(fn, ms * SP);
+      const D2 = 2000 / SP;   // Montse 09/12: 2 s más en cada parte de la intro
+      const HT = {"h1d": "Indicador junto a la ballena + dedo que hace el gesto. <b>Toca y arrastra la ballena</b> arriba o abajo para seguir.", "h5o": "La ballena baja a lo hondo: baja el oxígeno y sube la profundidad. Luego sube a respirar y el oxígeno se recupera. Sigue sola.", "h0": "Se apaga la pantalla: «Ahora te toca a ti» y «¡Aprovecha al máximo tu energía!» y pasa al juego (con la variable Práctica = Sí, sale «Probemos» y la práctica).", "h1": "La ballena entra nadando, sale el texto mientras nada y piensa en krill (el bocadillo no se toca). <b>Toca el bocadillo</b> (se ilumina) para seguir.", "h2": "Se va el bocadillo, la ballena va a otro lugar, cambia el plano y aparece mucho krill (grande y pequeño). Sigue sola.", "h3a": "Krill pequeño: la ballena lo mira, se acerca… y lo ignora.", "h3": "<b>Toca la ballena</b> (se ilumina) para que embista.", "h4a": "Krill denso: la ballena se para y se resalta el enjambre.", "h4": "<b>Toca la ballena</b> (se ilumina) para que embista al enjambre.", "h5": "Se apaga la pantalla…", "note": " Guided intro written by Montse (09/12)."};
+      const WW = 900, WH = 286;
+      const world = add(mk('div', 'abs st-world')); size(world, W * 4, H);
+      const wpic = (src, x, y, w, h, cls) => { const i = mk('img', 'abs pic' + (cls ? ' ' + cls : '')); i.src = 'img/' + src + '.png'; i.alt = ''; i.draggable = false; world.appendChild(size(at(i, x, y), w, h)); return i; };
+      swimBg(world);
+      // mucho krill, grande y pequeño, en el lugar al que vuelve la ballena
+      // mucho krill de distintos tamaños que la ballena va pasando mientras nada (Montse 09/12: no se para)
+      const stream = add(mk('div', 'abs st-stream'));
+      // Montse 09/12: krill más natural — menos enjambres, lentos, cada uno a su velocidad (los pequeños, más lejos: más lentos y más claros),
+      // girados y volteados de forma distinta, y flotando un poco (deriva + vaivén propios)
+      const SWARMS = [[1980, 250, 300, -8, 1], [2250, 520, 130, 10, -1], [2420, 170, 190, 4, -1], [2700, 430, 360, -5, 1], [3050, 230, 150, 14, 1], [3250, 560, 240, -12, -1], [3600, 300, 280, 6, 1], [3900, 480, 120, -3, -1]];
+      const swarmEls = SWARMS.map(([x, y, w, r, f], i) => { const o = mk('div', 'abs st-sw'); at(o, x, y); const b = mk('div', 'st-swb');
+        b.style.animationDuration = (3.6 + (i % 3) * .9) + 's'; b.style.animationDelay = (-i * .7) + 's';
+        const k = mk('img', 'pic'); k.src = 'img/krill.png'; k.alt = ''; k.draggable = false; size(k, w, Math.round(w * .525)); k.style.transform = `rotate(${r}deg) scaleX(${f})`; k.style.opacity = (.55 + Math.min(1, w / 360) * .4).toFixed(2);
+        b.appendChild(k); o.appendChild(b); stream.appendChild(o); return { o, x, w }; });
+      const swarmGo = () => swarmEls.forEach(({ o, x, w }) => { const spd = 90 + w * .35, dist = x + w + 80;   // ~130–220 px/s
+        o.style.transition = `transform ${(dist / spd).toFixed(1)}s linear`; o.style.transform = `translateX(${-dist}px)`; });
+      const cap = add(mk('div', 'abs sub st-cap')); size(at(cap, 210, 70), 1500);
+      const CAPPOS = new Map([[TX.st.s1, [438, 161, 643]], [TX.st.s2, [599, 705, 619]], [TX.st.s3, [174, 143, 843]], [TX.st.s3b, [1090, 635, 441]], [TX.st.s4, [174, 143, 843]], [TX.st.s5, [228, 289, 762]], [TX.st.s4a, [139, 230, 843]], [TX.st.s4b, [373, 249, 658]], [TX.o2.s5, [228, 289, 762]]]);   // Figma Montse 09/12 (s3 sin pantalla propia: como s4)
+      const cap2 = add(mk('div', 'abs sub st-cap')); size(at(cap2, 1090, 635), 441);   // 2.º texto a la vez (Figma v3, pantalla 05: s4 arriba + s3b abajo a la dcha.)
+      const say = t => { cap.classList.remove('on'); lt(() => { cap.textContent = t; const q = CAPPOS.get(t); if (q) size(at(cap, q[0], q[1]), q[2]); cap.classList.add('on'); }, t ? 350 : 0); };
+      const tell = h => { current.hint = h + HT.note; showHint(); };
+      // ballena (mira a la derecha) — nada ondulando
+      const wh = add(mk('div', 'abs st-wh')); size(wh, WW, WH);
+      const wi = mk('img', 'pic st-swim'); wi.src = 'img/whale-swim.png'; wi.alt = ''; wi.draggable = false; size(wi, WW, WH); wh.appendChild(wi);
+      let WX = 0, WY = 0;
+      const mv = (el, x, y, ms, r = 0) => { if (el === wh) { WX = x; WY = y; } el.style.transitionDuration = (ms * SP) + 'ms'; el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`; };
+      mv(wh, -1000, 430, 0);
+      // bocadillo de pensamiento con krill
+      const bub = add(mk('div', 'abs st-bub')); at(bub, 420 + 664, 330 - 255); size(bub, 420, 230);   // Montse 09/12 (Figma v4): sobre la cabeza, pensando — no desde la boca
+      bub.innerHTML = '<i class="d1"></i><i class="d2"></i><span class="cl"></span>';
+      const bk = mk('img', 'pic'); bk.src = 'img/krill.png'; bk.alt = ''; bk.draggable = false; size(bk, 200, 105); bk.style.cssText += ';position:absolute;left:50px;top:66px'; bub.appendChild(bk);
+      // termómetro (Montse 09/12): percepción térmica — el nivel baja hacia el frío, donde abunda el krill
+      // termómetro (Montse 09/12, Figma v2): fuera del bocadillo, abajo a la dcha.; se pone rojo cuando la ballena sube y azul cuando baja
+      const th = add(mk('div', 'abs st-th2')); th.innerHTML = '<svg viewBox="0 0 70 170" aria-hidden="true"><rect x="24" y="8" width="22" height="118" rx="11" fill="#fff" stroke="#222" stroke-width="4"/><rect class="lvl" x="30" y="19" width="10" height="121" fill="#ea6861"/><circle class="blb" cx="35" cy="140" r="22" fill="#ea6861" stroke="#222" stroke-width="4"/><path d="M52 30h10M52 55h8M52 80h10M52 105h8" stroke="#222" stroke-width="3"/></svg>';
+      const thL = th.querySelector('.lvl'), thB = th.querySelector('.blb');
+      const thMix = t => { const a = [234, 104, 97], b = [57, 184, 216]; return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')'; };
+      const thTick = () => { const r = wh.getBoundingClientRect(), sr = stage.getBoundingClientRect(); const y = ((r.top + r.height / 2) - sr.top) / sr.height * H;
+        const t = Math.max(0, Math.min(1, (y - 380) / 300));   // ~380 px (alto) = cálido · ~680 px (hondo) = frío
+        const h = 121 - 86 * t; thL.setAttribute('y', 140 - h); thL.setAttribute('height', h); const c = thMix(t); thL.setAttribute('fill', c); thB.setAttribute('fill', c); };
+      timers.push(setInterval(thTick, 100));
+      const ieb = add(mk('div', 'abs ebar st-ieb')); const ief = mk('i'); ief.style.width = '77%'; ieb.appendChild(ief);
+      const kS = add(mk('img', 'abs pic st-k')); kS.src = 'img/krill.png'; kS.alt = ''; size(at(kS, 1500, 330), 150, 79);
+      const kL = add(mk('img', 'abs pic st-k')); kL.src = 'img/krill.png'; kL.alt = ''; size(at(kL, 1300, 360), 480, 252);
+      const lines = add(mk('img', 'abs pic st-lines')); lines.src = 'img/speed-lines.png'; lines.alt = ''; size(lines, 180, 122);
+      // mano que indica dónde tocar
+      const hand = add(mk('div', 'abs st-hand')); hand.innerHTML = '<i></i>'; const hi = mk('img', 'pic'); hi.src = 'img/tap-hand.png'; hi.alt = ''; size(hi, 130, 120); hand.appendChild(hi);
+      // indicador junto a la ballena + dedo que muestra el gesto
+      const tip = add(mk('div', 'abs st-tip'));
+      const showTip = (t, x, y) => { tip.textContent = t; at(tip, x, y); tip.classList.add('on'); };
+      const hideTip = () => tip.classList.remove('on');
+      const dragHand = add(mk('div', 'abs st-dhand')); dragHand.innerHTML = '<i></i>'; const dhi = mk('img', 'pic'); dhi.src = 'img/tap-hand.png'; dhi.alt = ''; size(dhi, 130, 120); dragHand.appendChild(dhi);
+      const shade = add(mk('div', 'blackout'));
+      const big = add(mk('div', 'abs h1 st-big', PRACT ? 'Probemos' : TX.st.turn + '<div class="st-big2">' + TX.st.s0 + '</div>'));   // Montse 09/12: aquí solo «Probemos»; «Aprovecha al máximo…» va tras la práctica size(at(big, 0, 490), W); big.style.textAlign = 'center';
+      const touch = (el, hx, hy, fn) => { el.classList.add('st-touch'); at(hand, hx, hy); hand.classList.add('on');
+        const h = ev => { ev.stopPropagation(); el.classList.remove('st-touch'); hand.classList.remove('on'); el.removeEventListener('click', h); fn(); }; el.addEventListener('click', h); };
+      const lunge = (x, y, dx, then) => { lines.style.transform = `translate(${x - 170}px, ${y + 80}px)`; lines.classList.add('on'); mv(wh, x + dx, y, 420); lt(() => { lines.classList.remove('on'); mv(wh, x + dx * .35, y, 900); }, 460); lt(then, 1400); };
+      // 1 · la ballena entra nadando por la izquierda a la vez que sale el texto; luego piensa en krill
+      // desde el segundo 0 se ve entrar nadando (antes saltaba al centro: faltaba fijar la posición inicial antes de la transición)
+      function step1() {
+      mv(wh, -520, 430, 0); wh.getBoundingClientRect();
+      tell(HT.h1); mv(wh, 360, 430, 4200);
+      lt(() => say(TX.st.s1), 100);
+      // piensa en krill (no se toca) y sigue nadando recta; luego, el indicador de arrastrar
+      // Montse 09/12: primero el texto; cuando se va, sale el bocadillo y luego el termómetro
+      const B0 = 8400 + D2 - 3000 / SP;   // Montse 09/12: el bocadillo antes (texto 1 → 3 s menos que la versión de +2 s)
+      // Montse 09/12: «Esto hace que vuelvan…» sale a la vez que el bocadillo (se entiende que la ballena está recordando);
+      // la ballena sube antes para que el texto de abajo no la toque
+      lt(() => say(''), B0);
+      lt(() => mv(wh, 420, 330, 1400), B0 + 500);   // sube cuando el texto 1 ya se ha ido (si no, lo pisa)
+      lt(() => { bub.classList.add('on'); cap.textContent = TX.st.s2; const q = CAPPOS.get(TX.st.s2); size(at(cap, q[0], q[1]), q[2]); cap.classList.add('on'); }, B0 + 1900);   // Montse 09/12: texto 2 del tirón, a la vez que el bocadillo, pero solo cuando el texto 1 ya se ha ido del todo (fundido .35 s)
+      lt(() => th.classList.add('on'), B0 + 1900 + 1800);
+      lt(() => { bub.classList.remove('on'); th.classList.remove('on'); mv(wh, 460, 330, 2400); }, B0 + 1900 + 5400);   // el termómetro solo con el bocadillo
+      auto(() => adv('2.2', () => step2(true)), (B0 + 1900 + 5800) * SP);
+      }
+      // Arrastrar CAMBIA LA DIRECCIÓN (como en el juego): nada recta; al arrastrar se inclina y avanza en esa dirección; al soltar mantiene el rumbo
+      function armDrag() {
+        const MAXA = 24, SPD = 190;   // grados y px/s (provisional)
+        let st = null, done = false, ang = 0, tgt = 0, travel = 0, last = performance.now(), raf = 0, y0 = WY;
+        const pos = ev => { const r = stage.getBoundingClientRect(); return (ev.clientY - r.top) / r.height * H; };
+        const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now;
+          let tg = tgt; if (WY <= 190 && tg < 0) tg = 0; if (WY >= 630 && tg > 0) tg = 0;     // en los bordes se endereza
+          ang += (tg - ang) * Math.min(1, dt * 4);
+          WY = Math.max(180, Math.min(640, WY + Math.sin(ang * Math.PI / 180) * SPD * dt)); travel = Math.max(travel, Math.abs(WY - y0));
+          wh.style.transitionDuration = '0ms'; wh.style.transform = `translate(${WX}px, ${WY}px) rotate(${ang}deg)`;
+          if (done && Math.abs(ang) < .5) { mv(wh, WX, WY, 300); lt(step2, 400); return; }
+          raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop); const prev = current.cleanup; current.cleanup = () => { cancelAnimationFrame(raf); prev && prev(); };
+        const down = ev => { if (done) return; ev.preventDefault(); ev.stopPropagation(); wh.setPointerCapture(ev.pointerId); st = { y: pos(ev) }; dragHand.classList.remove('on'); };
+        const move = ev => { if (!st || done) return; const dy = pos(ev) - st.y; if (Math.abs(dy) > 14) tgt = MAXA * Math.max(-1, Math.min(1, dy / 220)); };
+        const up = () => { if (!st || done) return; st = null;
+          lt(() => { if (!done && travel > 90) { done = true; tgt = 0; wh.classList.remove('st-grab'); hideTip(); } }, 700);
+          if (travel <= 90 && !tgt) dragHand.classList.add('on'); };
+        // si suelta antes de haber cambiado bastante de altura, la ballena sigue con el rumbo hasta completarlo
+        const watch = setInterval(() => { if (done) return clearInterval(watch); if (!st && travel > 90 && tgt) { done = true; tgt = 0; wh.classList.remove('st-grab'); hideTip(); clearInterval(watch); } }, 200);
+        timers.push(watch);
+        wh.addEventListener('pointerdown', down); wh.addEventListener('pointermove', move); wh.addEventListener('pointerup', up); wh.addEventListener('pointercancel', up);
+        wh.addEventListener('click', ev => ev.stopPropagation());
+      }
+      function step2(keep) {   // keep: viene seguido del bocadillo y el texto ya está puesto
+        tell(HT.h2); if (!keep) { say(''); lt(() => say(TX.st.s2), 1500); }   // el texto sale abajo cuando la ballena ya ha subido
+        mv(wh, 560, 340, 2000, -4);
+        lt(() => { world.style.transform = `translateX(${-W}px)`; mv(wh, 360, 360, 3600, 2); }, 900);   // texto s2 abajo (y 705): la ballena va por encima
+        // el krill entra por la derecha y pasa junto a la ballena, que sigue nadando
+        lt(() => { stream.classList.add('go'); swarmGo(); }, 1800);
+        lt(() => mv(wh, 300, 350, 3000, -2), 4600);
+        lt(() => mv(wh, 340, 330, 3000, 1), 7600);
+        auto(() => adv('2.3', step4), (keep ? 9000 : 9000 + D2) * SP);   // seguido del bocadillo el texto ya lleva ~3 s   // Montse 09/12 (Figma v2): intro reducida — sin el paso del krill pequeño (step3 se conserva sin usar)
+      }
+      function step3() {
+        tell(HT.h3a); say(''); stream.classList.add('out'); kS.classList.add('on');
+        mv(wh, 520, 360, 2200, -3);
+        lt(() => mv(wh, 620, 560, 1800, 5), 2600);
+        lt(() => { mv(wh, 560, 560, 1000); kS.classList.add('gone'); }, 4400);
+        // Montse 09/12: sin la primera embestida (ya no se toca aquí); los dos textos siguen y pasa solo al krill grande
+        lt(() => say(TX.st.s3), 4900);
+        // se va el texto de arriba, la ballena sube y luego sale el de abajo a la dcha. (así no pisa ninguno); sin barra de energía en la intro (Montse 09/12)
+        lt(() => { say(''); mv(wh, 300, 320, 1000); }, 10400);
+        lt(() => say(TX.st.s3b), 11300);
+        lt(step4, 15500);
+      }
+      function step4() {
+        // Figma v3 (Montse 09/12): 05 = el krill grande asoma por la dcha. con s4 arriba y, después, s3b abajo a la dcha.;
+        // 06 = se va s4, la ballena sube, el krill se acerca y sale «Toca la ballena para embestir» (único toque); tras comer → oxígeno
+        tell(HT.h4a); say(''); stream.classList.add('out'); mv(wh, 130, 420, 1800);
+        kL.style.transition = 'opacity .6s, left 1.6s ease-in-out, top 1.6s ease-in-out, filter .6s'; at(kL, 1622, 288);
+        lt(() => { kL.classList.add('on'); say(TX.st.s4a); }, 1500);   // Montse 09/12: el texto partido en dos (Figma v4)
+        // Montse 09/12: quitado el texto de abajo «Así que tiene que seleccionar…» (s3b)
+        lt(() => { say(TX.st.s4b); mv(wh, 320, 454, 1400); at(kL, 1311, 288); kL.classList.add('hi'); }, 8600 + D2);
+        lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 508, 759); touch(wh, 848, 639, () => { hideTip(); kL.classList.remove('hi'); lunge(320, 454, 600, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
+          lt(() => cap2.classList.remove('on'), 1300);
+          paused = false; auto(() => adv('2.4', step5), 2100 * SP); }); }, 10200 + D2);
+      }
+      function step5() {
+        tell(HT.h5o); say(''); ieb.classList.remove('on'); mv(wh, 540, 630, 1100, 8);   // baja primero para dejar sitio al texto (arriba a la izq.)
+        lt(() => say(TX.st.s5 || TX.o2.s5), 1800);
+        const ui = o2ui(); scene.querySelectorAll('.o2-l, .o2, .dep-l, .dep, .dep-m').forEach(e => e.classList.add('a-fade'));
+        const tween = (ms, fn) => { const n = Math.round(ms / 50); for (let i = 0; i <= n; i++) lt(() => fn(i / n), i * 50); };
+        const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        ui.set(.85, .34);
+        lt(() => { mv(wh, 540, 640, 8300 + D2, 12); tween(8300 + D2, t => { const e = ease(t); ui.set(.85 - .65 * e, .34 + .6 * e); }); }, 600);
+        lt(() => { say(''); mv(wh, 700, 130, 3600, -16); /* sube cuando el texto ya se ha ido (si no, lo pisaría) */ tween(3600, t => { const e = ease(t); ui.set(.2 + .8 * Math.max(0, e - .45) / .55, .94 - .94 * e); }); }, 9400 + D2);   // Montse 09/12: el texto del oxígeno, ~2 s más
+        auto(() => adv('2.5', step6), (13900 + D2) * SP);
+      }
+      function step6() {   // fundido a negro + «Ahora te toca a ti» / «¡Aprovecha al máximo tu energía!»
+        tell(HT.h0); say(''); if (k === 5) mv(wh, 700, 130, 0); shade.classList.add('on'); if (skip) skip.classList.add('out');
+        lt(() => big.classList.add('on'), 1100);
+        lt(() => big.classList.remove('on'), 3600 + D2);
+        auto(() => go(PRACT ? '2b' : '3'), (4400 + D2) * SP);
+      }
+      // cada pantalla empieza con la ballena donde la dejó la anterior
+      // Montse 09/12: la animación sigue sin cortes — al pasar sola de una pantalla a la siguiente no se repinta nada,
+      // solo cambia la pantalla «actual» (para Atrás/Siguiente y los comentarios). Con Siguiente/Atrás sí empieza de cero esa pantalla.
+      function adv(id, fn) { if (cur) past.push(cur); future = []; S.screen = id; cur = snap(); backBtn.disabled = !past.length; renderComments(); fn(); }
+      // Montse 09/12: al volver con «Jugar otra vez», botón «Saltar tutorial» (va directo al juego)
+      const skip = S.replay ? add(mk('button', 'abs skip-btn', L('Saltar tutorial', 'Skip tutorial'))) : null;
+      if (skip) { skip.type = 'button'; skip.addEventListener('click', ev => { ev.stopPropagation(); paused = false; go('3'); }); }
+      const shiftWorld = () => { world.style.transitionDuration = '0ms'; world.style.transform = `translateX(${-W}px)`; };
+      if (k === 1) step1();
+      else if (k === 2) { mv(wh, 460, 330, 0); step2(); }
+      else if (k === 3) { shiftWorld(); mv(wh, 340, 330, 0); step4(); }
+      else if (k === 4) { shiftWorld(); mv(wh, 530, 454, 0); step5(); }
+      else { shiftWorld(); step6(); }
+      return {};
+    },
+    '2.2'() { return SCREENS['2'](2); }, '2.3'() { return SCREENS['2'](3); }, '2.4'() { return SCREENS['2'](4); }, '2.5'() { return SCREENS['2'](5); },
+    // 2b · «Probemos» (Montse 09/12): práctica guiada con las barras del juego — embestir krill grande, krill pequeño, y oxígeno arrastrando; luego fundido y «Ahora te toca a ti»
+    '2b'() {
+      const PT = LANG === 'en' ? { title: 'Let’s try', drag: 'Drag the whale up and down: go up to breathe',
+        big: n => `You spent <b>${n.c} points</b> lunging and gained <b>${n.g}</b> from the big krill swarm.`,
+        small: n => `You spent <b>${n.c} points</b> lunging and only gained <b>${n.g}</b> from the small krill swarm.`,
+        dead: 'Out of oxygen! The whale couldn’t reach the surface and sank to the bottom.',
+        time: 'Practice time is up!', turn: 'Now it’s your turn' } : { title: 'Probemos', drag: 'Arrastra la ballena arriba y abajo: sube a respirar',
+        big: n => `Has gastado <b>${n.c} puntos</b> al embestir y has ganado <b>${n.g}</b> con el krill grande.`,
+        small: n => `Has gastado <b>${n.c} puntos</b> al embestir y solo has ganado <b>${n.g}</b> con el krill pequeño.`,
+        dead: '¡Sin oxígeno! La ballena no ha podido subir a respirar y ha caído al fondo.',
+        time: '¡Se acabó el tiempo de prueba!', turn: 'Ahora te toca a ti' };
+      const n1 = v => (Math.round(v * 10) / 10).toLocaleString(LOC);
+      add(mk('div', 'abs pr-bg')); add(mk('div', 'blackout out'));   // entra desde el negro de «Probemos»
+      const surf = add(mk('div', 'abs pr-surf')); surf.innerHTML = '<svg viewBox="0 0 1920 40" preserveAspectRatio="none"><path d="M0 20 Q 60 6 120 20 T 240 20 T 360 20 T 480 20 T 600 20 T 720 20 T 840 20 T 960 20 T 1080 20 T 1200 20 T 1320 20 T 1440 20 T 1560 20 T 1680 20 T 1800 20 T 1920 20 V0 H0 Z" fill="rgba(255,255,255,.8)" stroke="#9a9a9a" stroke-width="3"/></svg>';
+      swimBg(null, 12);
+      add(mk('div', 'abs ebar-l', TX.bar)); const eb = add(mk('div', 'abs ebar')); const ef = mk('i'); eb.appendChild(ef);
+      let E = P.START; const setE = v => { E = Math.max(0, Math.min(P.MAX, v)); ef.style.width = E / P.MAX * 100 + '%'; }; setE(E);
+      const ui = o2ui(); let O = 1;
+      const WW = 900, WH = 286; let WX = -1000, WY = 380;
+      const kB = add(mk('img', 'abs pic st-k')); kB.src = 'img/krill.png'; kB.alt = ''; size(at(kB, 1280, 380), 480, 252);
+      const kS = add(mk('img', 'abs pic st-k')); kS.src = 'img/krill.png'; kS.alt = ''; size(at(kS, 1330, 470), 150, 79);
+      const wh = add(mk('div', 'abs st-wh')); size(wh, WW, WH);
+      const wi = mk('img', 'pic st-swim'); wi.src = 'img/whale-swim.png'; wi.alt = ''; wi.draggable = false; size(wi, WW, WH); wh.appendChild(wi);
+      const mv = (x, y, ms, r = 0) => { WX = x; WY = y; wh.style.transitionDuration = ms + 'ms'; wh.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`; };
+      const depth = () => Math.max(0, Math.min(1, (WY - 47) / 680));   // la flecha de profundidad sigue al centro de la ballena
+      mv(-1000, 380, 0); ui.set(O, depth());
+      const lines = add(mk('img', 'abs pic st-lines')); lines.src = 'img/speed-lines.png'; lines.alt = ''; size(lines, 180, 122);
+      const info = add(mk('div', 'abs pr-info'));
+      const showInfo = h => { info.innerHTML = h; info.classList.add('on'); }, hideInfo = () => info.classList.remove('on');
+      const delta = (t, x, y) => { const d = add(mk('div', 'abs pr-delta', t)); at(d, x, y); later(() => d.remove(), 1700); };
+      const tip = add(mk('div', 'abs st-tip')); const showTip = (t, x, y) => { tip.textContent = t; at(tip, x, y); tip.classList.add('on'); }, hideTip = () => tip.classList.remove('on');
+      const hand = add(mk('div', 'abs st-hand')); hand.innerHTML = '<i></i>'; const hi = mk('img', 'pic'); hi.src = 'img/tap-hand.png'; hi.alt = ''; size(hi, 130, 120); hand.appendChild(hi);
+      const dHand = add(mk('div', 'abs st-dhand')); dHand.innerHTML = '<i></i>'; const dhi = mk('img', 'pic'); dhi.src = 'img/tap-hand.png'; dhi.alt = ''; size(dhi, 130, 120); dHand.appendChild(dhi);
+      const title = add(mk('div', 'abs pr-title', PT.title));
+      const shade = add(mk('div', 'blackout'));
+      const big = add(mk('div', 'abs h1 st-big', PT.turn + '<div class="st-big2">' + TX.st.s0 + '</div>')); size(at(big, 0, 490), W); big.style.textAlign = 'center';
+      const tell = h => { current.hint = h + ' Práctica = PROPUESTA ICARIA UX sobre la idea de Montse (09/12); textos por validar.'; showHint(); };
+      const touch = (fn) => { wh.classList.add('st-touch'); at(hand, WX + 640, WY + 200); hand.classList.add('on');
+        const h = ev => { ev.stopPropagation(); wh.classList.remove('st-touch'); hand.classList.remove('on'); wh.removeEventListener('click', h); fn(); }; wh.addEventListener('click', h); };
+      const lunge = (dx, k, gain, msg) => {
+        hideTip(); setE(E - P.COST); delta('−' + n1(P.COST), WX + 420, WY + 30);
+        const x0 = WX, y0 = WY; lines.style.transform = `translate(${x0 - 170}px, ${y0 + 80}px)`; lines.classList.add('on'); mv(x0 + dx, y0, 420);
+        later(() => k.classList.add('eaten'), 330);
+        later(() => { lines.classList.remove('on'); setE(E + gain); delta('+' + n1(gain), x0 + dx + 760, y0 + 10); showInfo(msg({ c: n1(P.COST), g: n1(gain) })); mv(x0, y0, 1600); }, 650);
+      };
+      let raf = 0; const stop = () => cancelAnimationFrame(raf);
+      // 0 · «Probemos» y entra la ballena
+      tell('«Probemos»: entra la ballena con las barras del juego.');
+      later(() => { mv(220, 380, 3200); kB.classList.add('on'); }, 60);
+      // 1 · krill grande
+      later(() => { tell('<b>Toca la ballena</b> para embestir al krill grande.'); showTip(TX.tips.lunge, 260, 720); touch(() => { lunge(420, kB, P.GAIN.L, PT.big); later(stepB, 4800); }); }, 4200);
+      function stepB() {
+        hideInfo(); tell('Ahora un krill pequeño.'); kS.classList.add('on');
+        later(() => { tell('<b>Toca la ballena</b> para embestir al krill pequeño.'); showTip(TX.tips.lunge, 260, 720); touch(() => { lunge(260, kS, P.GAIN.S, PT.small); later(stepC, 4800); }); }, 1400);
+      }
+      // 3 · oxígeno: arrastrar arriba y abajo hasta quedarse sin oxígeno o acabar el tiempo (20 s, provisional)
+      function stepC() {
+        hideInfo(); tell('<b>Arrastra la ballena</b> arriba y abajo: el oxígeno baja más cuanto más hondo y se recupera arriba. Termina al quedarse sin oxígeno (cae al fondo) o a los 20 s.');
+        showTip(PT.drag, 260, 760); at(dHand, WX + 620, WY + 150); dHand.classList.add('on'); wh.classList.add('st-grab');
+        let st = null, over = false, t0 = performance.now(), last = t0;
+        const pos = ev => { const r = stage.getBoundingClientRect(); return (ev.clientY - r.top) / r.height * H; };
+        const down = ev => { if (over) return; ev.preventDefault(); ev.stopPropagation(); wh.setPointerCapture(ev.pointerId); st = { y: pos(ev), wy: WY }; dHand.classList.remove('on'); hideTip(); };
+        const move = ev => { if (!st || over) return; const ny = Math.max(120, Math.min(600, st.wy + pos(ev) - st.y)); const r = Math.max(-16, Math.min(16, (ny - WY) * 2)); WY = ny; wh.style.transitionDuration = '120ms'; wh.style.transform = `translate(${WX}px, ${ny}px) rotate(${r}deg)`; };
+        const up = () => { if (!st) return; st = null; if (!over) mv(WX, WY, 500); };
+        wh.addEventListener('pointerdown', down); wh.addEventListener('pointermove', move); wh.addEventListener('pointerup', up); wh.addEventListener('pointercancel', up);
+        wh.addEventListener('click', ev => ev.stopPropagation());
+        const finish = msg => { over = true; stop(); wh.classList.remove('st-grab'); dHand.classList.remove('on'); hideTip(); showInfo(msg);
+          later(() => { hideInfo(); shade.classList.add('on'); }, 3200); later(() => big.classList.add('on'), 4200); auto(() => go('3'), 6600); };
+        const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; const df = depth();
+          if (WY < 170) O = Math.min(1, O + .35 * dt); else O -= (.03 + .12 * df) * dt;
+          ui.set(O, df);
+          if (O <= 0) { O = 0; ui.set(0, df); wh.classList.add('pr-dead'); mv(WX + 120, 640, 2400, 24); finish(PT.dead); return; }
+          if (now - t0 > 20000) { finish(PT.time); return; }
+          raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+      }
+      return { cleanup: stop };
+    },
+    // 3 · Gameplay
+    '3'() { return game(); },
+    // 4 · Feeding summary — copiado de la captura del taller (diap. 18), con los valores de la partida
+    '4'() {
+      const R = S.res || Object.assign({ sample: true }, SAMPLE.low);
+      seabed(); fish();
+      // Resumen rediseñado por Montse (Figma v3, 6008:1185, 09/12): «Restante final» + puntos, barra grande en degradado,
+      // dos columnas separadas por una línea de puntos (gastada en azul · obtenida por krill en naranja), calorías y puntos
+      const kc = v => Math.round(v * KCAL).toLocaleString(LOC) + ' ' + L('calorías', 'calories');
+      const pp = v => { const n = pts(v); return n + (n === 1 ? L(' punto', ' point') : L(' puntos', ' points')); };
+      const sv = (cls, html, x, y, w, align, css) => { const t = add(mk('div', 'abs su2 ' + cls, html)); size(at(t, x, y), w); t.style.textAlign = align || 'left'; if (css) t.style.cssText += css; return t; };
+      const bar = (x, y, w, h, frac, grad) => { const o = add(mk('div', 'abs su2-bar')); size(at(o, x, y), w, h); o.style.borderRadius = h / 2 + 'px';
+        const i = mk('i'); i.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%'; i.style.background = 'linear-gradient(90deg,' + grad + ')'; i.style.backgroundSize = w + 'px 100%'; i.style.borderRadius = h / 2 + 'px'; o.appendChild(i); return o; };
+      sv('su2-t', TX.suRest, 526, 157, 622, 'center');
+      sv('su2-v', pp(R.final), 1159, 187, 400, 'left', 'font-weight:500');
+      bar(593, 270, 831, 23, R.final / P.MAX, '#e8664f,#ffd089');
+      sv('su2-l', TX.suSpent2, 571, 429, 380);
+      sv('su2-c', kc(R.spent), 566, 490, 380);
+      sv('su2-v', pp(R.spent), 567, 550, 380, 'left', 'font-weight:500');
+      bar(566, 645, 298, 8, R.spent / P.MAX, '#3387fc,#89deff');
+      const ln = add(mk('div', 'abs su2-ln')); size(at(ln, 963, 369), 0, 327);
+      sv('su2-l', TX.suGained2, 1080, 426, 600);
+      sv('su2-c', kc(R.gained), 1080, 474, 600);
+      sv('su2-v', pp(R.gained), 1082, 529, 600, 'left', 'font-weight:500');
+      bar(1083, 645, 298, 8, R.gained / P.MAX, '#f34323,#ffd089');
+      const high = R.final > P.START + 1e-6;
+      { const bb = button(TX.again, 790, 729, 340, () => { S.res = null; S.replay = true; go('2'); /* Montse 09/12: vuelve a la intro, con «Saltar tutorial» */ }); bb.style.height = '124px'; bb.style.borderRadius = '62px'; bb.style.fontSize = '34px'; bb.style.fontFamily = 'Roboto, var(--ui)'; bb.style.fontWeight = '500'; }
+      auto(toIdle, T.results);
+      const why = { full: 'barra llena (victoria)', empty: 'barra vacía (derrota)', time: 'se acabaron los 80 s', skip: 'terminada con Siguiente →' }[R.reason] || '';
+      return { hint: (!R.sample ? 'Resultado de tu partida: ' + why + ', ' + R.lunges + (R.lunges === 1 ? ' embestida. ' : ' embestidas. ') : 'Valores de ejemplo. ') +
+        '<b>Toca «' + TX.again + '»</b> para volver a jugar; si nadie toca, vuelve al reposo a los ' + T.results / 1000 + ' s. ' +
+        'Diseño del resumen de Montse (Figma v3): sin frase final. Barras sobre el máximo (18 puntos). Puntos redondeados; calorías = puntos × 91.400.' };
+    }
+  };
+
+  // ---------- el juego
+  function game() {
+    const cv = add(mk('canvas', 'game')); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    add(mk('div', 'abs ebar-l', TX.bar));
+    const bar = add(mk('div', 'abs ebar')); const fill = mk('i'); bar.appendChild(fill);
+    const O2 = o2ui();
+    // Inicio (Montse 09/12): «Empiezas con esta energía» señalando la barra + el objetivo. El juego espera; toca para empezar (o sola a los 6 s)
+    const gs = add(mk('div', 'abs gs-wrap'));
+    gs.innerHTML = '<div class="gs-arrow"></div><div class="gs-start"></div><div class="gs-kc"></div><div class="gs-card"><div class="gs-h"></div><div class="gs-g"></div><div class="gs-tap"></div></div><div class="gs-tap2"></div>';
+    gs.classList.add('a');
+    gs.querySelector('.gs-start').textContent = TX.gs.start;
+    { const n1 = v => (Math.round(v * 10) / 10).toLocaleString(LOC), kc = v => Math.round(v * KCAL).toLocaleString(LOC);
+      gs.querySelector('.gs-kc').innerHTML = L(`<b>${n1(P.START)} puntos</b> = ${kc(P.START)} kcal &nbsp;·&nbsp; máximo <b>${n1(P.MAX)} puntos</b> = ${kc(P.MAX)} kcal<span>1 punto de energía = ${kc(1)} kcal</span>`, `<b>${n1(P.START)} points</b> = ${kc(P.START)} kcal &nbsp;·&nbsp; maximum <b>${n1(P.MAX)} points</b> = ${kc(P.MAX)} kcal<span>1 energy point = ${kc(1)} kcal</span>`); } gs.querySelector('.gs-h').textContent = TX.gs.goal;
+    gs.querySelector('.gs-g').textContent = TX.obGoal; gs.querySelector('.gs-tap').textContent = TX.gs.next; gs.querySelector('.gs-tap2').textContent = TX.gs.tap;
+    // paso 1 → paso 2 (toque o 6 s); paso 2 → partida (toque o 6 s)
+    let gsStep = 1;
+    const gsB = () => { if (gsStep !== 1) return; gsStep = 2; gs.classList.remove('a'); gs.classList.add('b'); bar.classList.add('gs-hi'); later(go3, 6000); };
+    const go3 = () => { if (G.ready) return; if (gsStep === 1) return gsB(); G.ready = true; G.last = performance.now(); bar.classList.remove('gs-hi'); gs.classList.add('out'); setTimeout(() => gs.remove(), 450); };
+    later(gsB, 6000);
+    // Pausa (Montse 09/12): botón arriba a la dcha.; para el juego y abre instrucciones + leyenda
+    // cuenta atrás de la partida (T.limit), visible toda la partida y discreta: anillo que se vacía + m:ss; últimos 10 s más marcada
+    const tm = add(mk('div', 'abs tm', '<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="42" fill="rgba(255,255,255,.55)" stroke="#d0d0d0" stroke-width="5"/><circle class="arc" cx="48" cy="48" r="42" fill="none" stroke="#777" stroke-width="5" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg><b></b>'));
+    tm.setAttribute('role', 'timer'); tm.setAttribute('aria-label', L('Tiempo restante', 'Time left'));
+    const tmArc = tm.querySelector('.arc'), tmTx = tm.querySelector('b'); let tmLast = -1;
+    const tick = (t = G.t) => { const left = Math.max(0, T.limit - t), sec = Math.ceil(left / 1000);
+      tmArc.setAttribute('stroke-dashoffset', (263.9 * (1 - left / T.limit)).toFixed(1));
+      if (sec !== tmLast) { tmLast = sec; tmTx.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); tm.classList.toggle('low', sec <= 10 && sec > 0); } };
+    tick(0); tm.style.display = 'none';   // Montse 09/12: «quítame el tiempo» — cuenta atrás oculta; el límite T.limit sigue por dentro
+    const pb = add(mk('button', 'abs pz-btn', '<b>i</b>')); pb.type = 'button'; pb.setAttribute('aria-label', L('Información', 'Information'));   // Montse 09/12: botón de info en vez de pausa (abrirlo sigue parando el juego)
+    const n1 = v => (Math.round(v * 10) / 10).toLocaleString(LOC);
+    const pz = add(mk('div', 'abs pz-wrap'));
+    // Montse 09/12: panel de información nuevo (Figma 6020:1332) — solo «Cómo se juega», sin leyenda
+    pz.innerHTML = `<div class="pz2-card"></div>
+      <div class="pz2 pz2-t">${L('Cómo se juega', 'How to play')}</div><div class="pz2 pz2-ln"></div>
+      <img class="pz2" src="img/arrow-hand.png" alt="" style="left:610px;top:349px;width:198px;height:92px">
+      <div class="pz2 pz2-tx" style="left:808px;top:349px;width:331px">${L('<b>Arrastra</b> para dirigir la ballena arriba o abajo', '<b>Drag</b> to steer the whale up or down')}</div>
+      <img class="pz2" src="img/tap-hand.png" alt="" style="left:613px;top:462px;width:168px;height:97px">
+      <div class="pz2 pz2-tx" style="left:659px;top:492px;width:634px">${L(`<b>Toca</b> para embestir: <b>−${n1(P.COST)} puntos</b> cada vez`, `<b>Tap</b> to lunge: <b>−${n1(P.COST)} points</b> each time`)}</div>
+      ${[['S', 441, 600, 61, 32, 450, 637, 42], ['N', 549, 590, 97, 51, 561, 647, 72], ['L', 681, 577, 145, 76, 733, 659, 42]].map(([k, x, y, w, h, tx, ty, tw]) =>
+        `<img class="pz2" src="img/krill.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="pz2 pz2-n" style="left:${tx - 20}px;top:${ty}px;width:${tw + 40}px">+${n1(P.GAIN[k])}</div>`).join('')}
+      <div class="pz2 pz2-tx" style="left:853px;top:615px;width:300px;text-align:left">${L('Cuanto <b>más denso</b> el krill,<br><b>más energía</b>', 'The <b>denser</b> the krill,<br>the <b>more energy</b>')}</div>
+      <div class="pz2 pz2-goal">${TX.obGoal}</div>`;
+    const resume = button(L('Seguir jugando', 'Keep playing'), 820, 872, 330, () => {});
+    resume.classList.add('pz-res'); resume.classList.remove('glow'); pz.appendChild(resume); resume.style.left = '820px'; resume.style.top = '872px'; resume.style.font = '700 30px var(--ex)';
+    const setPause = v => { G.paused = v; pz.classList.toggle('on', v); pb.classList.toggle('hid', v); };
+    pb.addEventListener('click', ev => { ev.stopPropagation(); if (!G.over) { if (!G.ready) { gsStep = 2; go3(); } setPause(true); } });
+    resume.addEventListener('click', ev => { ev.stopPropagation(); setPause(false); });
+    pz.addEventListener('click', ev => ev.stopPropagation());
+
+    // enjambres: 4 grandes, 6 normales, 8 pequeños (PROVISIONAL), en 4 carriles fijos, repartidos por el recorrido
+    const LANES = [280, 455, 630, 805];
+    const SPEED = 250, LSPEED = 680;                 // px/s (provisional)
+    const kinds = []; for (let i = 0; i < 4; i++) kinds.push('L'); for (let i = 0; i < 6; i++) kinds.push('N'); for (let i = 0; i < 8; i++) kinds.push('S');
+    let ok = false, tries = 0;
+    while (!ok && tries++ < 200) {                   // sin dos grandes seguidos, y que no empiece por uno grande
+      for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+      ok = kinds[0] !== 'L' && kinds.every((k, i) => !(k === 'L' && (kinds[i + 1] === 'L' || kinds[i + 2] === 'L')));
+    }
+    const DIM = { S: [70, 44, 40], N: [118, 72, 140], L: [190, 112, 460] };   // radio x, radio y, nº de krill
+    let lane = -1;
+    const swarms = kinds.map((k, i) => {
+      // PROPUESTA 09/12: el krill denso está más hondo (carriles 3-4) y el pequeño más arriba (1-2): bajar a por él cuesta oxígeno
+      const okL = k === 'L' ? [2, 3] : k === 'S' ? [0, 1] : [0, 1, 2, 3]; let l, g = 0; do { l = okL[Math.floor(Math.random() * okL.length)]; } while (l === lane && g++ < 20); lane = l;
+      const [rx, ry, n] = DIM[k], dots = [];
+      for (let d = 0; d < n; d++) {               // nube densa en el centro, más suelta en el borde
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (0.55 + 0.45 * Math.random());
+        dots.push({ x: Math.cos(a) * r * rx, y: Math.sin(a) * r * ry, a: Math.random() * Math.PI, p: Math.random() * 6.28 });
+      }
+      return { k, x: 1500 + i * 1000 + (Math.random() * 300 - 150), y: LANES[l], rx, ry, dots, eaten: 0 };
+    });
+
+    const NOSE = { 'whale-steer': [252, 36, -22, 2.35], 'whale-feed': [425, 35, -8.5, 1.48] };   // punta del morro, inclinación del dibujo, escala
+    const MAXA = TILT[TILTV] * Math.PI / 180, TOP = 190, BOT = 870, EDGE = 160;   // inclinación máxima y bordes (provisional)
+    const G = { x: 900, y: 540, th: 0, w: 0, tgt: 0, v: SPEED, o: 0, e: P.START, spent: 0, gained: 0, lunges: 0, t: 0, lunge: -1, caught: null, cam: 0, over: false, last: performance.now(), swim: SWIM[SWIMV], o2: 1, noAir: false, warned: false, ready: false, paused: false };
+    let drag = null, raf = 0, fbEl = null, fbT = 0;
+
+    function toStage(ev) { const r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H }; }
+    cv.addEventListener('pointerdown', ev => { if (G.paused) return; if (!G.ready) { go3(); return; } if (G.over) return; ev.preventDefault(); cv.setPointerCapture(ev.pointerId); const p = toStage(ev); drag = { x: p.x, y: p.y, t: performance.now(), moved: false }; });
+    cv.addEventListener('pointermove', ev => {
+      if (!drag || G.over) return; const p = toStage(ev), dx = p.x - drag.x, dy = p.y - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 14) drag.moved = true;
+      // dirección proporcional a lo que se arrastra en vertical desde el primer toque (260 px = inclinación máxima); al soltar mantiene el rumbo
+      if (drag.moved && G.lunge < 0 && !G.noAir) G.tgt = MAXA * Math.max(-1, Math.min(1, dy / 260));
+    });
+    const up = () => { if (!drag) return; const d = drag; drag = null; if (!d.moved && performance.now() - d.t < 300) lunge(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { drag = null; });
+    cv.addEventListener('click', ev => ev.stopPropagation());
+
+    function lunge() {
+      if (G.over || G.lunge >= 0 || G.noAir) return;
+      G.o2 -= .04;   // embestir también gasta oxígeno (provisional)
+      G.lunge = 0; G.caught = null; G.lunges++; G.spent += P.COST; G.e -= P.COST; paint();
+    }
+    function feedback(msg) {
+      if (fbEl) fbEl.remove();
+      const sx = G.x - G.cam, sy = G.y;
+      fbEl = add(mk('div', 'abs fb', msg)); at(fbEl, Math.max(320, Math.min(W - 320, sx)), Math.max(220, sy - 110)); fbT = T.fb;
+    }
+    function paint() { fill.style.width = Math.max(0, Math.min(1, G.e / P.MAX)) * 100 + '%'; }
+    function end(reason) {
+      if (G.over) return; G.over = true; G.e = Math.max(0, Math.min(P.MAX, G.e)); paint();
+      S.res = { spent: G.spent, gained: G.gained, final: G.e, reason, lunges: G.lunges };
+      later(() => go('4'), T.end);
+    }
+    current.finish = () => { if (!G.over) { S.res = { spent: G.spent, gained: G.gained, final: Math.max(0, G.e), reason: 'skip', lunges: G.lunges }; G.over = true; } go('4'); };
+    current.lunge = lunge;
+    window.__whale = { G, swarms };   // solo para pruebas desde la consola
+
+    function step(now) {
+      const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now;
+      if (!G.over && G.ready && !G.paused) {
+        G.t += dt * 1000;
+        // cerca del techo o del fondo, la ballena se endereza poco a poco en lugar de chocar
+        // oxígeno: baja más rápido cuanto más hondo; en la superficie se recupera (PROVISIONAL)
+        const df = (G.y - TOP) / (BOT - TOP);
+        if (G.y < TOP + 45) { G.o2 = Math.min(1, G.o2 + .35 * dt); G.warned = false; } else G.o2 -= (.02 + .05 * df) * dt;
+        if (G.o2 < .25 && !G.warned && !G.noAir) { G.warned = true; feedback(TX.o2.o2low); }
+        if (G.o2 <= 0 && !G.noAir) { G.o2 = 0; G.noAir = true; feedback(TX.o2.o2out); }
+        if (G.noAir && G.o2 >= .4) { G.noAir = false; G.tgt = 0; }
+        O2.set(G.o2, df);
+        let tg = G.noAir ? -MAXA : G.tgt;
+        if (tg < 0 && G.y < TOP + EDGE) tg *= G.noAir ? Math.max(.15, (G.y - TOP) / EDGE) : Math.max(0, (G.y - TOP) / EDGE);
+        if (tg > 0 && G.y > BOT - EDGE) tg *= Math.max(0, (BOT - G.y) / EDGE);
+        // giro con muelle amortiguado: arranca y frena suave, sin pasarse
+        G.w += (18 * (tg - G.th) - 8.5 * G.w) * dt; G.w = Math.max(-1.4, Math.min(1.4, G.w)); G.th += G.w * dt;
+        let vt = SPEED;
+        if (G.lunge >= 0) {
+          G.lunge += dt * 1000; const L = G.lunge;
+          vt = L < T.close ? LSPEED : SPEED;
+          if (L > T.open && L < T.close && !G.caught) {           // boca abierta: se come el primer enjambre que toca
+            const mx2 = G.x + Math.cos(G.th) * 30, my2 = G.y + Math.sin(G.th) * 30;
+            for (const s of swarms) {
+              if (s.eaten) continue;
+              const nx = (mx2 - s.x) / (s.rx * 1.1 + 30), ny = (my2 - s.y) / (s.ry * 1.1 + 30);
+              if (nx * nx + ny * ny < 1) { s.eaten = now; G.caught = s; G.gained += P.GAIN[s.k]; G.e += P.GAIN[s.k]; paint(); feedback(TX.fb[s.k]); break; }
+            }
+          }
+          if (L >= T.lunge) { G.lunge = -1; if (!G.caught) feedback(TX.fb.miss); }
+        }
+        if (G.swim) { G.e -= G.swim * dt; paint(); }
+        G.v += (vt - G.v) * Math.min(1, dt * (vt > G.v ? 7 : 3));          // acelera rápido, frena despacio
+        G.o += ((G.lunge > T.open && G.lunge < T.close ? 1 : 0) - G.o) * Math.min(1, dt * 14);   // boca: fundido entre dibujos
+        G.x += Math.cos(G.th) * G.v * dt; G.y += Math.sin(G.th) * G.v * dt;
+        G.y = Math.max(TOP, Math.min(BOT, G.y));
+        if (G.lunge < 0) {
+          if (G.e >= P.MAX - 1e-6) end('full');
+          else if (G.e <= 1e-6) end('empty');
+          else if (G.t >= T.limit) end('time');
+        }
+      }
+      if (!G.over && !G.ready && !G.paused) { const d = G.v * dt; G.x += d; swarms.forEach(sw => sw.x += d); }   // antes de empezar ya nada (sin gastar ni contar tiempo)
+      // cámara: sigue a la ballena en horizontal; en la embestida se adelanta y la cámara la alcanza
+      const tgtCam = G.x - 900; G.cam += (tgtCam - G.cam) * Math.min(1, dt * 2.6);
+      if (fbEl && (fbT -= dt * 1000) <= 0) { const e = fbEl; fbEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 400); }
+      tick();
+      draw(now);
+      raf = requestAnimationFrame(step);
+    }
+
+    function draw(now) {
+      const c = ctx, cam = G.cam;
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f6f6f6'); g.addColorStop(1, '#d6d6d6');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      // rayos de luz
+      c.save(); c.globalAlpha = .35; c.fillStyle = '#fff';
+      for (let i = 0; i < 6; i++) { const x0 = ((i * 420 - cam * 0.1) % 2520 + 2520) % 2520 - 300; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + 90, 0); c.lineTo(x0 + 330, H); c.lineTo(x0 + 190, H); c.fill(); }
+      c.restore();
+      // superficie del mar (arriba del todo)
+      c.save(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 150);
+      for (let x = 0; x <= W; x += 40) c.lineTo(x, 150 + Math.sin((x + cam * .8) / 90 + now / 700) * 7); c.lineTo(W, 0); c.fill();
+      c.strokeStyle = '#9a9a9a'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= W; x += 40) { const y = 150 + Math.sin((x + cam * .8) / 90 + now / 700) * 7; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.restore();
+      // peces lejanos y fondo marino (paralaje)
+      c.save(); c.globalAlpha = .55;
+      const fishes = [['fish-a', 300, 150], ['fish-b', 1250, 230], ['fish-c', 2100, 690], ['fish-a', 2900, 400]];
+      for (const [n, fx, fy] of fishes) { const x = ((fx - cam * 0.3) % 3400 + 3400) % 3400 - 300; if (IMG[n].complete) c.drawImage(IMG[n], x, fy); }
+      c.restore();
+      if (IMG.seabed.complete) { const off = ((cam * 0.6) % W + W) % W; c.drawImage(IMG.seabed, -off, 872, W, 208); c.drawImage(IMG.seabed, W - off, 872, W, 208); }
+      // kril
+      for (const s of swarms) {
+        const sx = s.x - cam; if (sx < -300 || sx > W + 300) continue;
+        let k = 1, tx = 0, ty = 0;
+        if (s.eaten) { k = Math.max(0, 1 - (now - s.eaten) / 450); if (k <= 0) continue; tx = (G.x - s.x) * (1 - k); ty = (G.y - s.y) * (1 - k); }
+        c.save(); c.translate(sx + tx, s.y + ty); c.scale(k, k);
+        c.strokeStyle = '#555'; c.lineWidth = 2.6; c.lineCap = 'round'; c.globalAlpha = s.k === 'S' ? .55 : s.k === 'N' ? .7 : .8;
+        c.beginPath();
+        for (const d of s.dots) { const w = Math.sin(now / 600 + d.p) * 4, a = d.a + Math.sin(now / 900 + d.p) * .3; const x = d.x + w, y = d.y + Math.cos(now / 700 + d.p) * 3; c.moveTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4); c.lineTo(x + Math.cos(a) * 4, y + Math.sin(a) * 4); }
+        c.stroke(); c.restore();
+      }
+      // ballena (morro en G.x, G.y): balanceo suave al nadar y fundido entre boca cerrada y abierta
+      const sway = Math.sin(now / 650) * .012 * (1 - G.o), bob = Math.sin(now / 900) * 4, fast = Math.max(0, (G.v - SPEED) / (LSPEED - SPEED));
+      for (const [n, a] of [['whale-steer', 1 - G.o], ['whale-feed', G.o]]) {
+        const [nx, ny, tilt, sc] = NOSE[n], im = IMG[n]; if (!im.complete || a < .01) continue;
+        c.save(); c.translate(G.x - cam, G.y + bob); c.rotate(G.th - tilt * Math.PI / 180 + sway); c.globalAlpha = a;
+        if (n === 'whale-feed' && fast > .05 && IMG['speed-lines'].complete) { c.globalAlpha = a * fast * .7; c.drawImage(IMG['speed-lines'], -nx * sc - 170, -10, 160, 100); c.globalAlpha = a; }
+        c.drawImage(im, -nx * sc, -ny * sc, im.width * sc, im.height * sc); c.restore();
+      }
+    }
+    paint(); raf = requestAnimationFrame(step);
+    current.cleanup = () => cancelAnimationFrame(raf);
+    // Montse 09/12: en la segunda vuelta («Jugar otra vez») sin los pasos explicativos (objetivo y barra de energía): el juego empieza ya
+    if (S.replay) { gsStep = 2; gs.remove(); G.ready = true; G.last = performance.now(); }
+    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la izq.): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). <b>Oxígeno</b> (izq.): baja más rápido cuanto más hondo y se recupera en la superficie; a 0 la ballena sube sola y no embiste hasta el 40 %. Profundidad (dcha.) 0–300 m. El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
+  }
+
+  // ---------- navegación
+  const NEXT = { '2.5': () => go(PRACT ? '2b' : '3'), '3': () => current.finish && current.finish() };
+  const nextOf = id => { if (NEXT[id]) return NEXT[id](); const i = ORDER.findIndex(o => o[0] === id); i < ORDER.length - 1 ? go(ORDER[i + 1][0]) : toIdle(); };
+  function toIdle() { S = { screen: '1' }; go('1'); }   // S.replay se pierde: tras el reposo, intro sin «Saltar tutorial»
+  const snap = () => ({ ...S });
+  function showHint() { hint.innerHTML = (paused ? '<b>Paused</b> (Back / Next, or tap the screen to continue). ' : '') + (current.hint || ''); }
+  function render() {
+    clearTimers();
+    if (current.cleanup) current.cleanup();
+    scene.replaceChildren();
+    current = {};
+    Object.assign(current, SCREENS[S.screen]() || {});
+    stage.classList.toggle('tap', !!current.tap);
+    showHint();
+    cur = snap();
+    backBtn.disabled = !past.length;
+    renderComments();
+    if (typeof fit === 'function') fit();
+  }
+  function go(id) { if (cur) past.push(cur); future = []; S.screen = id; render(); }
+  function back() { if (!past.length) return; paused = true; future.push(cur); S = past.pop(); render(); }
+  function fwd() { paused = true; if (future.length) { past.push(cur); S = future.pop(); render(); } else nextOf(S.screen); }
+  function reset() { S = { screen: '1' }; past = []; future = []; cur = null; paused = false; render(); }
+
+  stage.addEventListener('click', () => { const was = paused; paused = false; if (current.tap) current.tap(); else if (was && !current.live) render(); else showHint(); });
+  backBtn.addEventListener('click', back);
+  fwdBtn.addEventListener('click', fwd);
+  document.getElementById('restart').addEventListener('click', reset);
+  const wrist = () => { if (S.screen === '1') { paused = false; go('2'); } else { hint.innerHTML = 'La pulsera solo empieza el juego desde <b>1 · Reposo</b>.'; } };
+  document.getElementById('wrist').addEventListener('click', wrist);
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('select')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); fwd(); }
+    else if (e.key === ' ' && current.lunge) { e.preventDefault(); current.lunge(); }
+    else if (e.key === 'w' || e.key === 'W') wrist();
+  });
+  const langSel = document.getElementById('lang'); langSel.value = LANG; langSel.addEventListener('change', () => { store.set('lang', langSel.value); location.reload(); });
+  const practSel = document.getElementById('pract'); practSel.value = PRACT ? 'on' : 'off';
+  const practOpt = () => { const o = [...jump.options].find(x => x.value === '2b'); if (o) o.hidden = !PRACT; };
+  practSel.addEventListener('change', () => { PRACT = practSel.value === 'on'; store.set('pract', practSel.value); practOpt(); if (S.screen.startsWith('2')) { paused = false; S = { screen: '2' }; render(); } });
+  const tiltSel = document.getElementById('tilt'); tiltSel.value = TILTV;
+  tiltSel.addEventListener('change', () => { TILTV = tiltSel.value; store.set('tilt', TILTV); if (S.screen === '3') { paused = false; render(); } });
+  const swimSel = document.getElementById('swim'); swimSel.value = SWIMV;
+  swimSel.addEventListener('change', () => { SWIMV = swimSel.value; store.set('swim', SWIMV); if (S.screen === '3') { paused = false; render(); } });
+  const jump = document.getElementById('jump');
+  ORDER.concat(JUMP_EXTRA).forEach(([id, label]) => { const o = document.createElement('option'); o.value = id; o.textContent = label; jump.appendChild(o); });
+  practOpt();
+  jump.addEventListener('change', () => {
+    const v = jump.value; jump.value = ''; if (!v) return; paused = false;
+    if (v === '4a' || v === '4b') { S.res = Object.assign({ sample: true }, v === '4b' ? SAMPLE.high : SAMPLE.low); go('4'); return; }
+    if (v !== '4') S.res = null; go(v);
+  });
+
+  // ---------- comentarios del cliente al 60 %
+  const COMMENTS = [
+    { n: '8', code: 'C', pg: 'General', tags: ['general'],
+      en: `Revise the energy calculations, gameplay mechanics, and results to clearly demonstrate feeding efficiency and its relationship to whale survival. Validate the scientific assumptions and interaction usability.\nDetails Below`,
+      es: `Revisar los cálculos de energía, la mecánica del juego y los resultados para que se vea con claridad la eficiencia al alimentarse y su relación con la supervivencia de la ballena. Validar las hipótesis científicas y la usabilidad de la interacción.\nDetalles abajo.`,
+      ren: `Noted. The overall comments for this exhibit are acknowledged and will be taken into account in the 90% design development. Please refer to the detailed responses below.`,
+      res: `Recibido. Los comentarios generales de esta pieza se tienen en cuenta y se incorporarán al desarrollo del diseño al 90 %. Ver las respuestas detalladas abajo.` },
+    { n: '96', code: 'B', pg: '', tags: ['1', '2'],
+      en: `We are missing a key piece of context for this game, which could be on an adjacent text panel, which is 'how do whales find krills swarms and know whether to go for a patch of krill or not?' Since the whole focus of this gallery is to highlight animals' adaptations that allow them to survive, this is key content. Whales use a combination of memory and thermal sensing to track boundaries between warm and cooler water to find good locations for krill, and then visually or physically inspect each swarm to decide if it's worth it. During deeper dives they also take their remaining oxygen into consideration. Please consider where to include this.`,
+      es: `Falta un contexto clave para este juego, que podría ir en un panel de texto al lado: «¿cómo encuentran las ballenas los enjambres de kril y cómo saben si ir a por una mancha de kril o no?». Como toda la galería se centra en las adaptaciones que permiten sobrevivir a los animales, es un contenido clave. Las ballenas combinan memoria y percepción térmica para seguir los límites entre agua cálida y fría y encontrar buenos lugares de kril, y luego inspeccionan cada enjambre con la vista o el tacto para decidir si merece la pena. En las inmersiones más profundas también tienen en cuenta el oxígeno que les queda. Estudiar dónde incluirlo.`,
+      ren: `Revision: It can be included in summarized form as part of some text in the initial screen or onboarding, but the long explanation cannot be given.\n\nThe content and texts will be reviewed in line with this comment for the 90% submission`,
+      res: `Revisión: se puede incluir resumido en algún texto de la pantalla inicial o del onboarding, pero no la explicación larga.\n\nEl contenido y los textos se revisarán según este comentario para la entrega del 90 %.` },
+    { n: '97', code: 'C', pg: '179', tags: ['3'],
+      en: `Interaction mechanics: please clarify 'Energy Reserve': why does the game start at '7,600 of 22,800 calories'? Please provide rationale and references for the game's caloric goal for the whale, and calculation for determining caloric amounts for different-sized krill swarms.`,
+      es: `Mecánica de interacción: aclarar la «Energy Reserve»: ¿por qué el juego empieza en «7.600 de 22.800 calorías»? Dar la justificación y las referencias del objetivo calórico de la ballena en el juego, y el cálculo de las calorías de los enjambres de kril de distintos tamaños.`,
+      ren: `Done: New value tables are included in the 90%.\n\nClarification: For gameplay reasons, the experience starts with 1/4 of the maximum energy bar.\n\nContent: A consistent figure for maximum calories gained is needed, on which to base the calculation of the remaining values.`,
+      res: `Hecho: el 90 % incluye tablas de valores nuevas.\n\nAclaración: por jugabilidad, la experiencia empieza con 1/4 de la barra de energía máxima.\n\nContenido: hace falta una cifra coherente de calorías máximas ganadas sobre la que calcular el resto de valores.` },
+    { n: '98', code: 'B', pg: '181', tags: ['1'],
+      en: `The whale currently appears relatively small compared with the text, which weakens its visual impact. Please increase the whale’s scale and make it the dominant focal point, with the title and call-to-action supporting the image rather than visually competing with it.`,
+      es: `Ahora la ballena se ve relativamente pequeña al lado del texto, lo que le quita impacto visual. Aumentar su tamaño y hacerla el foco principal, con el título y la llamada a la acción como apoyo de la imagen en lugar de competir con ella.`,
+      ren: `Done: The whale has been enlarged in the 90%.\n\nClarification 1: For gameplay reasons, the whale cannot fully represent its real size and has to be scaled down slightly.\n\nClarification 2: All Idle screens change in the 90% to the infographic version.`,
+      res: `Hecho: en el 90 % la ballena es más grande.\n\nAclaración 1: por jugabilidad, la ballena no puede tener del todo su tamaño real y se reduce un poco.\n\nAclaración 2: en el 90 % todas las pantallas Idle pasan a la versión infográfica.` },
+    { n: '99', code: 'C', pg: '182', tags: ['2', '3'],
+      en: `The whale shown in the schematic is a humpabck whale, not a blue whale, correct accourdingly. Onboarding needs to go beyond game mechanics to provide context about how much energy the whale needs to survive relative to how much energy is used with each lunge. The Energy Reserve bar is an unclear reference. Recommend renaming it 'Energy Required' and labeling both ends of the bar (e.g., getting enough to survive/not getting enough to survive) so the outcome of each lunge can be clearly understood.`,
+      es: `La ballena del esquema es una yubarta, no una ballena azul: corregirlo. El onboarding tiene que ir más allá de la mecánica y dar contexto sobre cuánta energía necesita la ballena para sobrevivir frente a la que gasta en cada embestida. La barra «Energy Reserve» es una referencia poco clara. Se recomienda llamarla «Energy Required» y rotular los dos extremos (p. ej., consigue lo suficiente para sobrevivir / no lo consigue) para que se entienda el resultado de cada embestida.`,
+      ren: `Done: The correct whale appearance has been used in the 90%.\n\nClarification: Onboarding screens must focus on interactions and goals. They can add a bit more context, but we cannot pour in too much information or it will overwhelm the visitor.\n\nThe content and texts will be reviewed in line with this comment for the 90% submission`,
+      res: `Hecho: en el 90 % se usa el aspecto correcto de la ballena.\n\nAclaración: las pantallas de onboarding deben centrarse en las interacciones y el objetivo. Pueden añadir algo más de contexto, pero no demasiada información o saturará al visitante.\n\nEl contenido y los textos se revisarán según este comentario para la entrega del 90 %.`,
+      upd: `The schematic now shows a blue whale. Onboarding explains that every lunge costs energy and denser krill swarms give more. The bar is presented as the whale's Energy reserve, which decreases as the whale swims and lunges and increases when feeding provides a positive return.\nOpen point for approval: keep the name “Energy reserve” instead of “Energy Required”, without labelled ends.`,
+      ups: `El esquema ya muestra una ballena azul. El onboarding explica que cada embestida cuesta energía y que los enjambres más densos dan más. La barra se presenta como la reserva de energía de la ballena, que baja al nadar y embestir y sube cuando comer da un balance positivo.\nPunto pendiente de aprobar: mantener el nombre «Energy reserve» en lugar de «Energy Required», sin rótulos en los extremos.` },
+    { n: '100', code: 'B', pg: '182', tags: ['1', '2'],
+      en: `Consider simplifying and restructuring the information presented before the challenge begins. Interaction instructions, the purpose of the activity, and definitions of key terminology are currently introduced together without a catehorization, which may create unnecessary cognitive load before visitors start exploring. Establish a clearer information hierarchy and progressively introduce guidance and terminology.`,
+      es: `Estudiar simplificar y reordenar la información que se da antes de empezar el reto. Ahora las instrucciones de interacción, el propósito de la actividad y las definiciones de términos clave aparecen juntas sin ordenar, lo que puede cargar de más al visitante antes de empezar a explorar. Establecer una jerarquía de información más clara e introducir las indicaciones y los términos poco a poco.`,
+      ren: `We will consider whether the Initial screen text needs to be expanded so that onboarding stays more focused on interactions and goals.\n\nThe content and texts will be reviewed in line with this comment for the 90% submission`,
+      res: `Estudiaremos si hay que ampliar el texto de la pantalla inicial para que el onboarding se centre más en las interacciones y el objetivo.\n\nEl contenido y los textos se revisarán según este comentario para la entrega del 90 %.` },
+    { n: '101', code: 'B', pg: '182', tags: ['3'],
+      en: `Conduct usability testing to validate whether the core game interactions are intuitive, particularly the use of drag to steer and tap to lunge on the same touch surface. Assess whether visitors can understand and perform these actions without extensive instruction and whether the two gestures can be clearly distinguished during gameplay.`,
+      es: `Hacer pruebas de usabilidad para validar si las interacciones principales del juego son intuitivas, sobre todo arrastrar para dirigir y tocar para embestir en la misma superficie táctil. Comprobar si los visitantes entienden y hacen estas acciones sin muchas instrucciones y si los dos gestos se distinguen bien durante el juego.`,
+      ren: `Part of this experience has been prototyped and no problems were found in understanding how to use it.`,
+      res: `Parte de esta experiencia ya se ha prototipado y no se encontraron problemas para entender cómo usarla.` },
+    { n: '102', code: 'B', pg: '183', tags: ['3'],
+      en: `Storyboard. Recommend spreading out the different-sized krill clusters so that they are not all near each other and not all visible at the same time. Otherwise visitors are likely to always go for the big swarm. The learning outcome will be clearer if they try for a small swarm and see the low energy payoff at least once.`,
+      es: `Storyboard. Se recomienda separar los grupos de kril de distintos tamaños para que no estén todos juntos ni se vean todos a la vez. Si no, los visitantes irán siempre al enjambre grande. El aprendizaje será más claro si prueban al menos una vez con un enjambre pequeño y ven que da poca energía.`,
+      ren: `The appearance and behavior of the krill swarms are detailed in the Interactions section, along with the concessions that must be made for the gameplay to work. The storyboard is only a demonstration of the elements visible on screen and does not represent these rules 100%.`,
+      res: `El aspecto y el comportamiento de los enjambres de kril se detallan en la sección de Interacciones, junto con las concesiones necesarias para que el juego funcione. El storyboard solo muestra los elementos que se ven en pantalla y no representa estas reglas al 100 %.` },
+    { n: '103', code: 'C', pg: '184', tags: ['4'],
+      en: `Feeding summary: The summary needs revision. The summary should refer back to whether the visitor has helped the whale feed efficiently, in a way that gets it enough to survive. The game tells them at the outset that larger swarms deliver more calories, so that does not need to be restated in the summary. The summary notes that one mouthful holds up to 457,000 calories. If they have had 5-10 mouthfuls in the game, their game total should be much higher than 22,800 calories. Consider revising Feeding Summary to include visual representation of energy gain or loss of each lunge, total calories consumed, and use the 'Energy' bar, and some short statement, to help them understand whether the feeding strategy they used helped the whale meet its energy requirement or not.`,
+      es: `Resumen: hay que revisarlo. Debe volver sobre si el visitante ha ayudado a la ballena a alimentarse de forma eficiente, de modo que consiga lo suficiente para sobrevivir. El juego ya dice al principio que los enjambres más grandes dan más calorías, así que no hace falta repetirlo en el resumen. El resumen dice que un bocado tiene hasta 457.000 calorías: si en el juego han dado 5-10 bocados, su total debería ser mucho mayor que 22.800 calorías. Estudiar que el resumen muestre gráficamente la energía ganada o perdida en cada embestida, el total de calorías consumidas y la barra de «Energy», con una frase corta para que entiendan si su estrategia ayudó a la ballena a cubrir su necesidad de energía o no.`,
+      ren: `A table of values and a revision of how the final results will be displayed are provided in the 90%.`,
+      res: `El 90 % incluye una tabla de valores y una revisión de cómo se mostrarán los resultados finales.`,
+      upd: `The Feeding Summary shows the energy spent and gained, and the whale’s final Energy reserve. It uses the same Energy reserve bar as the game, with a short line on whether the strategy worked. Raw calorie totals and the food comparison are removed, to avoid inconsistencies with the gameplay values.\nOpen point for approval: approve the revised onboarding and Feeding Summary.`,
+      ups: `El resumen muestra la energía gastada y ganada, y la reserva final de la ballena. Usa la misma barra de reserva que el juego, con una frase corta sobre si la estrategia ha funcionado. Se quitan los totales de calorías y la comparación con comida, para no chocar con los valores del juego.\nPunto pendiente de aprobar: el onboarding y el resumen revisados.` },
+    { n: '104', code: 'B', pg: '184-185', tags: ['3', '4'],
+      en: `Feeding summary: Introducing kilograms as another unit of swarm size is not helpful or necessary for the game, best to just stay with calories. Page 185: the krills need to be smaller`,
+      es: `Resumen: introducir los kilos como otra unidad del tamaño del enjambre no ayuda ni hace falta en el juego; mejor quedarse solo con las calorías. Página 185: el kril tiene que ser más pequeño.`,
+      ren: `References to quantities by weight are removed, keeping only calories.`,
+      res: `Se quitan las referencias a cantidades en peso y se dejan solo las calorías.` },
+    { n: '105', code: 'B', pg: '190', tags: ['3', '4'],
+      en: `Prior comment #449: Energy Reserve bar continues to be ambiguous, as noted in above comments. The concept of 'reserve' is not clear. There needs to be a more conclusive outcome. Agree that there does not need to be a fixed daily target or raw calorie count. Recommend labeling this status bar 'Energy from food', and add label at either end of the bar to make clear what are achieving, e.g., Enough to survive/Not enough to survive. The gameplay goal should be towards the 'Enough to survive' end of the bar, not remain balanced in the middle, and not decline to the 'Not enough' side.`,
+      es: `Comentario anterior #449: la barra «Energy Reserve» sigue siendo ambigua, como se dice arriba. El concepto de «reserva» no se entiende. Hace falta un resultado más concluyente. De acuerdo en que no hace falta un objetivo diario fijo ni un recuento de calorías. Se recomienda llamar a la barra «Energy from food» y rotular sus dos extremos para dejar claro qué se consigue, p. ej. «Enough to survive» / «Not enough to survive». El objetivo del juego debería ir hacia el extremo «Enough to survive», no quedarse equilibrado en el medio ni bajar hacia «Not enough».`,
+      ren: `The content and texts will be reviewed in line with this comment for the 90% submission`,
+      res: `El contenido y los textos se revisarán según este comentario para la entrega del 90 %.` },
+    { n: '106', code: 'C', pg: '191-197', tags: ['4'],
+      en: `Prior comment #453: Comment relates to outcome screen. Comment still stands, gameplay summary needs a more conclusive outcome related to the whale's health/survival, not just a summary of calories consumed. Page 196: not only energy recycling but also nutrient. Page 197: following the above comment: The species included in the whale fall exhibit are not Red Sea species, rather from the Pacific`,
+      es: `Comentario anterior #453: se refiere a la pantalla de resultado. Sigue vigente: el resumen del juego necesita un resultado más concluyente sobre la salud o la supervivencia de la ballena, no solo un resumen de las calorías consumidas. Página 196: no solo reciclaje de energía, también de nutrientes. Página 197, siguiendo el comentario anterior: las especies del whale fall no son del mar Rojo, sino del Pacífico.`,
+      ren: `These points are revised based on the previous comments.\n\nThe whale has already been modified in the 90%.`,
+      res: `Estos puntos se revisan según los comentarios anteriores.\n\nLa ballena ya se ha cambiado en el 90 %.` }
+  ];
+  const $ = id => document.getElementById(id);
+  const cpanel = $('cpanel'), ctog = $('ctog'), cbadge = $('cbadge'), clist = $('clist'), fScreen = $('fScreen'), fAll = $('fAll');
+  const LB = { both: $('lBoth'), en: $('lEn'), es: $('lEs') };
+  const narrowV = () => matchMedia('(max-width: 760px)').matches;
+  let cOpen = !narrowV(), cFilter = 'screen', cLang = 'es';
+  { const v = store.get('cpanel', ''), l = store.get('clang', ''), f = store.get('cfilter', ''); if (v && !narrowV()) cOpen = v === 'open'; if (LB[l]) cLang = l; if (f === 'all' || f === 'screen') cFilter = f; }
+  const SCR_L = Object.fromEntries(ORDER);
+  const CODE = { B: 'Código B · Naranja', C: 'Código C · Rojo' }, CODE_T = { B: 'B: aprobado con comentarios', C: 'C: objeción, revisar y volver a entregar' };
+  const escH = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function cpara(en, es) { const o = [];
+    if (cLang !== 'es') o.push('<p lang="en">' + (cLang === 'both' ? '<span class="lg">EN</span>' : '') + escH(en) + '</p>');
+    if (cLang !== 'en') o.push('<p lang="es"' + (cLang === 'both' ? ' class="es"' : '') + '>' + (cLang === 'both' ? '<span class="lg">ES</span>' : '') + escH(es) + '</p>');
+    return o.join(''); }
+  const cchips = c => c.tags.map(t => t === 'general' ? '<span>Toda la pieza</span>' : '<button type="button" data-go="' + t + '">' + escH(SCR_L[t] || t) + '</button>').join('');
+  const cpg = c => !c.pg ? '' : c.pg === 'General' ? 'General' : 'MB pág. ' + escH(c.pg);
+  function cbody(c) {
+    return '<div class="cp-h"><span class="cp-num">#' + c.n + '</span><span class="cp-pill ' + c.code + '" title="' + CODE_T[c.code] + '">' + CODE[c.code] + '</span><span class="cp-pg">' + cpg(c) + '</span></div>' +
+      '<div class="cp-blk"><h4>Comentario del cliente</h4>' + cpara(c.en, c.es) + '</div>' +
+      '<div class="cp-blk cp-resp"><h4>Respuesta de ICARIA</h4>' + cpara(c.ren, c.res) + '</div>' +
+      (c.upd ? '<div class="cp-blk cp-upd"><h4>Actualización del taller · 10/12/2026</h4>' + cpara(c.upd, c.ups) + '</div>' : '') +
+      '<div class="cp-chips">Pantallas:' + cchips(c) + '</div>'; }
+  function renderComments() {
+    const id = S.screen.split('.')[0], hits = COMMENTS.filter(c => c.tags.includes(id));
+    cbadge.textContent = hits.length; fScreen.textContent = 'Esta pantalla (' + hits.length + ')'; fAll.textContent = 'Todos (' + COMMENTS.length + ')';
+    fScreen.setAttribute('aria-pressed', String(cFilter === 'screen')); fAll.setAttribute('aria-pressed', String(cFilter === 'all'));
+    Object.entries(LB).forEach(([k, b]) => b.setAttribute('aria-pressed', String(cLang === k)));
+    cpanel.hidden = !cOpen; ctog.setAttribute('aria-pressed', String(cOpen));
+    if (!cOpen) return;
+    const list = cFilter === 'all' ? COMMENTS : hits, gen = COMMENTS.filter(c => c.tags.includes('general')).length;
+    let h = '';
+    if (!list.length) h += '<p class="cp-empty">Ningún comentario del cliente apunta a esta pantalla. ' + gen + ' comentario general vale para toda la pieza: ver «Todos».</p>';
+    list.forEach(c => { h += '<article class="cp-cm' + (cFilter === 'all' && c.tags.includes(id) ? ' hit' : '') + '">' + cbody(c) + '</article>'; });
+    if (cFilter === 'screen' && list.length) h += '<p class="cp-empty">+ ' + gen + ' comentario general sobre toda la pieza en «Todos».</p>';
+    clist.innerHTML = h;
+    requestAnimationFrame(fit);
+  }
+  function setCP(open) { cOpen = open; store.set('cpanel', open ? 'open' : 'closed'); renderComments(); }
+  ctog.addEventListener('click', () => setCP(!cOpen));
+  $('cclose').addEventListener('click', () => { setCP(false); ctog.focus(); });
+  fScreen.addEventListener('click', () => { cFilter = 'screen'; store.set('cfilter', cFilter); renderComments(); });
+  fAll.addEventListener('click', () => { cFilter = 'all'; store.set('cfilter', cFilter); renderComments(); });
+  Object.entries(LB).forEach(([k, b]) => b.addEventListener('click', () => { cLang = k; store.set('clang', k); renderComments(); }));
+  clist.addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (!b) return; paused = true; if (b.dataset.go !== '4') S.res = null; go(b.dataset.go); if (narrowV()) setCP(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && cOpen && narrowV()) { setCP(false); ctog.focus(); } });
+
+  // ---------- vista: «Simulation» (mostrador desde arriba, a escala del plano EXD-526203) o «Screen» (solo la pantalla)
+  // Medidas en mm sacadas de la planta y la sección 01 del Exhibit 302 (TD00, 23/07/2026); la táctil de 32" tiene 698,4 × 392,9 mm de área activa.
+  const KMM = W / 698.4, mm = v => v * KMM;
+  const STUB = 220, TOPM = 130, BOTM = 210, TW = 1018, TD = 659;
+  const RIG = { w: mm(STUB * 2 + TW), h: mm(TOPM + TD + BOTM), sx: mm(STUB + 145), sy: mm(TOPM + 178) };
+  const rig = document.getElementById('rig'), device = document.getElementById('device');
+  const dv = (cls, x, y, w, h, html, tag) => { const e = document.createElement(tag || 'div'); e.className = 'dv ' + cls; if (html != null) e.innerHTML = html;
+    e.style.left = mm(x) + 'px'; e.style.top = mm(y) + 'px'; if (w != null) e.style.width = mm(w) + 'px'; if (h != null) e.style.height = mm(h) + 'px'; device.appendChild(e); return e; };
+  dv('dv-stub', 0, TOPM, STUB, TD);
+  dv('dv-stub', STUB + TW, TOPM, STUB, TD);
+  dv('dv-top', STUB, TOPM, TW, TD);
+  dv('dv-spk', STUB + 170, TOPM + 50, 690, 85);
+  dv('dv-bezel', STUB + 145 - 14, TOPM + 178 - 14, 698.4 + 28, 392.9 + 28);
+  const rfidBtn = dv('dv-rfid', STUB + 915 - 37, TOPM + 610 - 37, 74, 74, null, 'button'); rfidBtn.type = 'button'; rfidBtn.setAttribute('aria-label', 'Lector RFID');
+  rfidBtn.addEventListener('click', ev => { ev.stopPropagation(); wrist(); });
+  dv('dv-lbl', STUB + 170, TOPM - 75, null, null, 'Altavoz WR1-302-SP (bajo rejilla perforada)');
+  dv('dv-lbl wrap', 8, TOPM - 110, STUB - 16, null, 'Tramo anterior');
+  dv('dv-lbl wrap', STUB + TW + 8, TOPM - 110, STUB - 16, null, 'WR1-300-GR02 graphic rail · WR1-302-TAC1 microscopio');
+  dv('dv-lbl', STUB + 915 - 150, TOPM + TD + 16, null, null, 'Lector RFID · pinchar = pulsera');
+  const dim = dv('dv-dim', STUB, TOPM + TD + 95, TW, 0); dv('dv-lbl', STUB + TW / 2 - 60, TOPM + TD + 102, null, null, '1018 mm');
+  dv('dv-lbl', STUB, TOPM + TD + 150, null, null, 'Vista desde arriba · lado del visitante ↓ · tablero a 890 mm, pantalla empotrada e inclinada un poco hacia el visitante (EXD-526203, sección 01)');
+  const roomEl = document.getElementById('room-plan'), roomSvg = document.getElementById('roomsvg');
+  roomSvg.innerHTML = `<polygon points="748,297 922,392 858,505 690,410" fill="rgba(0,0,0,.07)" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+<g transform="translate(866,288) rotate(28.6)"><path d="M-24 6 L-13 50 M24 6 L12 52" stroke="#8a8a8a" stroke-width="10" stroke-linecap="round"/><circle cx="-13" cy="52" r="6.5" fill="#6a6a6a"/><circle cx="12" cy="54" r="6.5" fill="#6a6a6a"/><ellipse cx="0" cy="0" rx="32" ry="17" fill="#9a9a9a"/><circle cx="0" cy="-3" r="14" fill="#5f5f5f"/></g>
+<text x="20" y="1.3em" class="b">Plano de la sala · Cluster 300 (EXD-426210, 1:25) · vista desde arriba</text>
+<path class="ld" d="M935 375 L 875 415"/><text x="940" y="370" class="b">Eat Like a Whale · WR1-302-IA01</text><text x="940" y="370" dy="1.15em">táctil de 32"</text><text x="940" y="370" dy="2.3em">empotrada en el mostrador</text>
+<path class="ld" d="M935 245 L 895 275"/><text x="940" y="230" class="b">Niño jugando (unos 8 años)</text><text x="940" y="230" dy="1.15em">por fuera del mostrador,</text><text x="940" y="230" dy="2.3em">mirando a la ballena</text>
+<path class="ld" d="M690 110 L 693 285"/><text x="600" y="95" class="b">Microscopio WR1-302-TAC1</text><text x="600" y="95" dy="1.15em">sobre el graphic rail WR1-300-GR02</text>
+<path class="ld" d="M300 60 L 380 165"/><text x="150" y="1.3em" dy="1.3em">Barbas y otras muestras WR1-302-TAC2</text>
+<path class="ld" d="M720 560 L 780 450"/><text x="560" y="590">Rejilla del altavoz (detrás)</text>
+<text x="260" y="680" class="b">Esqueleto de ballena azul (isla)</text>
+<text x="1000" y="640">Estación siguiente →</text>`;
+  let ROOM = store.get('room', 'on'); if (ROOM !== 'on' && ROOM !== 'off') ROOM = 'on';
+  document.body.dataset.room = ROOM;
+  const roomSel = document.getElementById('room'); roomSel.value = ROOM;
+  roomSel.addEventListener('change', () => { ROOM = roomSel.value; store.set('room', ROOM); document.body.dataset.room = ROOM; fit(); });
+
+  // ---------- Simulación 3D (09/12): contexto a escala al lado de la pantalla real (1 px = 1 mm)
+  // Medidas: EXD-526203 (planta, alzado y sección 01) y EXD-426210 (orden de las estaciones en la isla).
+  const ctx3 = document.getElementById('ctx3'), cam3 = document.getElementById('cam3'), c3ui = document.getElementById('c3ui');
+  const BB = [];
+  const f3 = (cls, w, h, tf, html, tag) => { const e = document.createElement(tag || 'div'); e.className = 'f3 ' + cls; e.style.width = w + 'px'; e.style.height = h + 'px';
+    e.style.marginLeft = (-w / 2) + 'px'; e.style.marginTop = (-h / 2) + 'px'; e.style.transform = tf; if (html) e.innerHTML = html; cam3.appendChild(e); return e; };
+  const T3 = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
+  const box = (x, y, z, w, h, d, top) => {
+    f3('fr', w, h, T3(x, y, z + d / 2)); f3('bk', w, h, T3(x, y, z - d / 2) + ' rotateY(180deg)');
+    f3('sd', d, h, T3(x - w / 2, y, z) + ' rotateY(-90deg)'); f3('sd', d, h, T3(x + w / 2, y, z) + ' rotateY(90deg)');
+    f3('top ' + (top || ''), w, d, T3(x, y - h / 2, z) + ' rotateX(90deg)'); };
+  const bb = (cls, w, h, x, y, z, html) => { const e = f3(cls, w, h, '', html); BB.push([e, x, y, z]); return e; };
+  // suelo con cuadros de 1 m, isla elevada 350 mm y su zócalo
+  f3('floor', 8000, 7000, T3(0, 0, -1000) + ' rotateX(90deg)');
+  f3('island', 8000, 3800, T3(0, -350, -2110) + ' rotateX(90deg)');
+  f3('plinth', 8000, 350, T3(0, -175, -210));
+  f3('sd', 4400, 360, T3(400, -530, -295));
+  // tramos del mostrador (visitante mirando a la isla: a su derecha microscopio y muestras)
+  box(-959, -795, 0, 900, 190, 659, 'hatch');
+  box(0, -795, 0, 1018, 190, 659);
+  box(793, -795, 0, 568, 190, 659, 'hatch');
+  box(1820, -795, 0, 1485, 190, 659);
+  // tramo del juego: rejilla del altavoz, marco, pantalla y lector RFID
+  f3('grille', 690, 85, T3(6, -891, -238) + ' rotateX(90deg)');
+  f3('bezel', 727, 421, T3(-15, -891, 44) + ' rotateX(90deg)');
+  const scr3 = f3('scr', 1920, 1080, T3(-15, -893, 44) + ' rotateX(90deg) scale(' + (698.4 / 1920) + ')');
+  const mir = document.createElement('div'); mir.className = 'mir'; scr3.appendChild(mir);
+  const mcv = document.createElement('canvas'); mcv.width = W; mcv.height = H; scr3.insertBefore(mcv, mir); const mctx = mcv.getContext('2d');
+  const rfid3 = f3('rfid3', 74, 74, T3(406, -893, 280) + ' rotateX(90deg)', null, 'button'); rfid3.type = 'button'; rfid3.setAttribute('aria-label', 'RFID');
+  rfid3.addEventListener('pointerdown', ev => ev.stopPropagation()); rfid3.addEventListener('click', ev => { ev.stopPropagation(); wrist(); });
+  // microscopio y bandejas de muestras
+  box(793, -1090, -90, 110, 400, 110); box(793, -1330, -30, 150, 90, 230);
+  f3('tray', 620, 190, T3(1450, -891, -60) + ' rotateX(90deg)'); f3('tray', 620, 190, T3(2170, -891, -60) + ' rotateX(90deg)');
+  // personas (siluetas de espaldas, siempre de cara a la cámara) y ballena esquemática en la isla
+  bb('whale3', 9000, 5060, 900, -350 - 2530, -3300);
+  bb('pp', 380, 1280, -15, -640, 470, '<svg viewBox="0 0 380 1280"><g fill="#6f6f6f"><circle cx="190" cy="105" r="95"/><path d="M95 230 Q190 200 285 230 L300 700 Q190 730 80 700 Z"/><path d="M110 690 L105 1270 L180 1270 L188 720 L196 720 L204 1270 L279 1270 L274 690 Z"/><path d="M100 250 Q40 330 70 470 L105 470 Q90 360 130 290 Z"/><path d="M280 250 Q340 330 310 470 L275 470 Q290 360 250 290 Z"/></g></svg>');
+  bb('pp', 470, 1750, 1500, -875, 1100, '<svg viewBox="0 0 470 1750"><g fill="#a5a5a5"><circle cx="235" cy="120" r="108"/><path d="M110 265 Q235 235 360 265 L372 960 Q235 990 98 960 Z"/><path d="M128 950 L122 1740 L222 1740 L230 990 L240 990 L248 1740 L348 1740 L342 950 Z"/><path d="M110 270 Q55 500 70 900 L112 900 Q110 560 150 330 Z"/><path d="M360 270 Q415 500 400 900 L358 900 Q360 560 320 330 Z"/></g></svg>');
+  const lbl = (t, x, y, z) => bb('l3', 0, 0, x, y, z, t);
+  lbl('Pantalla 32" · tablero a 890 mm', -15, -1120, 60); lbl('Niño de 8 años · 1,28 m', -15, -1420, 560); lbl('Adulto · 1,75 m', 1500, -1980, 1100);
+  lbl('Microscopio WR1-302-TAC1', 793, -1540, -60); lbl('Muestras de barbas WR1-302-TAC2', 1820, -1050, -60); lbl('RFID · pinchar = pulsera', 520, -980, 300);
+  lbl('Ballena azul en la isla (esquemática, sin escala)', 900, -2700, -3300); lbl('Estación siguiente', -959, -1000, 0);
+  // cámara
+  const CAMS = [{ yaw: -28, pitch: 16, dist: 4200, ty: -700 }, { yaw: 0, pitch: 48, dist: 1000, tx: -15, ty: -890, tz: 44 }, { yaw: 80, pitch: 8, dist: 4600, ty: -800, tz: 200 }, { yaw: 0, pitch: 68, dist: 5600, ty: -400, tz: -300 }];
+  let C = Object.assign({ tx: 0, tz: 0 }, CAMS[0]), camI = 0;
+  const camBtns = ['Tres cuartos','Ojos del niño','Lateral','Desde arriba'].map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('pointerdown', ev => ev.stopPropagation()); b.addEventListener('click', () => { camI = i; C = Object.assign({ tx: 0, tz: 0 }, CAMS[i]); camBtns.forEach((x, j) => x.setAttribute('aria-pressed', j === i ? 'true' : 'false')); cam(); }); c3ui.appendChild(b); return b; });
+  function cam() {
+    ctx3.classList.toggle('pov', camI === 1);
+    cam3.style.transform = `translateZ(${1400 - C.dist}px) rotateX(${-C.pitch}deg) rotateY(${C.yaw}deg) translate3d(${-C.tx}px,${-C.ty}px,${-(C.tz || 0)}px)`;
+    BB.forEach(([e, x, y, z]) => { e.style.transform = T3(x, y, z) + ` rotateY(${-C.yaw}deg) rotateX(${C.pitch}deg)`; });
+  }
+  cam();
+  let d3 = null;
+  ctx3.addEventListener('pointerdown', ev => { d3 = { x: ev.clientX, y: ev.clientY, yaw: C.yaw, pitch: C.pitch }; ctx3.setPointerCapture(ev.pointerId); });
+  ctx3.addEventListener('pointermove', ev => { if (!d3) return; camI = -1; const k = 0.25 / Math.max(0.2, rigScale);
+    C.yaw = d3.yaw + (ev.clientX - d3.x) * k * 0.6; C.pitch = Math.max(0, Math.min(80, d3.pitch - (ev.clientY - d3.y) * k * 0.4)); camBtns.forEach(b => b.setAttribute('aria-pressed', 'false')); cam(); });
+  ctx3.addEventListener('pointerup', () => { d3 = null; }); ctx3.addEventListener('pointercancel', () => { d3 = null; });
+  ctx3.addEventListener('wheel', ev => { ev.preventDefault(); C.dist = Math.max(1200, Math.min(9000, C.dist * (1 + ev.deltaY * 0.001))); cam(); }, { passive: false });
+  // espejo: la pantalla del 3D copia la real (DOM clonado al cambiar + lienzo del juego en cada fotograma)
+  let mirT = 0;
+  const mirrorDom = () => { mirT = 0; if (document.body.dataset.view !== 'sim') return; const c = stage.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); c.setAttribute('aria-hidden', 'true'); c.inert = true; mir.replaceChildren(c); };
+  new MutationObserver(() => { if (!mirT) mirT = setTimeout(mirrorDom, 120); }).observe(stage, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  (function mloop() { if (document.body.dataset.view === 'sim') { const g = stage.querySelector('canvas.game'); if (g) { mcv.style.display = 'block'; mctx.clearRect(0, 0, W, H); mctx.drawImage(g, 0, 0); } else mcv.style.display = 'none'; } requestAnimationFrame(mloop); })();
+  let rigScale = 1;
+  const VIEWS = ['sim', 'screen'];
+  let VIEW = store.get('vista3d', 'sim'); if (!VIEWS.includes(VIEW)) VIEW = 'sim';
+  document.body.dataset.view = VIEW;
+  const viewSel = document.getElementById('view'); viewSel.value = VIEW;
+  viewSel.addEventListener('change', () => { VIEW = viewSel.value; store.set('vista3d', VIEW); document.body.dataset.view = VIEW; fit(); });
+  function fit() {
+    const sim = document.body.dataset.view === 'sim', room = document.body.dataset.room === 'on';
+    const CW = sim ? 1560 : 0, GAP = sim ? 50 : 0, RH = H, RW = CW + GAP + W;
+    rig.style.width = RW + 'px'; rig.style.height = RH + 'px';
+    ctx3.style.width = CW + 'px'; ctx3.style.height = RH + 'px';
+    stage.style.left = (CW + GAP) + 'px'; stage.style.top = '0px';
+    roomEl.classList.toggle('mini', sim);
+    roomEl.style.display = sim && room ? 'block' : 'none';
+    if (sim) { const mw = 470; roomEl.style.width = mw + 'px'; roomEl.style.height = Math.round(mw * 947 / 1200) + 'px'; roomEl.style.left = '22px'; roomEl.style.top = (RH - Math.round(mw * 947 / 1200) - 22) + 'px'; }
+    rfid3.classList.toggle('next', S.screen === '1'); rfidBtn.classList.toggle('next', S.screen === '1');
+    const cs = getComputedStyle(viewport);
+    const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+    const pw = viewport.clientWidth - pl - pr, ph = viewport.clientHeight - pt - pb;
+    const sc = Math.max(0.01, Math.min(pw / RW, ph / RH)); rigScale = sc;
+    rig.style.transform = `translate(${pl + (pw - RW * sc) / 2}px, ${pt + (ph - RH * sc) / 2}px) scale(${sc})`;
+    if (sim && !mir.firstChild) mirrorDom();
+  }
+  new ResizeObserver(fit).observe(viewport); fit();
+
+  const fonts = document.fonts && document.fonts.load ? Promise.all(['700 80px Roboto', '600 30px Roboto', '400 28px Roboto'].map(f => document.fonts.load(f))) : Promise.resolve();
+  Promise.all([fonts, imgReady]).then(render, render);
+})();
+</script>
