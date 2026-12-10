@@ -339,7 +339,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 
 /* ===== Montse 09/12 · HUD con el diseño del Figma «11 · Partida» (6032:1429) ===== */
 /* texto «Energía» dentro de la barra (Figma 6033:1489: Roboto Medium 30, blanco, centrado en x 778) */
-.ebar-t { left: -182px; top: 42px; width: 1920px; line-height: 38px; text-align: center; font-weight: 500; font-size: 30px; color: #fff; z-index: 4; pointer-events: none; text-shadow: 0 0 6px rgba(160,60,40,.45); }
+.ebar-t { left: 714px; top: 42px; width: 500px; line-height: 38px; text-align: left; white-space: nowrap;   /* Montse 10/12: «Energy reserve», alineado a la izq. dentro de la barra */ font-weight: 500; font-size: 30px; color: #fff; z-index: 4; pointer-events: none; text-shadow: 0 0 6px rgba(160,60,40,.45); }
 .ebar-l { display: none; }   /* el diseño no lleva rótulo encima de la barra */
 .ebar { left: 690px; top: 40px; width: 554px; height: 47px; border-radius: 25.2px; overflow: visible; }
 .ebar i { border-radius: 25.2px; background-size: 554px 100%; }
@@ -398,6 +398,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
           <option value="high" title="Provisional (ICARIA UX proposal, 04/12): swimming costs 1 point every 10 s. With the MB values the game can no longer be won.">1 pt / 10 s</option>
         </select><span class="note" title="Swim cost is off on purpose (Montse, 04/12/2026). The workshop reply to #99 says the bar also drops while swimming, but with the 90% MB table a perfect game (4 big swarms) fills the bar exactly: with any swim cost nobody can win. Rebalance swarms, starting energy or maximum before turning it on.">⚠ Off: with swim cost nobody can win</span></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
+      <button id="nextTxt" type="button" title="Jumps to the next text of the intro (N key).">Next text ⏭</button>
       <button id="pauseBtn" type="button" aria-pressed="false" title="Freezes the interactive exactly where it is (timers, animations and game). Press again or P to resume.">⏸ Pause</button>
       <button id="restart" type="button">Restart</button>
       <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Client comments<span class="cp-badge" id="cbadge">0</span></button>
@@ -426,10 +427,10 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 /* Pausa del panel (Montse 10/12): congela relojes, temporizadores, animaciones CSS y el bucle del juego, y los retoma donde estaban */
 window.PZ = (() => {
   const rt = setTimeout.bind(window), ct = clearTimeout.bind(window), raf0 = requestAnimationFrame.bind(window), now0 = performance.now.bind(performance);
-  let frozen = false, pausedAt = 0, offset = 0, seq = 1e6; const T = new Map(), R = new Map(), held = new Set(); let anims = [];
+  let frozen = false, skipping = false, pausedAt = 0, offset = 0, seq = 1e6; const T = new Map(), R = new Map(), held = new Set(); let anims = [];
   performance.now = () => (frozen ? pausedAt : now0()) - offset;
   const run = (id, t, ms) => { t.start = now0(); t.left = ms; t.h = rt(() => { if (!T.has(id)) return; if (t.iv) run(id, t, t.ms); else T.delete(id); if (typeof t.fn === 'function') t.fn(...t.a); }, ms); };
-  const mk = iv => (fn, ms, ...a) => { const id = seq++, t = { fn, a, ms: Math.max(iv ? 4 : 0, +ms || 0), iv }; T.set(id, t); if (frozen) t.left = t.ms; else run(id, t, t.ms); return id; };
+  const mk = iv => (fn, ms, ...a) => { const id = seq++, t = { fn, a, ms: Math.max(iv ? 4 : 0, +ms || 0), iv }; T.set(id, t); if (frozen || skipping) { t.left = t.ms; t.start = now0(); } else run(id, t, t.ms); return id; };
   window.setTimeout = mk(false); window.setInterval = mk(true);
   window.clearTimeout = window.clearInterval = id => { const t = T.get(id); if (t) { ct(t.h); T.delete(id); } else ct(id); };
   window.requestAnimationFrame = cb => { const id = seq++; R.set(id, cb); const w = () => { if (!R.has(id)) return; if (frozen) { held.add(w); return; } R.delete(id); cb(performance.now()); }; raf0(w); return id; };
@@ -442,7 +443,16 @@ window.PZ = (() => {
     T.forEach((t, id) => run(id, t, t.left)); const h = [...held]; held.clear(); h.forEach(w => raf0(w));
     anims.forEach(a => { try { a.play(); } catch (e) {} }); anims = [];
     document.querySelectorAll('[data-pz]').forEach(v => { delete v.dataset.pz; v.play().catch(() => {}); }); };
-  return { pause, resume, get on() { return frozen; } };
+  // «Siguiente texto» (Montse 10/12): adelanta el reloj disparando los temporizadores en orden hasta que cambia el texto en pantalla
+  const skip = (done, maxMs = 60000) => { const was = frozen; skipping = true; let used = 0, n = 0;
+    if (!was) T.forEach(t => { ct(t.h); t.left = Math.max(0, t.left - (now0() - t.start)); });
+    while (n++ < 5000) { let id = null, t = null; T.forEach((o, k) => { if (!t || o.left < t.left) { t = o; id = k; } });
+      if (!t || used + t.left > maxMs) break; const d = t.left; used += d; offset -= d; T.forEach(o => { o.left -= d; });
+      if (t.iv) t.left = t.ms; else T.delete(id);
+      try { if (typeof t.fn === 'function') t.fn(...t.a); } catch (e) { console.error(e); }
+      if (done()) break; }
+    skipping = false; if (!was) T.forEach((t, id) => run(id, t, Math.max(0, t.left))); return used; };
+  return { pause, resume, skip, get on() { return frozen; } };
 })();
 </script>
 <script>
@@ -472,7 +482,7 @@ window.PZ = (() => {
   // ===== Textos, tal cual del MB 90 % y del taller =====
   const TX_ES = {
     scanEn: 'Pasa tu pulsera o toca para empezar', scanAr: 'مرّر سوارك أو المس للبدء',
-    st: {"s0": "¡Aprovecha al máximo tu energía!", "s1": "Las ballenas sobreviven gracias a su capacidad de memoria y su percepción térmica.", "s2": "Esto hace que vuelvan a lugares donde saben que el krill es abundante.", "s3": "Para capturar el krill tienen que realizar una embestida, y esto consume mucha energía.", "s3b": "Así que tiene que seleccionar qué le merece la pena y qué no.", "s4": "Los enjambres de krill más densos dan más energía; por ello, es clave decidir qué enjambres embestir y cuáles no.", "s4a": "Los enjambres de krill más densos dan más energía;", "s4b": "por ello, es clave decidir qué enjambres embestir y cuáles no.", "turn": "Ahora te toca a ti"},
+    st: {"s0": "Aprovecha al máximo la energía", "s1": "Las ballenas sobreviven gracias a su capacidad de memoria y su percepción térmica.", "s2": "Esto hace que vuelvan a lugares donde saben que el krill es abundante.", "s2c": "Cada embestida gasta energía.", "s3": "Para capturar el krill tienen que realizar una embestida, y esto consume mucha energía.", "s3b": "Así que tiene que seleccionar qué le merece la pena y qué no.", "s4": "Los enjambres de krill más densos dan más energía; por ello, es clave decidir qué enjambres embestir y cuáles no.", "s4a": "Los enjambres de krill más densos dan más energía;", "s4b": "por ello, es clave decidir qué enjambres embestir y cuáles no.", "turn": "Ahora te toca a ti"},
     o2: {"o2": "Oxígeno", "depth": "Profundidad", "o2low": "Queda poco oxígeno. Sube a respirar", "o2out": "¡Sin oxígeno! La ballena sube a respirar", "o2tip": "Vigila el oxígeno: sube a la superficie a respirar.", "s5": "Además, en las inmersiones profundas tienen en cuenta el oxígeno que les queda."},
     gs: { start: 'Empiezas con esta energía', goal: 'Objetivo', tap: 'Toca para empezar', next: 'Toca para continuar' },
     tips: { drag: 'Toca y arrastra la ballena para cambiar la dirección', lunge: 'Toca la ballena para embestir' },
@@ -492,7 +502,7 @@ window.PZ = (() => {
 
   const TX_EN = {
     scanEn: 'Scan your wristband or tap to start', scanAr: 'مرّر سوارك أو المس للبدء',
-    st: {"s0": "Make the most of your energy!", "s1": "Whales survive thanks to their memory and their thermal perception.", "s2": "This makes them return to places where they know krill is abundant.", "s3": "To catch krill, they have to lunge, and that uses a lot of energy.", "s3b": "So the whale has to choose what is worth it and what is not.", "s4": "Denser krill swarms give more energy, so deciding which swarms to lunge at, and which not, is key.", "s4a": "Denser krill swarms give more energy,", "s4b": "so deciding which swarms to lunge at, and which not, is key.", "turn": "Now it’s your turn"},
+    st: {"s0": "Make the most of the energy", "s1": "Whales survive thanks to their memory and their thermal perception.", "s2": "This makes them return to places where they know krill is abundant.", "s2c": "Each lunge costs energy.", "s3": "To catch krill, they have to lunge, and that uses a lot of energy.", "s3b": "So the whale has to choose what is worth it and what is not.", "s4": "Denser krill swarms give more energy, so deciding which swarms to lunge at, and which not, is key.", "s4a": "Denser krill swarms give more energy,", "s4b": "so deciding which swarms to lunge at, and which not, is key.", "turn": "Now it’s your turn"},
     o2: {"o2": "Oxygen", "depth": "Depth", "o2low": "Low oxygen. Go up to breathe", "o2out": "Out of oxygen! The whale goes up to breathe", "o2tip": "Watch your oxygen: go up to the surface to breathe.", "s5": "On deep dives, they also keep in mind how much oxygen they have left."},
     gs: { start: 'You start with this energy', goal: 'Goal', tap: 'Tap to start', next: 'Tap to continue' },
     tips: { drag: 'Tap and drag the whale to change direction', lunge: 'Tap the whale to lunge' },
@@ -543,10 +553,13 @@ window.PZ = (() => {
   const pzBtn = document.getElementById('pauseBtn'), pzVeil = document.createElement('div'); pzVeil.className = 'pz-veil'; pzVeil.innerHTML = '<span>Paused</span>';
   const setPZ = v => { v ? PZ.pause() : PZ.resume(); pzVeil.classList.toggle('on', v); pzBtn.setAttribute('aria-pressed', v); pzBtn.textContent = v ? '▶ Resume' : '⏸ Pause'; };
   pzBtn.addEventListener('click', () => setPZ(!PZ.on));
+  const textSig = () => [...stage.querySelectorAll('.scene .on')].map(e => e.textContent.trim()).filter(t => t && t.length < 300).join(' | ');
+  const nextText = () => { const s0 = textSig(); PZ.skip(() => { const s1 = textSig(); return !!s1 && s1 !== s0; }); };
+  document.getElementById('nextTxt').addEventListener('click', nextText);
   pzVeil.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); setPZ(false); });
   pzVeil.addEventListener('click', e => e.stopPropagation());
-  addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); setPZ(!PZ.on); } else if (PZ.on) e.stopImmediatePropagation(); }, true);
-  document.querySelector('header.bar').addEventListener('click', e => { if (PZ.on && !pzBtn.contains(e.target) && e.target.closest('button, a')) setPZ(false); }, true);
+  addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); setPZ(!PZ.on); } else if ((e.key === 'n' || e.key === 'N') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); nextText(); } else if (PZ.on) e.stopImmediatePropagation(); }, true);
+  document.querySelector('header.bar').addEventListener('click', e => { if (PZ.on && !pzBtn.contains(e.target) && !e.target.closest('#nextTxt') && e.target.closest('button, a')) setPZ(false); }, true);
   document.querySelector('header.bar').addEventListener('change', () => { if (PZ.on) setPZ(false); }, true);
   const backBtn = document.getElementById('back'), fwdBtn = document.getElementById('fwd');
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
@@ -575,7 +588,7 @@ window.PZ = (() => {
 
   // ---------- oxígeno y profundidad (PROPUESTA ICARIA UX 09/12: 0–300 m, provisional)
   const DEPTH_MAX = 300;
-  const o2ui = () => {
+  const o2ui = () => { return { set() {} };   // Montse 10/12: sin oxígeno ni profundidad (no se pinta nada)
     // Montse 10/12: quitado el oxígeno (intro y juego); queda solo la profundidad
     const ob = mk('div'), of = mk('i');
     const dl = add(mk('div', 'abs dep-l', TX.o2.depth));
@@ -614,7 +627,7 @@ window.PZ = (() => {
       // Montse 09/12: intro más corta — todos los tiempos al 65 % (SP)
       const SP = .65, lt = (fn, ms) => later(fn, ms * SP);
       const D2 = 2000 / SP;   // Montse 09/12: 2 s más en cada parte de la intro
-      const HT = {"h1d": "Indicador junto a la ballena + dedo que hace el gesto. <b>Toca y arrastra la ballena</b> arriba o abajo para seguir.", "h5o": "La ballena baja a lo hondo: baja el oxígeno y sube la profundidad. Luego sube a respirar y el oxígeno se recupera. Sigue sola.", "h0": "Se apaga la pantalla: «Ahora te toca a ti» y «¡Aprovecha al máximo tu energía!» y pasa al juego (con la variable Práctica = Sí, sale «Probemos» y la práctica).", "h1": "La ballena entra nadando, sale el texto mientras nada y piensa en krill (el bocadillo no se toca). <b>Toca el bocadillo</b> (se ilumina) para seguir.", "h2": "Se va el bocadillo, la ballena va a otro lugar, cambia el plano y aparece mucho krill (grande y pequeño). Sigue sola.", "h3a": "Krill pequeño: la ballena lo mira, se acerca… y lo ignora.", "h3": "<b>Toca la ballena</b> (se ilumina) para que embista.", "h4a": "Krill denso: la ballena se para y se resalta el enjambre.", "h4": "<b>Toca la ballena</b> (se ilumina) para que embista al enjambre.", "h5": "Se apaga la pantalla…", "note": " Guided intro written by Montse (09/12)."};
+      const HT = {"h1d": "Indicador junto a la ballena + dedo que hace el gesto. <b>Toca y arrastra la ballena</b> arriba o abajo para seguir.", "h5o": "La ballena baja a lo hondo: baja el oxígeno y sube la profundidad. Luego sube a respirar y el oxígeno se recupera. Sigue sola.", "h0": "Se apaga la pantalla: «Ahora te toca a ti» y «Aprovecha al máximo la energía» y pasa al juego (con la variable Práctica = Sí, sale «Probemos» y la práctica).", "h1": "La ballena entra nadando, sale el texto mientras nada y piensa en krill (el bocadillo no se toca). <b>Toca el bocadillo</b> (se ilumina) para seguir.", "h2": "Se va el bocadillo, la ballena va a otro lugar, cambia el plano y aparece mucho krill (grande y pequeño). Sigue sola.", "h3a": "Krill pequeño: la ballena lo mira, se acerca… y lo ignora.", "h3": "<b>Toca la ballena</b> (se ilumina) para que embista.", "h4a": "Krill denso: la ballena se para y se resalta el enjambre.", "h4": "<b>Toca la ballena</b> (se ilumina) para que embista al enjambre.", "h5": "Se apaga la pantalla…", "note": " Guided intro written by Montse (09/12)."};
       const WW = 900, WH = 286;
       const world = add(mk('div', 'abs st-world')); size(world, W * 4, H);
       const wpic = (src, x, y, w, h, cls) => { const i = mk('img', 'abs pic' + (cls ? ' ' + cls : '')); i.src = 'img/' + src + '.png'; i.alt = ''; i.draggable = false; world.appendChild(size(at(i, x, y), w, h)); return i; };
@@ -633,7 +646,7 @@ window.PZ = (() => {
       const swarmGo = () => swarmEls.forEach(({ o, x, w }) => { const spd = 90 + w * .35, dist = x + w + 80;   // ~130–220 px/s
         o.style.transition = `transform ${(dist / spd).toFixed(1)}s linear`; o.style.transform = `translateX(${-dist}px)`; });
       const cap = add(mk('div', 'abs sub st-cap')); size(at(cap, 210, 70), 1500);
-      const CAPPOS = new Map([[TX.st.s1, [438, 161, 643]], [TX.st.s2, [599, 705, 619]], [TX.st.s3, [174, 143, 843]], [TX.st.s3b, [1090, 635, 441]], [TX.st.s4, [174, 143, 843]], [TX.st.s5, [228, 289, 762]], [TX.st.s4a, [139, 230, 843]], [TX.st.s4b, [373, 249, 658]], [TX.o2.s5, [228, 289, 762]]]);   // Figma Montse 09/12 (s3 sin pantalla propia: como s4)
+      const CAPPOS = new Map([[TX.st.s1, [438, 161, 643]], [TX.st.s2, [599, 705, 619]], [TX.st.s2c, [599, 705, 619]], [TX.st.s3, [174, 143, 843]], [TX.st.s3b, [1090, 635, 441]], [TX.st.s4, [174, 143, 843]], [TX.st.s5, [228, 289, 762]], [TX.st.s4a, [139, 230, 843]], [TX.st.s4b, [373, 249, 658]], [TX.o2.s5, [228, 289, 762]]]);   // Figma Montse 09/12 (s3 sin pantalla propia: como s4)
       const cap2 = add(mk('div', 'abs sub st-cap')); size(at(cap2, 1090, 635), 441);   // 2.º texto a la vez (Figma v3, pantalla 05: s4 arriba + s3b abajo a la dcha.)
       const say = t => { cap.classList.remove('on'); lt(() => { cap.textContent = t; const q = CAPPOS.get(t); if (q) size(at(cap, q[0], q[1]), q[2]); cap.classList.add('on'); }, t ? 350 : 0); };
       const tell = h => { current.hint = h + HT.note; showHint(); };
@@ -737,7 +750,8 @@ window.PZ = (() => {
         wh.addEventListener('click', ev => ev.stopPropagation());
       }
       function step2(keep) {   // keep: viene seguido del bocadillo y el texto ya está puesto
-        tell(HT.h2); if (!keep) { say(''); lt(() => say(TX.st.s2), 1500); }   // el texto sale abajo cuando la ballena ya ha subido
+        tell(HT.h2); if (!keep) { say(''); lt(() => say(TX.st.s2), 1500); }
+        lt(() => say(TX.st.s2c), keep ? 1000 : 5500);   // Montse 10/12: «Each lunge costs energy.» justo después de «This makes them…»   // el texto sale abajo cuando la ballena ya ha subido
         mv(wh, 420, 330, 2000, -4);
         lt(() => { mv(wh, 440, 290, 3600, 2); }, 900);   // Montse 09/12: sin el acelerón del fondo (el plano ya no se desplaza)   // Montse 09/12: nada hacia el krill que llega, para encontrarlo y abrir la boca   // texto s2 abajo (y 705): la ballena va por encima
         // el krill entra por la derecha y pasa junto a la ballena, que sigue nadando
@@ -748,7 +762,7 @@ window.PZ = (() => {
           later(near, 120); };
         lt(near, 300);
         // (quitados los dos movimientos de 4,6 y 7,6 s: con 2.2 más corto saltaban ya en 2.3 y la ballena pisaba el texto)
-        auto(() => adv('2.3', step4), (keep ? 5000 : 5000 + D2) * SP);   // Montse 09/12: más corto, tras «…el krill es abundante» sale ya el siguiente texto   // seguido del bocadillo el texto ya lleva ~3 s   // Montse 09/12 (Figma v2): intro reducida — sin el paso del krill pequeño (step3 se conserva sin usar)
+        auto(() => adv('2.3', step4), (keep ? 6000 : 9500 + D2) * SP);   /* Montse 10/12: +1 s para leer «Each lunge costs energy.» */   // Montse 09/12: más corto, tras «…el krill es abundante» sale ya el siguiente texto   // seguido del bocadillo el texto ya lleva ~3 s   // Montse 09/12 (Figma v2): intro reducida — sin el paso del krill pequeño (step3 se conserva sin usar)
       }
       function step3() {
         tell(HT.h3a); say(''); stream.classList.add('out'); kS.classList.add('on');
@@ -801,7 +815,7 @@ window.PZ = (() => {
         lt(() => { if (manual) return; say(''); mv(wh, 830, 130, 3600, -16); /* sube cuando el texto ya se ha ido (si no, lo pisaría) */ tween(3600, t => { const e = ease(t); ui.set(.2 + .8 * Math.max(0, e - .45) / .55, .94 - .94 * e); }); }, 9400 + D2);   // Montse 09/12: el texto del oxígeno, ~2 s más
         auto(() => adv('2.5', step6), (13900 + D2) * SP);
       }
-      function step6() {   // fundido a negro + «Ahora te toca a ti» / «¡Aprovecha al máximo tu energía!»
+      function step6() {   // fundido a negro + «Ahora te toca a ti» / «Aprovecha al máximo la energía»
         tell(HT.h0); say(''); if (k === 5) mv(wh, 830, 130, 0); shade.classList.add('on'); if (skip) skip.classList.add('out');
         lt(() => big.classList.add('on'), 1100);
         lt(() => big.classList.remove('on'), 3600 + D2);
@@ -917,16 +931,15 @@ window.PZ = (() => {
       // Montse 09/12: resumen nuevo (Figma 6022:256): título a la izq., barra 800 × 21, «N puntos» + calorías en la misma línea; columnas más pequeñas
       sv('su2-t', TX.suRest, 522, 230, 800, 'left', 'font-size:58px;line-height:84px');
       bar(514, 314, 800, 21, R.final / P.MAX, '#e8664f,#ffd089');
-      sv('su2-v', `${pp(R.final)} <span style="font-weight:300;font-size:36.7px;margin-left:14px">${kc(R.final)}</span>`, 514, 348, 1000, 'left', 'font-weight:500;font-size:53.6px;line-height:67px;white-space:nowrap');
+      sv('su2-v', pp(R.final), 514, 348, 1000, 'left', 'font-weight:500;font-size:53.6px;line-height:67px;white-space:nowrap');
       sv('su2-l', TX.suSpent2, 666, 504, 250, 'left', 'font-size:24px;line-height:30px');
-      sv('su2-c', kc(R.spent), 662, 556, 250, 'left', 'font-size:27.5px;line-height:34px');
-      sv('su2-v', pp(R.spent), 662, 593, 250, 'left', 'font-weight:500;font-size:37.7px;line-height:47px');
-      bar(662, 689, 256, 7, R.spent / KRILL_MAX, '#3387fc,#89deff');
-      const ln = add(mk('div', 'abs su2-ln')); size(at(ln, 924, 504), 0, 219);
+      // Montse 10/12: sin calorías en el resumen; los puntos suben a su sitio
+      sv('su2-v', pp(R.spent), 662, 551, 250, 'left', 'font-weight:500;font-size:37.7px;line-height:47px');
+      bar(662, 640, 256, 7, R.spent / KRILL_MAX, '#3387fc,#89deff');
+      const ln = add(mk('div', 'abs su2-ln')); size(at(ln, 924, 504), 0, 160);
       sv('su2-l', TX.suGained2, 993, 504, 520, 'left', 'font-size:24px;line-height:30px');
-      sv('su2-c', kc(R.gained), 995, 559, 400, 'left', 'font-size:27.5px;line-height:34px');
-      sv('su2-v', pp(R.gained), 995, 596, 400, 'left', 'font-weight:500;font-size:37.7px;line-height:47px');
-      bar(995, 682, 256, 7, R.gained / KRILL_MAX, '#f34323,#ffd089');
+      sv('su2-v', pp(R.gained), 995, 551, 400, 'left', 'font-weight:500;font-size:37.7px;line-height:47px');
+      bar(995, 640, 256, 7, R.gained / KRILL_MAX, '#f34323,#ffd089');
       // Montse 09/12: las barras de gastada y obtenida, proporcionales al máximo que se podría haber conseguido (todo el krill de la partida), con el fondo gris como la de arriba
       const high = R.final > P.START + 1e-6;
       { const bb = button(TX.again, 768, 752, 340, () => { S.res = null; S.replay = true; go('2'); /* Montse 09/12: vuelve a la intro, con «Saltar tutorial» */ }); bb.style.height = '124px'; bb.style.borderRadius = '62px'; bb.style.fontSize = '34px'; bb.style.fontFamily = 'Roboto, var(--ui)'; bb.style.fontWeight = '500'; bb.classList.remove('glow'); bb.classList.add('su2-again'); }   // Figma 6022:256: sin flecha ni brillo
@@ -944,7 +957,7 @@ window.PZ = (() => {
     const ctx = cv.getContext('2d');
     add(mk('div', 'abs ebar-l', TX.bar));
     const bar = add(mk('div', 'abs ebar')); const fill = mk('i'); bar.appendChild(fill);
-    add(mk('div', 'abs ebar-t', L('Energía', 'Energy')));   // Montse 09/12: texto «Energía» en la barra, como en el Figma (6033:1489)
+    add(mk('div', 'abs ebar-t', L('Reserva de energía', 'Energy reserve')));   // Montse 09/12: texto «Energía» en la barra, como en el Figma (6033:1489)
     const O2 = o2ui();
     // Inicio (Montse 09/12): «Empiezas con esta energía» señalando la barra + el objetivo. El juego espera; toca para empezar (o sola a los 6 s)
     const gs = add(mk('div', 'abs gs-wrap'));
@@ -1166,7 +1179,7 @@ window.PZ = (() => {
     current.cleanup = () => cancelAnimationFrame(raf);
     // Montse 09/12: en la segunda vuelta («Jugar otra vez») sin los pasos explicativos (objetivo y barra de energía): el juego empieza ya
     if (S.replay) { gsStep = 2; gs.remove(); G.ready = true; G.last = performance.now(); }
-    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la dcha.; Restart: pestaña en el borde izq., como en las demás piezas): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). Sin oxígeno (Montse 10/12). Profundidad (dcha.) 0–300 m. El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
+    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la dcha.; Restart: pestaña en el borde izq., como en las demás piezas): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). Sin oxígeno ni profundidad (Montse 10/12). El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
   }
 
   // ---------- navegación
