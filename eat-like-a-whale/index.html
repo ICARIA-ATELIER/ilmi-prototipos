@@ -359,6 +359,10 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 .gn-dot { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; border-radius: 50%; background: #e8664f; will-change: transform, opacity; }
 .gn-ring { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; border-radius: 50%; border: 4px solid #ffb36b; will-change: transform, opacity; }
 .ebar .gn-shine { position: absolute; inset: 0; border-radius: 25.2px; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.85) 50%, transparent 70%) no-repeat; background-size: 40% 100%; }
+#pauseBtn[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+.pz-veil { position: absolute; inset: 0; z-index: 9999; display: none; cursor: pointer; }
+.pz-veil.on { display: block; }
+.pz-veil span { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); padding: 10px 26px; border-radius: 999px; background: rgba(17,17,17,.82); color: #fff; font: 600 28px/1.2 Roboto, sans-serif; letter-spacing: .04em; }
 </style>
 
 <div class="app">
@@ -394,6 +398,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
           <option value="high" title="Provisional (ICARIA UX proposal, 04/12): swimming costs 1 point every 10 s. With the MB values the game can no longer be won.">1 pt / 10 s</option>
         </select><span class="note" title="Swim cost is off on purpose (Montse, 04/12/2026). The workshop reply to #99 says the bar also drops while swimming, but with the 90% MB table a perfect game (4 big swarms) fills the bar exactly: with any swim cost nobody can win. Rebalance swarms, starting energy or maximum before turning it on.">⚠ Off: with swim cost nobody can win</span></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
+      <button id="pauseBtn" type="button" aria-pressed="false" title="Freezes the interactive exactly where it is (timers, animations and game). Press again or P to resume.">⏸ Pause</button>
       <button id="restart" type="button">Restart</button>
       <button id="ctog" class="cp-tog" type="button" aria-pressed="false" aria-controls="cpanel">Client comments<span class="cp-badge" id="cbadge">0</span></button>
       <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/eat-like-a-whale/" target="_blank" rel="noopener" title="Same prototype on the team web (GitHub Pages), for people without Claude">GitHub ↗</a>
@@ -417,6 +422,29 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
   </div>
 </div>
 
+<script>
+/* Pausa del panel (Montse 10/12): congela relojes, temporizadores, animaciones CSS y el bucle del juego, y los retoma donde estaban */
+window.PZ = (() => {
+  const rt = setTimeout.bind(window), ct = clearTimeout.bind(window), raf0 = requestAnimationFrame.bind(window), now0 = performance.now.bind(performance);
+  let frozen = false, pausedAt = 0, offset = 0, seq = 1e6; const T = new Map(), R = new Map(), held = new Set(); let anims = [];
+  performance.now = () => (frozen ? pausedAt : now0()) - offset;
+  const run = (id, t, ms) => { t.start = now0(); t.left = ms; t.h = rt(() => { if (!T.has(id)) return; if (t.iv) run(id, t, t.ms); else T.delete(id); if (typeof t.fn === 'function') t.fn(...t.a); }, ms); };
+  const mk = iv => (fn, ms, ...a) => { const id = seq++, t = { fn, a, ms: Math.max(iv ? 4 : 0, +ms || 0), iv }; T.set(id, t); if (frozen) t.left = t.ms; else run(id, t, t.ms); return id; };
+  window.setTimeout = mk(false); window.setInterval = mk(true);
+  window.clearTimeout = window.clearInterval = id => { const t = T.get(id); if (t) { ct(t.h); T.delete(id); } else ct(id); };
+  window.requestAnimationFrame = cb => { const id = seq++; R.set(id, cb); const w = () => { if (!R.has(id)) return; if (frozen) { held.add(w); return; } R.delete(id); cb(performance.now()); }; raf0(w); return id; };
+  window.cancelAnimationFrame = id => { R.delete(id); };
+  const pause = () => { if (frozen) return; frozen = true; pausedAt = now0();
+    T.forEach(t => { ct(t.h); t.left = Math.max(0, t.left - (now0() - t.start)); });
+    anims = document.getAnimations().filter(a => a.playState === 'running'); anims.forEach(a => a.pause());
+    document.querySelectorAll('video, audio').forEach(v => { if (!v.paused) { v.pause(); v.dataset.pz = 1; } }); };
+  const resume = () => { if (!frozen) return; offset += now0() - pausedAt; frozen = false;
+    T.forEach((t, id) => run(id, t, t.left)); const h = [...held]; held.clear(); h.forEach(w => raf0(w));
+    anims.forEach(a => { try { a.play(); } catch (e) {} }); anims = [];
+    document.querySelectorAll('[data-pz]').forEach(v => { delete v.dataset.pz; v.play().catch(() => {}); }); };
+  return { pause, resume, get on() { return frozen; } };
+})();
+</script>
 <script>
 (() => {
   const W = 1920, H = 1080;                 // 32" Iiyama TF3239AS, 1920 × 1080 (Pantallas_por_Pieza.md)
@@ -512,6 +540,15 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 
   // ---------- estado
   const stage = document.getElementById('stage'), viewport = document.getElementById('viewport'), hint = document.getElementById('hint');
+  // Botón Pause del panel: velo encima de la pantalla con «Paused»; tocar la pantalla, el botón o P lo reanudan; cualquier otro control del panel reanuda antes de actuar
+  const pzBtn = document.getElementById('pauseBtn'), pzVeil = document.createElement('div'); pzVeil.className = 'pz-veil'; pzVeil.innerHTML = '<span>Paused</span>';
+  const setPZ = v => { v ? PZ.pause() : PZ.resume(); pzVeil.classList.toggle('on', v); pzBtn.setAttribute('aria-pressed', v); pzBtn.textContent = v ? '▶ Resume' : '⏸ Pause'; };
+  pzBtn.addEventListener('click', () => setPZ(!PZ.on));
+  pzVeil.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); setPZ(false); });
+  pzVeil.addEventListener('click', e => e.stopPropagation());
+  addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); setPZ(!PZ.on); } else if (PZ.on) e.stopImmediatePropagation(); }, true);
+  document.querySelector('header.bar').addEventListener('click', e => { if (PZ.on && !pzBtn.contains(e.target) && e.target.closest('button, a')) setPZ(false); }, true);
+  document.querySelector('header.bar').addEventListener('change', () => { if (PZ.on) setPZ(false); }, true);
   const backBtn = document.getElementById('back'), fwdBtn = document.getElementById('fwd');
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
   let S = { screen: '1' };
@@ -523,7 +560,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
   const auto = (fn, ms) => later(() => { if (!paused) fn(); }, ms);
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
-  const scene = document.createElement('div'); scene.className = 'scene'; stage.appendChild(scene);
+  const scene = document.createElement('div'); scene.className = 'scene'; stage.appendChild(scene); stage.appendChild(pzVeil);
   const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const add = e => (scene.appendChild(e), e);
   const at = (e, x, y) => { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; return e; };
