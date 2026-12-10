@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ARMS Prototype</title>
+<meta name="claude:search" content="Clickable wireframe prototype of a 10-inch touchscreen museum interactive about Autonomous Reef Monitoring Structures (ARMS). Visitors scrub a colonisation time-lapse, then drag reef organisms into Mobile and Sessile Petri dishes. A side panel lists client review comments with their status and response, linked to the screens that answer them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: working review tool, calm and neutral, the wireframe is the hero
+   IDEA: a lab bench: the device screen on the left, the review sheet clipped beside it
+   PICTURE: the 1280x720 greyscale wireframe prototype, scaled to fit
+   COLOUR and TYPE: neutral greys, status colours only on comment pills; Barlow
+   LAYOUT: top toolbar, stage centre, comments panel right (drawer on narrow screens) */
+:root{color-scheme:light dark;--bg:light-dark(#e9e9e6,#151617);--bar:light-dark(#ffffff,#202224);--ink:light-dark(#1d1f21,#ececea);--mut:light-dark(#6b6e72,#9a9ea3);--line:light-dark(#d8d8d4,#34373a);--chip:light-dark(#f1f1ee,#2a2d30);--ok:#2f8f4e;--prop:#b7791f;--prog:#c2861a;--open:#c0392b;--c:#c0392b;--b:#d9822b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
+.ttl{font-weight:700;font-size:16px;line-height:1.15}.ttl small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}
+.scr{display:flex;gap:6px;align-items:center;flex:1;justify-content:center}
+#scrSel{font:inherit;font-size:14px;font-weight:600;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);min-width:230px}
+.tb:disabled{opacity:.4;cursor:default}
+.scr button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;min-height:32px;position:relative}
+.scr button.on{background:var(--ink);color:var(--bar);border-color:var(--ink)}
+.scr button i{font-style:normal;font-size:10.5px;font-weight:700;background:#8a8d91;color:#fff;border-radius:9px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.tools{display:flex;gap:6px;align-items:center}
+.tb{border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:600;min-height:34px}
+.tb.on{background:var(--ink);color:var(--bar)}
+</style>
+<header class="top">
+  <div class="ttl">Autonomous Reef Monitoring Structure<small>90% prototype · wireframe fidelity · 10" touchscreen</small></div>
+  <nav class="scr" id="scr"><button class="tb" id="prev" title="Previous scene">&#8249; Back</button><select id="scrSel" aria-label="Scene"></select><button class="tb" id="next" title="Next scene">Next &#8250;</button></nav>
+  <div class="tools">
+    <button class="tb" id="rst" title="Restart the piece from Idle">Restart</button>
+    <button class="tb" id="ina" title="Return to Idle after 60 s without interaction (provisional value)">Auto reset: off</button>
+    <button class="tb on" id="tgc">Comments</button>
+  </div>
+</header>
+
+<style>
+.main{flex:1;display:flex;min-height:0}
+.wrap{flex:1;display:grid;place-items:center;padding:16px;min-width:0;position:relative}
+.frame{position:relative;background:#111;padding:10px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#stage{width:1280px;height:720px;position:relative;overflow:hidden;background:#f6f6f4;color:#111;transform-origin:0 0;user-select:none;-webkit-user-select:none;touch-action:none;font-family:Barlow,system-ui,sans-serif}
+.sc{position:absolute;inset:0;display:none}.sc.on{display:block}
+.bgtex{position:absolute;inset:0;background:url(img/bg.jpg) center/cover}
+.btn{position:absolute;left:50%;transform:translateX(-50%);background:#4a4a4a;color:#fff;border:0;border-radius:40px;font-size:30px;font-weight:600;padding:10px 34px 12px;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.btn::after{content:"";border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.btn.w{background:#fff;color:#222}
+.ctr{position:absolute;left:0;right:0;text-align:center}
+</style>
+<div class="main">
+<div class="wrap" id="wrap"><div class="frame" id="frame"><div id="stage">
+
+  <!-- 01 IDLE -->
+  <section class="sc" data-s="idle">
+    <div class="bgtex"></div>
+    <div class="plate" id="idlePlate" style="left:318px;top:37px"></div>
+    <div style="position:absolute;left:205px;top:400px;font-size:58px;font-weight:700;line-height:1.1;text-shadow:0 0 18px #fff,0 0 8px #fff">Discover hidden reef life</div>
+    <div style="position:absolute;left:207px;top:482px;font-size:30px;font-weight:500;text-shadow:0 0 10px #fff">Tap to begin</div>
+    <div id="rfid" style="position:absolute;left:843px;top:510px;width:500px;height:100px;background:#2f2f2f;border-radius:50px 0 0 50px;color:#fff;font-size:30px;font-weight:500;display:flex;align-items:center;padding-left:55px">Scan your wristband.</div>
+    <div style="position:absolute;left:1212px;top:470px;width:180px;height:180px;border-radius:50%;background:#2f2f2f"></div>
+  </section>
+
+  <!-- 02 INTRO: three-panel story -->
+  <style>
+  @keyframes pin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .pan{position:absolute;top:40px;width:360px;text-align:center;opacity:0;animation:pin .6s ease-out forwards}
+  .pan .im{height:220px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12);position:relative}
+  .pan .im img.f{position:absolute;width:670px;left:-155px;top:-4px}
+  .pan .nb{position:absolute;left:14px;top:12px;width:42px;height:42px;border-radius:50%;background:#333;color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center}
+  .pan p{margin:14px 6px 0;font-size:28px;line-height:1.2;font-weight:500}
+  #introName{position:absolute;left:0;right:0;top:410px;text-align:center;font-size:34px;color:#222;opacity:0;animation:pin .6s ease-out 2.4s forwards}
+  @keyframes fin{from{opacity:0}to{opacity:1}}
+  #introGo{opacity:0;animation:fin .5s ease-out 2.8s forwards}
+  </style>
+  <section class="sc" data-s="intro">
+    <div class="bgtex"></div>
+    <div id="introBody"></div>
+    <div id="introName">This is an <b>ARMS</b>: Autonomous Reef Monitoring Structure.</div>
+    <button class="btn" id="introGo" style="top:510px">Continue</button>
+  </section>
+
+  <!-- 03 TIME-LAPSE -->
+  <style>
+  #tlv{position:absolute;inset:0;transform-origin:640px 230px;transition:transform 1.3s ease-in,opacity 1.3s ease-in}
+  #tlv img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+  #tlv img.on{opacity:1}
+  #tlbar{position:absolute;left:188px;top:458px;width:907px;height:142px;background:#e4e4e2;border-radius:71px;touch-action:none}
+  .tll{position:absolute;top:14px;font-size:30px;font-weight:500;transform:translateX(-50%);white-space:nowrap}
+  .tll.on{font-weight:700}
+  #tlline{position:absolute;left:125px;width:652px;top:84px;height:3px;background:#111}
+  .tld{position:absolute;top:73px;width:25px;height:25px;margin-left:-12.5px;border-radius:50%;background:#111}
+  #knob{position:absolute;top:61px;width:50px;height:50px;margin-left:-25px;border-radius:50%;background:#111;box-shadow:0 0 0 9px rgba(0,0,0,.25);transition:left .2s}
+  #knob.drag{transition:none}
+  #tlcta{position:absolute;left:300px;width:680px;top:622px;height:62px;border-radius:31px;background:rgba(248,248,246,.95);display:grid;place-items:center;font-size:32px;font-weight:500}
+  #tlMsg{position:absolute;left:190px;width:900px;top:452px;min-height:245px;background:#fff;border-radius:22px;padding:22px 40px 96px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none}
+  #tlMsg.on{display:block;animation:fin .5s ease-out}
+  #tl.msg #tlbar{visibility:hidden}#tl.msg #tlcta{color:transparent}
+  #tlMsg p{margin:0;font-size:34px;font-weight:600;line-height:1.25}
+  #tlMsg .btn{top:auto;bottom:22px}
+  #fade{position:absolute;inset:0;background:#f6f6f4;opacity:0;pointer-events:none;transition:opacity .5s .9s}
+  </style>
+  <section class="sc" data-s="tl" id="tl">
+    <div id="tlv"></div>
+    <div id="tlbar"><div id="tlline"></div><div id="knob"></div></div>
+    <div id="tlcta">Slide to compare reef life over time.</div>
+    <div id="tlMsg"><p>These tiny organisms keep the reef healthy: they filter the water, eat waste and control algae.</p><button class="btn" id="tlGo">Continue</button></div>
+    <div id="fade"></div>
+  </section>
+
+  <!-- 04 ONBOARDING: guided cards -->
+  <style>
+  .card{position:absolute;left:190px;top:40px;width:900px;height:640px;background:#fff;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center;padding:32px 70px 0}
+  .card h2{margin:0;font-size:50px;line-height:1.05}
+  .card p{margin:14px 0 0;font-size:29px;line-height:1.3}
+  .card .vis{height:215px;margin-top:16px;position:relative}
+  .card .btn{top:548px}
+  .dots{position:absolute;left:0;right:0;top:516px;display:flex;justify-content:center;gap:10px}
+  .dots i{width:12px;height:12px;border-radius:50%;background:#ccc}.dots i.on{background:#333}
+  .slot{display:inline-flex;align-items:center;gap:12px;font-size:28px;font-weight:600;margin:0 24px}
+  .slot b{width:44px;height:44px;border-radius:50%;border:3px dashed #888}
+  @keyframes ghost{0%{transform:translate(0,0);opacity:0}12%{transform:translate(0,0);opacity:1}62%{transform:translate(var(--tx,330px),var(--ty,30px));opacity:1}80%,100%{transform:translate(var(--tx,330px),var(--ty,30px));opacity:0}}
+  @keyframes walk{0%,100%{transform:translateX(-90px) scaleX(1)}45%{transform:translateX(90px) scaleX(1)}50%{transform:translateX(90px) scaleX(-1)}95%{transform:translateX(-90px) scaleX(-1)}}
+  @keyframes crawl{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(14px,-8px) rotate(6deg)}50%{transform:translate(4px,8px) rotate(-3deg)}75%{transform:translate(-12px,-2px) rotate(-7deg)}}
+  .gh{position:absolute;animation:ghost 3s ease-in-out infinite}
+  .finger{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.18);border:3px solid #333}
+  </style>
+  <section class="sc" data-s="onb">
+    <div class="bgtex"></div>
+    <div class="card" id="obCard"></div>
+  </section>
+
+  <!-- 05 / 06A / 06B RESEARCH -->
+  <style>
+  .plate{position:absolute;width:667px;height:667px;background:#f8f8f6;border:3px solid #1d1d1d;box-shadow:0 6px 0 #cfcfcc}
+  .plate svg.fx{position:absolute;inset:0}
+  .bolt{position:absolute;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ddd 60%,#bbb);border:2px solid #333}
+  .org{position:absolute;touch-action:none;cursor:grab;filter:drop-shadow(0 0 0 transparent)}
+  .org img{display:block;width:100%;height:100%;pointer-events:none}
+  .org.drag{cursor:grabbing;z-index:50;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+  .org.back{transition:left .35s ease,top .35s ease}
+  #sel{position:absolute;left:85px;top:250px;width:170px;height:230px}
+  .si{position:absolute;left:0;width:125px;height:46px;cursor:pointer}
+  #selline{position:absolute;left:146px;top:22px;width:3px;height:178px;background:#333}
+  .sd{position:absolute;left:139px;width:17px;height:17px;border-radius:50%;background:#333;transition:all .15s}
+  .sd.on{left:133px;width:29px;height:29px}
+  .dish{position:absolute;left:1028px;width:195px}
+  .dish .el{position:relative;height:100px;cursor:pointer}
+  .dish .lab{text-align:center;font-size:34px;font-weight:600;margin-top:14px;white-space:nowrap}
+  .dish.hot .el svg ellipse:last-of-type{stroke:#111;stroke-width:4}
+  .dish .smp{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:center;gap:4px;pointer-events:none}
+  .dish .smp img{height:58px;width:auto}
+  #msg{position:absolute;width:330px;background:#fff;border:2px solid #222;border-radius:18px;padding:16px 20px;font-size:26px;line-height:1.25;font-weight:500;display:none;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  #msg::after{content:"";position:absolute;right:-14px;top:50%;margin-top:-12px;border-left:14px solid #222;border-top:12px solid transparent;border-bottom:12px solid transparent}
+  #dim{position:absolute;inset:0;background:rgba(40,40,40,.35);display:none;z-index:20}
+  #fb{position:absolute;left:330px;width:670px;background:#fff;border-radius:16px;padding:22px 30px 26px;text-align:center;display:none;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #fb::after{content:"";position:absolute;right:-22px;top:var(--ay,110px);border-left:24px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent}
+  #fb h3{margin:0;font-size:38px;line-height:1.1}
+  #fb p{margin:14px 0 24px;font-size:28px;line-height:1.3}
+  #fb .btn{position:relative;left:auto;transform:none;display:inline-flex}
+  #col{position:absolute;inset:0;display:none;z-index:35;color:#fff;text-align:center}
+  #col h2{margin:42px 0 0;font-size:46px}
+  #col .sub{font-size:28px;margin-top:4px}
+  #colDish{position:relative;width:640px;height:250px;margin:28px auto 0}
+  #colItems{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:60px;padding-bottom:10px}
+  .ci{color:#222;font-size:24px;font-weight:600;cursor:pointer;border-radius:14px;padding:6px 10px;line-height:1.15;width:200px}
+  .ci img{height:96px;display:block;margin:0 auto 4px}
+  .ci.on{background:rgba(0,0,0,.08);outline:3px solid #333}
+  #colInfo{margin:22px auto 0;width:1000px;display:flex;justify-content:center;gap:50px;text-align:left}#colInfo div{width:420px}
+  #colInfo b{font-size:30px;display:block}#colInfo span{font-size:24px;line-height:1.3}
+  #research.blur #plate,#research.blur .bgtex,#research.blur #mission{filter:blur(12px) brightness(.45)}
+  .org[data-c=M] img{animation:crawl 3.4s ease-in-out infinite}
+  .org.drag img{animation:none}
+  .org::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));z-index:-1}
+  #mission{position:absolute;left:30px;top:34px;width:262px;background:#fff;border-radius:18px;padding:14px 18px 16px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  #mission h4{margin:0 0 6px;font-size:24px}
+  #mission .row{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:600;margin-top:6px}
+  #mission .row span{display:flex;gap:6px}#mission .row b{width:26px;height:26px;border-radius:50%;border:2.5px solid #555}#mission .row b.f{background:#333;border-color:#333}
+  #tut{position:absolute;inset:0;pointer-events:none;display:none;z-index:15}
+  #tut .gh{opacity:.55}
+  .si .ok{position:absolute;left:-30px;top:8px;font-size:26px;font-weight:700}
+  .hint{position:absolute;background:#333;color:#fff;border-radius:16px;padding:12px 18px;font-size:25px;font-weight:600;line-height:1.2}
+  #phint{display:none;z-index:16;left:30px;top:500px;width:270px}
+  #phint::after{content:"";position:absolute;left:110px;top:-14px;border-bottom:14px solid #333;border-left:12px solid transparent;border-right:12px solid transparent}
+  #tut .hint::after{content:"";position:absolute;left:50%;margin-left:-12px;top:-14px;border-bottom:14px solid #333;border-left:12px solid transparent;border-right:12px solid transparent}
+  #colX{position:absolute;right:40px;top:34px;width:68px;height:68px;border-radius:50%;border:0;background:#fff;color:#222;font-size:40px;line-height:1;display:grid;place-items:center}
+  #research.blur #sel,#research.blur .dish{visibility:hidden}
+  </style>
+  <section class="sc" data-s="res" id="research">
+    <div class="bgtex"></div>
+    <div class="plate" id="plate" style="left:318px;top:30px"></div>
+    <div id="sel"><div id="selline"></div></div>
+    <div id="mission"></div>
+    <div id="tut"></div>
+    <div class="hint" id="phint">Plate done! Tap the next plate.</div>
+    <div class="dish" id="dM" data-c="M" style="top:250px"></div>
+    <div class="dish" id="dS" data-c="S" style="top:485px"></div>
+    <div id="msg"></div>
+    <div id="dim"></div>
+    <div id="fb"><h3 id="fbN"></h3><p id="fbD"></p><button class="btn" id="fbGo">Continue</button></div>
+    <div id="col"><h2 id="colT"></h2><div class="sub" id="colS"></div>
+      <div id="colDish"><svg width="640" height="250" viewBox="0 0 640 250"><ellipse cx="320" cy="140" rx="310" ry="100" fill="#d9d9d6"/><ellipse cx="320" cy="128" rx="310" ry="100" fill="#f4f4f2" stroke="#999" stroke-width="3"/></svg><div id="colItems"></div></div>
+      <div id="colInfo"></div>
+      <button id="colX" aria-label="Close">&#x2715;</button>
+    </div>
+  </section>
+
+  <!-- 07 LAB SUMMARY -->
+  <section class="sc" data-s="sum">
+    <div class="bgtex"></div>
+    <div class="ctr" style="top:36px;font-size:52px;font-weight:700">Classification Report</div>
+    <div style="position:absolute;left:640px;top:165px;width:1px;height:290px;background:#cfcfcf"></div>
+    <div style="position:absolute;left:120px;width:500px;top:140px;text-align:center"><div style="font-size:38px;font-weight:700">Mobile</div><div class="sumrow" id="sumM"></div></div>
+    <div style="position:absolute;left:660px;width:500px;top:140px;text-align:center"><div style="font-size:38px;font-weight:700">Sessile</div><div class="sumrow" id="sumS"></div></div>
+    <div class="ctr" style="top:505px;font-size:32px;font-weight:500">These samples help scientists track changes in reef life.</div>
+    <button class="btn" id="sumGo" style="top:606px">Explore again</button>
+  </section>
+  <style>.sumrow{display:flex;justify-content:center;gap:26px;margin-top:24px}.sumrow div{width:210px;font-size:29px;font-weight:500;line-height:1.15}.sumrow img{height:120px;display:block;margin:0 auto 12px}</style>
+
+</div></div></div>
+
+<style>
+.side{width:420px;background:var(--bar);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side.hide{display:none}
+.sh{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.sh h2{margin:0 0 2px;font-size:17px}
+.sh p{margin:0;color:var(--mut);font-size:12.5px}
+.seg{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--chip);border-radius:7px;padding:5px 9px;font-size:13px;font-weight:600;min-height:32px}
+.seg button.on{background:var(--ink);color:var(--bar)}
+.tally{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--mut)}
+.tally b{color:var(--ink)}
+.list{overflow:auto;padding:10px 12px 20px;flex:1}
+.cm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:light-dark(#fff,#24272a)}
+.cm.c{border-left:4px solid var(--c)}.cm.b{border-left:4px solid var(--b)}
+.ch{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ch .n{font-weight:700;font-size:15px}
+.code{font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 6px;color:#fff}
+.code.c{background:var(--c)}.code.b{background:var(--b)}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;border:1.5px solid}
+.st.Addressed{color:var(--ok)}.st.Proposal{color:var(--prop)}.st.In{color:var(--prog)}.st.Open{color:var(--open)}
+.cm h3{margin:5px 0 4px;font-size:14.5px;line-height:1.3}
+.lbl{font-size:11px;font-weight:700;color:var(--mut);margin-top:7px;letter-spacing:.02em}
+.cl{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cm.open .cl{display:block}
+.more{border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--mut);text-decoration:underline}
+.rs{font-size:13.5px}
+.go{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.go button{border:1px solid var(--line);background:var(--chip);border-radius:6px;font-size:12px;font-weight:600;padding:3px 8px;min-height:26px}
+.go span{font-size:12px;color:var(--mut);padding:3px 0}
+.notes{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;font-size:12.5px;color:var(--mut)}
+.notes ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:900px){.side{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);z-index:9;box-shadow:-10px 0 30px rgba(0,0,0,.3)}}
+</style>
+<aside class="side" id="side">
+  <div class="sh">
+    <h2>ilmi 60% comments</h2>
+    <p>Client disposition code, status for 90% and ICARIA response. Tap a screen to jump to where it is answered.</p>
+    <div class="seg" id="flt"></div>
+    <div class="tally" id="tally"></div>
+  </div>
+  <div class="list" id="list"></div>
+</aside>
+</div>
+
+<script>
+{
+const SCREENS=[["idle","01 Idle"],["intro","02 Intro"],["tl","03 Time-lapse"],["onb","04 Onboarding"],["res","05 Research"],["fb","06A Feedback"],["col","06B Collection"],["sum","07 Lab Summary"]];
+const SN=Object.fromEntries(SCREENS);
+
+/* Client comments (60% review, ilmi final disposition) with ICARIA response.
+   Code C responses: deck presented to ilmi. Code B responses: 90% Media Brief, Comments Status. */
+const C=[
+{n:4,code:"C",st:"Addressed",t:"Rework the interaction",cl:"Rework the interaction to clearly communicate the purpose of ARMS and changes in marine life over time. Strengthen the classification challenge, simplify onboarding, and resolve outstanding accessibility and scientific accuracy concerns. Details below.",r:"ARMS introduced in visitor-friendly language; Mobile / Sessile defined before classifying; visitors classify with feedback; wiping removed; petri dishes, plate icons and time-lapse states specified; species reviewed.",s:["intro","tl","onb","res","fb","sum"]},
+{n:33,code:"B",st:"In progress",t:"Visitor-friendly descriptions for age 12",cl:"Overall description, experience concept and learning principle are technically accurate but not explained or contextualized in a visitor-friendly way. Please adjust descriptions to reflect age-appropriate concepts and language for target age range of 12 years old.",r:"These descriptions will be adapted for the 90% submission using clear, age-appropriate language for 12-year-old visitors.",s:[]},
+{n:34,code:"B",st:"Addressed",t:"Explain mobile, sessile and 'colonized over time'",cl:"Visitor Journey: introductory sequence will need to clarify terms 'mobile' and 'sessile' as related to these microorganisms, and provide context for what is meant by 'colonized over time' (i.e., how long do scientists leave these plates in place, how frequently do they check them?)",r:"For 90%, we will explain mobile and sessile before classification and clarify colonisation over the 12-month sequence.",s:["tl","onb"]},
+{n:35,code:"B",st:"Open",t:"Narration needs English/Arabic captions",cl:"Exhibit fundamentals: Noted that this interactive includes narration. It should therefore also have subtitles (English/Arabic), however this box is not checked. Please confirm narration will include captions as this is ilmi policy. Could be problematic with the 10\" screen size.",r:"Any narration will include English and Arabic captions. Up to this stage, narration had not been fully accounted for, so its production scope and caption legibility on the 10-inch display still need to be confirmed.",s:[]},
+{n:36,code:"B",st:"In progress",t:"Learning outcomes too technical",cl:"Learning Outcomes: As stated these are too technical for the target audience, e.g., terms (e.g., 'morphological observation and molecular methods'). Please rewrite to present concepts and language appropriate to the target age range of 12 years old.",r:"The learning outcomes will be rewritten for 90% using age-appropriate language and simplifying technical terms.",s:[]},
+{n:37,code:"B",st:"Addressed",t:"Flow branch 'first time classified?'",cl:"Interactive flow: Not clear from this flow what happens if respondent answers 'No' to 'First time this organism is classified?' Please clarify.",r:"The flow has been revised for 90%. This branch was not a visitor question; organisms will not be repeated during the classification challenge.",s:["res"]},
+{n:38,code:"B",st:"Addressed",t:"Don't open the collection after every classification",cl:"Clarify the purpose of automatically opening the collection bin after each successful classification. Consider keeping visitors in Research Mode, as repeatedly transitioning to the collection bin may interrupt the exploration flow and create unnecessary context switching. Instead, provide immediate information about the identified species together with lightweight inline feedback on classification progress, and allow visitors to open the collection view when they choose.",r:"The collection view was intended to give feedback and let visitors explore each organism. We propose simpler feedback for 90%, provided the collection also becomes a record of organisms found rather than a separate interactive scene. This would keep exploration flowing and avoid retaining complex interactions that visitors may miss.",s:["fb","col"]},
+{n:39,code:"B",st:"Addressed",t:"Keep both bins active",cl:"Consider keeping both classification bins active so visitors make the classification themselves. Disabling the incorrect option reveals the correct answer and turns the activity into guided drag-and-drop rather than a classification challenge. Instead, allow visitors to make an incorrect choice and provide explanatory feedback to support learning. If an incorrect bin is selected, provide explanatory feedback, e.g., “Look again. This organism moves between surfaces, so scientists classify it as mobile.” This would make the interaction a learning opportunity rather than revealing the answer through the interface.",r:"Revised in the 90% brief: both options remain active, and incorrect choices receive explanatory feedback. The wireframes will be updated accordingly.",s:["res"]},
+{n:40,code:"B",st:"Addressed",t:"What happens at month 12",cl:"Interaction rules: Time-lapse. Please clarify what is meant by 'reaching month 12 advances to onboarding?'",r:"At month 12, the experience automatically advances to the classification onboarding. This transition will be clarified in the 90% storyboard.",s:["tl"]},
+{n:41,code:"B",st:"Addressed",t:"Don't grey out the incorrect bin",cl:"Research Gameplay/collect organism: 'Dragging a revealed organism dims and disables the incorrect bin.' This mechanism is basically telling the visitor whether an organism is mobile or sessile, without having explained what the difference is, and without giving them a chance to apply knowledge to test their understanding. As such, it is not supporting inquiry. Please revise visitor journey to introduce classification concepts prior to beginning gameplay, and revise mechanism to provide feedback after visitor makes an informed choice, rather than greying out the incorrect bin from the start. Same comment applies to 'automatically opening the correct bin.'",r:"Both options remain active in the 90% brief, with feedback after an incorrect choice. For 90%, the introduction will also explain mobile and sessile before classification. Automatic collection opening remains under review, as noted in our response to comment 38.",s:["onb","res"]},
+{n:42,code:"B",st:"Addressed",t:"Introduce ARMS and why scientists use it",cl:"Storyboard: The onboarding screens need to provide context for this piece of equipment and this interactive, beyond 'discover hidden reef life' and the question 'What do you think this structure does?' which visitors have no way of knowing or answering at this stage. The onboarding screens should include text that introduces the Autonomous Reef Monitoring Structure and explains why scientists use it, e.g.: tiny marine organisms are vital to reef health. They filter water, consume waste, and control algae. Some of them attach to surfaces ('sessile' organisms), and some float freely (mobile organisms). Both are hard to spot on the reef. By giving them a fixed location to attach to, scientists can track changes in the numbers of these different organisms over time, to discover how the reef is changing.",r:"For 90%, the opening will introduce ARMS and its purpose, while onboarding will focus on the visitor's actions. If narration is included, the fuller context can be presented there without adding more screens.",s:["intro","onb"]},
+{n:43,code:"B",st:"Proposal",t:"Compare plates across the 5 time periods",cl:"Storyboard: A key point of the ARMS is to show changes over time. Please clarify where in the interactive flow visitors are prompted to compare the plates for each of the 5 time periods. They should be able to note differences in the numbers and types of organisms on each plate (as early pioneers give way to late-stage colonizers). Please clarify the content for each plate and the visitor takeaway from comparing the plates.",r:"For 90%, we will clarify the visible changes across the five overall time-lapse views. Individual plates are explored during classification. Adding plate selection at every time point would substantially expand the visual states, interaction and duration beyond the current scope. We propose keeping the existing flow and strengthening the overall comparison.",s:["tl"]},
+{n:44,code:"B",st:"Addressed",t:"Information hierarchy before the challenge",cl:"Consider simplifying and restructuring the information presented before the challenge begins. Interaction instructions, the purpose of the activity, and definitions of key terminology are currently introduced together without a categorization, which may create unnecessary cognitive load before visitors start exploring. Establish a clearer information hierarchy and progressively introduce guidance and terminology.",r:"For 90%, we will separate context, key terms and interaction instructions, introducing each at the relevant point to reduce the initial information load.",s:["intro","tl","onb"]},
+{n:45,code:"B",st:"Addressed",t:"Clues for mobile vs sessile",cl:"Storyboard: This appears to be the first place 'mobile' and 'sessile' are mentioned. Please clarify where the interactive explains the relevance of this classification and what clues visitors are given to determine whether an observed organisms is one or the other.",r:"Mobile and sessile will be explained before classification in the 90% submission, with clues based on movement or attachment to a surface.",s:["onb","res"]},
+{n:46,code:"B",st:"Addressed",t:"Why two of each; Petri dish instead of tray",cl:"Storyboard: Please clarify why the game prompts them to find just two of each kind – why just two? Is it two each per plate, or two each total? Page 72: please replace the plastic tray with a petri dish, which is more commonly used to collect organisms of this scale.",r:"The target is two different organisms per category in total, keeping the experience short and allowing variety on repeat visits. This will be clarified for 90%, and trays will be replaced with Petri dishes.",s:["onb","res"]},
+{n:47,code:"B",st:"Addressed",t:"Clearer layer selection",cl:"Review the clarity of the layer-selection interaction and strengthen the visual relationship between the digital interface and the physical ARMS structure. Visitors should be able to identify which layer they are exploring without navigating unnecessarily complex controls. Consider an interactive exploded view as one possible approach, while evaluating the most intuitive and technically feasible solution within the overall experience.",r:"For 90%, we will add plate icons to the existing vertical selector. This clarifies which layer is being explored without the added complexity of an interactive exploded view.",s:["res"]},
+{n:48,code:"B",st:"In progress",t:"Coral life stages; Red Sea species accuracy",cl:"1) Suggested visitor-facing descriptions: For the corals that are listed, it is not clear whether the ARMS will be shown to collect the larvae (mobile), the polyps (sessile) or both. Presently only sessile (polyps?) are shown. Since coral life cycle is addressed in this cluster, this interactive needs to be clear about related coral content. Recommend including both forms. 2) Electric flame scallop, Ctenoides ales. I could not find a scientific record confirming the species in the Red Sea (Oliver & Zuschin 2000; Kovalis 2012). Consider to use Ctenoides annulatus (Lamarck, 1819) instead.",r:"The species list and descriptions will be updated for 90% to address the coral life stages and Red Sea accuracy raised in this feedback.",s:["fb","col"]},
+{n:49,code:"B",st:"Addressed",t:"Explain ARMS at the start, not in the report",cl:"Storyboard Classification Report: the report comes towards the end of the interaction, and provides a vague explanation of the use of the ARMS including highly technical terms like 'morphology and DNA-based methods'. As noted above, an introductory explanation for the ARMS in visitor-friendly terms belongs at the beginning of this interactive to provide context for the investigation.",r:"For 90%, the purpose of ARMS will be introduced at the beginning, and the final report will be simplified to avoid unexplained technical terms.",s:["intro","sum"]},
+{n:50,code:"B",st:"In progress",t:"Scientific accuracy of organisms and density",cl:"Check with coral SME. I don't think the ARMS collects coral colonies as shown here, nor would/should the density of items looks the same for all of the plates (the older ones would have more organisms and different organisms, which needs to be reflected in the visuals and in which organisms are assigned to be on which plate). Also my understanding is that size of creatures captured is limited by spacing of the plates, generally not more than 2.5 cm, most specimens are much smaller. Selection of species to include and visualization of species should conform to this.",r:"For 90%, species, coral forms and colonisation visuals will be adapted to address this scientific feedback. Organisms will still be enlarged on screen for visibility and interaction, without presenting that scale as their real biological size.",s:["tl","res"]},
+{n:51,code:"B",st:"In progress",t:"Balance realism and illustration",cl:"The very colourful, stylised coral treatment risks making the ARMS structure look like a miniature reef sculpture rather than a monitoring device colonised by small hidden organisms. Please reconsider the balance between realism and illustration so the plate surfaces, biofouling and organisms feel more scientifically credible. Make the ARMS plate and organisms the visual focus, with selectors, bins and progress indicators clearly separated and easy to read.",r:"For the 90% submission, we will aim for a middle ground between realism and illustration.",s:["res"]},
+{n:52,code:"B",st:"Open",t:"Accessibility of the recessed 10\" screen",cl:"Technical drawings: the 10\" touchscreen appears to sit at the bottom of the scenographic housing, i.e., inside a box. This could make it difficult for small visitors and those in wheelchairs to see the whole screen and engage with the touch interface. Please review and confirm accessibility of this design.",r:"The position, height and inclination of the screen within the housing will be reviewed together with the scenography team against the ilmi Accessibility Guidelines (viewing angle, sightlines and reach depth for seated and younger visitors). The revised integration will be reflected in the 90% submission.",s:[]},
+{n:53,code:"C",st:"Addressed",t:"DNA barcoding; 10\" screen with captions",cl:"1) Comment #393. See comment above as a suggestion, if you were to desire to explain the role of DNA barcoding. If this is considered too technical, the game play can stay in its current form. 2) Previous comment #391 regarding 10-inch screen size. We are not convinced 10-inch screen/'like using a tablet' is 'perfectly viable' for this interactive, especially since it is recessed inside a box and needs to include captions.",r:"DNA barcoding is removed; the closing line explains that comparing plates tracks hidden reef life over time. A caption test at actual size and a revised housing (height, angle, depth) will be provided.",s:["sum"]},
+{n:54,code:"C",st:"Addressed",t:"Classify, don't wipe",cl:"Previous comment #392: 'Wiping the screen' seems counterproductive to the actual purpose of the ARMS, which is to catalog all the organisms sticking to the plates. Conceptually, what is the visitor 'wiping away'? Why is 'wiping away' necessary for the experience? Please clarify intent of this mechanism and propose an alternative mechanism if needed for gameplay.",r:"The wiping step is removed: the organisms are visible on the selected ARMS plate. Visitors drag each organism into the Mobile or Sessile dish. They observe and classify; no reef life is wiped away or discarded.",s:["res"]},
+{n:55,code:"C",st:"Addressed",t:"Key concepts at the beginning",cl:"Previous comment #393: Comment not addressed, see above comments related to the need for clarifying and introducing key concepts at the beginning of the experience, to provide context for the investigation.",r:"Onboarding introduces ARMS as plates where tiny organisms live and are recovered by scientists, defines Mobile and Sessile, and explains that samples are compared over time.",s:["intro","onb"]},
+{n:56,code:"C",st:"Addressed",t:"Visitor-friendly language at the beginning",cl:"Previous comment #394: Comment not satisfactorily addressed, key concepts still need to be presented in visitor-friendly language at the beginning of the experience to provide context.",r:"ARMS are presented as a standardised biodiversity sampling tool; the Learning Principle is revised as ilmi suggested, and the concepts appear before the investigation (see #55).",s:["intro"]},
+{n:57,code:"C",st:"Addressed",t:"An introduction before the question",cl:"Previous comment #399: See above comment related to the predictive question 'What do you think this structure does?' Visitors have no prior knowledge to give any answer to this question. A statement plus a question could work better, e.g., The reef is teeming with tiny life forms that are often hard to spot. How might this structure help scientists to identify and keep track of them?",r:"An introduction replaces the opening question. Visitors then explore colonisation before receiving the classification instructions, so the purpose of ARMS is explained before they begin the investigation.",s:["intro","tl","onb"]},
+{n:58,code:"C",st:"Addressed",t:"Context, activity structure, descriptions",cl:"Previous comment #400: not yet addressed. See above comments and questions related to the need for upfront contextual information, organization of the activities (browse mode vs. research gameplay), and proposed organism descriptions.",r:"Intro, colonisation and classification are separate. Visitors collect two Mobile and two Sessile organisms; each opens a name and reef-role card; dishes open a collection overlay; then the Classification Report.",s:["intro","tl","onb","fb","col","sum"]},
+{n:59,code:"C",st:"Addressed",t:"Feedback after an informed choice",cl:"Previous comment #401: Comment about deepening learning not addressed. See above comment related to drag-and-drop activity which greys out incorrect bins and automatically opens correct bin (p. 65).",r:"Both dishes stay active and visitors decide. A wrong choice returns the organism with explanatory feedback (e.g. ‘This organism moves between surfaces…’).",s:["res"]}
+];
+
+/* Organisms (90% Media Brief species list). Plate index 0 = top plate. */
+const O={
+ isopod:{n:"Reef isopod",c:"M",p:0,x:300,y:150,w:150,h:130,d:"This small crustacean hides in reef crevices and moves out to search for food."},
+ encalga:{n:"Encrusting red alga",c:"S",p:0,x:110,y:420,w:130,h:130,d:"This red alga grows attached to reef surfaces, forming thin encrusting layers."},
+ amphipod:{n:"Amphipod",c:"M",p:1,x:420,y:390,w:137,h:109,d:"This tiny crustacean moves through reef crevices, feeding on algae and organic debris."},
+ sponge:{n:"Sponge",c:"S",p:1,x:140,y:140,w:156,h:132,d:"This sponge stays fixed to the reef and filters seawater to capture tiny particles and microorganisms."},
+ goby:{n:"Cryptobenthic goby",c:"M",p:2,x:150,y:330,w:163,h:96,d:"This tiny fish hides in reef crevices and is easy to miss during visual surveys."},
+ xmas:{n:"Christmas tree worm",c:"S",p:2,x:430,y:130,w:147,h:147,d:"This tube worm stays fixed in place but quickly retracts its colorful crown when danger approaches."},
+ eunice:{n:"Eunice worm",c:"M",p:3,x:470,y:250,w:70,h:180,d:"This worm can extend from a hidden burrow to search for food while much of its body stays concealed."},
+ filalga:{n:"Filamentous red alga",c:"S",p:3,x:170,y:380,w:115,h:146,d:"This delicate red alga grows attached to the reef and creates small-scale habitat for other organisms."}
+};
+const CAT={M:"Mobile",S:"Sessile"};
+const WRONG={M:"It moves. Try the Mobile dish.",S:"It stays attached. Try the Sessile dish."};
+const FULL={M:"Mobile dish complete. Find a Sessile organism.",S:"Sessile dish complete. Find a Mobile organism."};
+
+const $=id=>document.getElementById(id);
+const stage=$("stage");
+let S,scale=1,inaOn=false,inaT=null,tlTimer=null,filter="screen";
+
+/* One organism hidden on each of the 4 plates: 2 Mobile + 2 Sessile drawn at random from the species list each visit. */
+const SPOT=[{x:300,y:170},{x:390,y:360},{x:170,y:300},{x:420,y:190}];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fresh(){const ks=Object.keys(O),A=shuf([...shuf(ks.filter(k=>O[k].c==="M")).slice(0,2),...shuf(ks.filter(k=>O[k].c==="S")).slice(0,2)]);
+  return{scr:"idle",plate:0,A,col:{M:[],S:[]},left:new Set(A),msg:null,fb:null,colCat:null,tl:0,ob:0,tut:true,ph:false}}
+const spotOf=k=>SPOT[S.A.indexOf(k)];
+const allDone=()=>S.left.size===0;
+
+/* ---------- plates ---------- */
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+function plateFx(i){
+  const r=rnd(7+i*31),n=[10,16,22,30][i];let g="";
+  for(let k=0;k<n;k++){const x=40+r()*590,y=40+r()*590,s=10+r()*34;
+    g+=`<ellipse cx="${x|0}" cy="${y|0}" rx="${s|0}" ry="${(s*(.6+r()*.5))|0}" fill="#e7e7e3" stroke="#c4c4bf" stroke-width="1.5"/>`;
+    if(r()>.5)g+=`<circle cx="${(x+s)|0}" cy="${(y-s/2)|0}" r="${(3+r()*5)|0}" fill="none" stroke="#bdbdb8" stroke-width="1.5"/>`;}
+  const b=[[18,18],[585,18],[18,585],[585,585]].map(([x,y])=>`<div class="bolt" style="left:${x}px;top:${y}px"></div>`).join("");
+  return `<svg class="fx" viewBox="0 0 667 667">${g}</svg>${b}`;
+}
+function drawPlate(el,i,interactive){
+  el.innerHTML=plateFx(i)+[S.A[i]].filter(k=>S.left.has(k)).map(k=>[k,O[k]]).map(([k,o])=>
+    `<div class="org" data-k="${k}" data-c="${o.c}" style="left:${SPOT[i].x}px;top:${SPOT[i].y}px;width:${o.w}px;height:${o.h}px;${interactive?"":"pointer-events:none"}"><img src="img/sp_${k}.png" alt=""></div>`).join("");
+}
+function diamond(on,w=125,h=46){return `<svg width="${w}" height="${h}" viewBox="0 0 125 46"><polygon points="62,3 122,23 62,43 3,23" fill="${on?"#333":"#fff"}" stroke="#222" stroke-width="2.5"/>${[[62,9],[110,23],[62,37],[15,23]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${on?"#fff":"#222"}"/>`).join("")}</svg>`}
+
+/* ---------- render ---------- */
+function show(scr){
+  const base=(scr==="fb"||scr==="col")?"res":scr;
+  document.querySelectorAll(".sc").forEach(s=>s.classList.toggle("on",s.dataset.s===base));
+  S.scr=scr;
+  if(base==="idle")drawPlate($("idlePlate"),0,false);
+  if(base==="tl")renderTL();
+  if(base==="res")renderRes();
+  if(base==="sum")renderSum();
+  if(base==="onb")renderOnb();
+  if(base==="intro")renderIntro();
+  renderChips();renderList();
+}
+function renderChips(){
+  $("scrSel").innerHTML=SCREENS.map(([k,l])=>{const n=C.filter(c=>c.s.includes(k)).length;
+    return `<option value="${k}" ${S.scr===k?"selected":""}>${l}${n?` · ${n} comments`:""}</option>`}).join("");
+  const i=SCREENS.findIndex(([k])=>k===S.scr);$("prev").disabled=i<=0;$("next").disabled=i>=SCREENS.length-1;
+}
+
+/* time-lapse */
+const TLX=[125,289,452,614,777],TLL=["Deployment","Month 3","Month 6","Month 9","Month 12"];
+$("tlv").innerHTML=[0,1,2,3,4].map(i=>`<img src="img/tl${i}.jpg" alt="">`).join("");
+$("tlbar").insertAdjacentHTML("beforeend",TLX.map((x,i)=>`<div class="tll" style="left:${x}px">${TLL[i]}</div><div class="tld" style="left:${x}px"></div>`).join(""));
+function renderTL(){
+  $("tlv").querySelectorAll("img").forEach((im,i)=>im.classList.toggle("on",i===S.tl));
+  $("tlbar").querySelectorAll(".tll").forEach((l,i)=>l.classList.toggle("on",i===S.tl));
+  $("knob").style.left=TLX[S.tl]+"px";
+  $("tlv").style.transform="";$("fade").style.opacity=0;tlMsgOn(false);
+}
+function tlFromX(x){let b=0;TLX.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(TLX[b]-x))b=i});return b}
+function tlMsgOn(v){$("tlMsg").classList.toggle("on",v);$("tl").classList.toggle("msg",v)}
+function tlEnd(){
+  clearTimeout(tlTimer);tlMsgOn(false);
+  if(S.tl!==4)return;
+  tlTimer=setTimeout(()=>tlMsgOn(true),500);
+}
+$("tlGo").onclick=()=>{tlMsgOn(false);$("tlv").style.transform="scale(2.4)";$("fade").style.opacity=1;
+  tlTimer=setTimeout(()=>{if(S.scr==="tl")show("onb")},1500)};
+
+/* research */
+function dishHTML(c){
+  const items=S.col[c].map(k=>`<img src="img/sp_${k}.png" alt="">`).join("");
+  return `<div class="el"><svg width="195" height="100" viewBox="0 0 195 100"><ellipse cx="97" cy="60" rx="94" ry="36" fill="#dcdcd8"/><ellipse cx="97" cy="52" rx="94" ry="36" fill="#f4f4f2" stroke="#777" stroke-width="2.5"/></svg><div class="smp">${items}</div></div><div class="lab">${CAT[c]}: ${S.col[c].length}/2</div>`;
+}
+function renderRes(){
+  drawPlate($("plate"),S.plate,true);
+  $("sel").innerHTML=`<div id="selline"></div>`+[0,1,2,3].map(i=>`<div class="si" data-p="${i}" style="top:${i*59}px">${S.left.has(S.A[i])?"":`<span class="ok">&#10003;</span>`}${diamond(i===S.plate)}</div><div class="sd ${i===S.plate?"on":""}" data-p="${i}" style="top:${i*59+14-(i===S.plate?6:0)}px"></div>`).join("");
+  $("dM").innerHTML=dishHTML("M");$("dS").innerHTML=dishHTML("S");
+  const m=$("msg");
+  if(S.msg){const d=$(S.msg.c==="M"?"dM":"dS");m.textContent=S.msg.t;m.style.display="block";m.style.left="675px";m.style.top=(parseInt(d.style.top)+8)+"px"}else m.style.display="none";
+  const nd=S.A.filter(k=>!S.left.has(k)).length;
+  $("mission").innerHTML=`<h4>Your mission</h4><div style="font-size:21px;line-height:1.2">Check every plate and sort what you find.</div><div class="row">Plates checked<span style="font-size:24px">${nd}/4</span></div>`;
+  const t0=S.A[0],tOn=S.scr==="res"&&S.tut&&S.plate===0&&S.left.has(t0)&&!S.msg;
+  if(tOn){const o=O[t0],sp=SPOT[0],L=321+sp.x,T=33+sp.y,dy=(o.c==="M"?300:535)-(T+o.h/2),dx=1125-(L+o.w/2);
+    $("tut").innerHTML=`<div class="gh" style="left:${L}px;top:${T}px;width:${o.w}px;height:${o.h}px;--tx:${dx}px;--ty:${dy}px"><img src="img/sp_${t0}.png" style="width:100%" alt=""><div class="finger" style="left:${o.w/2-23}px;top:${o.h/2-23}px"></div></div><div class="hint" style="left:${L+o.w/2-150}px;top:${T+o.h+20}px;width:300px;text-align:center">Drag it into the matching dish.</div>`}
+  $("tut").style.display=tOn?"block":"none";
+  $("phint").style.display=(S.scr==="res"&&S.ph)?"block":"none";
+  const fbOn=S.scr==="fb"&&S.fb;
+  $("dim").style.display=fbOn?"block":"none";$("fb").style.display=fbOn?"block":"none";
+  ["dM","dS"].forEach(id=>$(id).style.zIndex=(fbOn&&O[S.fb].c===$(id).dataset.c)?25:"");
+  if(fbOn){const o=O[S.fb];$("fbN").textContent=o.n;$("fbD").textContent=o.d;
+    const top=o.c==="M"?150:385;$("fb").style.top=top+"px";$("fb").style.setProperty("--ay",(o.c==="M"?135:150)+"px");}
+  const colOn=S.scr==="col";
+  $("research").classList.toggle("blur",colOn);$("col").style.display=colOn?"block":"none";
+  if(colOn){const c=S.colCat;$("colT").textContent=`${CAT[c]} Organisms`;$("colS").textContent=`${S.col[c].length}/2 organisms collected`;
+    $("colItems").innerHTML=S.col[c].map(k=>`<img src="img/sp_${k}.png" style="height:110px" alt="">`).join("")||`<div style="color:#555;font-size:24px">No organisms collected yet</div>`;
+    $("colInfo").innerHTML=S.col[c].map(k=>`<div><b>${O[k].n}</b><span>${O[k].d}</span></div>`).join("");}
+}
+function renderSum(){
+  ["M","S"].forEach(c=>$("sum"+c).innerHTML=S.col[c].map(k=>`<div><img src="img/sp_${k}.png" alt="">${O[k].n}</div>`).join(""));
+}
+const OB=[
+ {t:"Your mission",v:`<div id="obPlate" class="plate" style="left:273px;top:0;transform:scale(.31);transform-origin:0 0"></div>`,p:"Now it's your turn.",b:"Check all 4 plates. Find the organism hiding on each one and sort it.",btn:"Next"},
+ {t:"How to play",v:`<div style="position:absolute;left:150px;top:10px;width:210px;height:210px;background:#f8f8f6;border:3px solid #222"></div>
+   <svg style="position:absolute;left:470px;top:70px" width="200" height="110" viewBox="0 0 200 110"><ellipse cx="100" cy="66" rx="96" ry="38" fill="#dcdcd8"/><ellipse cx="100" cy="58" rx="96" ry="38" fill="#f4f4f2" stroke="#777" stroke-width="2.5"/></svg>
+   <div style="position:absolute;left:470px;top:185px;width:200px;font-size:24px;font-weight:600">Dish</div>
+   <div class="gh" style="left:190px;top:60px;width:120px"><img src="img/sp_isopod.png" style="width:120px" alt=""><div class="finger" style="left:40px;top:35px"></div></div>`,
+  p:"Drag each organism into a dish. Scientists sort organisms into dishes to study them.",b:"",btn:"Next"},
+ {t:"Mobile or sessile?",v:`<div style="position:absolute;left:90px;top:0;width:300px"><div style="height:150px;display:grid;place-items:center;position:relative"><img src="img/sp_amphipod.png" style="height:90px;animation:walk 4s ease-in-out infinite" alt=""><div style="position:absolute;left:20px;right:20px;bottom:18px;border-top:3px dotted #aaa"></div></div><div style="font-size:26px;line-height:1.25"><b style="font-size:30px">Mobile</b><br>Crawls, swims or wriggles from place to place.</div></div>
+   <div style="position:absolute;left:470px;top:0;width:300px"><div style="height:150px;display:grid;place-items:center;position:relative"><img src="img/sp_sponge.png" style="height:110px" alt=""><div style="position:absolute;left:60px;right:60px;bottom:12px;height:6px;background:#999;border-radius:3px"></div></div><div style="font-size:26px;line-height:1.25"><b style="font-size:30px">Sessile</b><br>Grows fixed to one spot, like a plant.</div></div>`,
+  p:"",b:"",btn:"Start research"}];
+function renderIntro(){
+  const P=[[`<img class="f" src="img/tl0.jpg" alt="">`,"Scientists place this structure on the reef."],
+   [`<img class="f" src="img/tl4.jpg" alt="">`,"Tiny organisms move in between its plates."],
+   [`<div style="position:absolute;left:28px;top:30px;width:170px;height:170px;background:#f8f8f6;border:3px solid #222"><img src="img/sp_isopod.png" style="position:absolute;left:40px;top:50px;width:90px" alt=""></div>
+     <svg style="position:absolute;left:205px;top:110px" width="140" height="80" viewBox="0 0 140 80"><ellipse cx="70" cy="48" rx="66" ry="26" fill="#dcdcd8"/><ellipse cx="70" cy="42" rx="66" ry="26" fill="#f4f4f2" stroke="#777" stroke-width="2.5"/></svg>
+     <img src="img/sp_sponge.png" style="position:absolute;left:245px;top:92px;width:62px" alt="">`,"Later, scientists take it apart to see who lives there."]];
+  $("introBody").innerHTML=P.map(([v,t],i)=>`<div class="pan" style="left:${70+i*390}px;animation-delay:${.2+i*.8}s"><div class="im">${v}<div class="nb">${i+1}</div></div><p>${t}</p></div>`).join("");
+  ["introName","introGo"].forEach(id=>{const e=$(id);e.style.animation="none";void e.offsetWidth;e.style.animation=""});
+}
+function renderOnb(){const c=OB[S.ob];
+  $("obCard").innerHTML=`<h2>${c.t}</h2><div class="vis">${c.v}</div>${c.p?`<p>${c.p}</p>`:""}${c.b?`<p style="font-weight:700">${c.b}</p>`:""}
+  <div class="dots">${OB.map((_,i)=>`<i class="${i===S.ob?"on":""}"></i>`).join("")}</div><button class="btn" id="obGo">${c.btn}</button>`;
+  if($("obPlate"))drawPlate($("obPlate"),0,false);
+  $("obGo").onclick=()=>{if(S.ob<2){S.ob++;renderOnb()}else show("res")};}
+
+/* ---------- comments panel ---------- */
+function stClass(s){return s.split(" ")[0]}
+function renderList(){
+  const fs=[["screen",`This screen (${C.filter(c=>c.s.includes(S.scr)).length})`],["C","Code C (8)"],["gen",`General (${C.filter(c=>!c.s.length).length})`],["all",`All (${C.length})`]];
+  $("flt").innerHTML=fs.map(([k,l])=>`<button data-f="${k}" class="${filter===k?"on":""}">${l}</button>`).join("");
+  const items=C.filter(c=>filter==="all"||(filter==="C"&&c.code==="C")||(filter==="gen"&&!c.s.length)||(filter==="screen"&&c.s.includes(S.scr)));
+  const cnt=s=>C.filter(c=>c.st===s).length;
+  $("tally").innerHTML=["Addressed","Proposal","In progress","Open"].map(s=>`<span><b>${cnt(s)}</b> ${s}</span>`).join("");
+  $("list").innerHTML=(items.map(c=>`<article class="cm ${c.code.toLowerCase()}" data-n="${c.n}">
+    <div class="ch"><span class="n">#${c.n}</span><span class="code ${c.code.toLowerCase()}">Code ${c.code}</span><span class="st ${stClass(c.st)}">${c.st}</span></div>
+    <h3>${c.t}</h3>
+    <div class="lbl">ILMI COMMENT</div><div class="cl">${c.cl}</div><button class="more">Show full comment</button>
+    <div class="lbl">ICARIA RESPONSE</div><div class="rs">${c.r}</div>
+    <div class="go">${c.s.length?c.s.map(k=>`<button data-go="${k}">${SN[k]}</button>`).join(""):`<span>Not shown on screen: Media Brief / scenography</span>`}</div>
+  </article>`).join("")||`<p style="color:var(--mut);font-size:13px">No comments are answered on this screen.</p>`)+
+  `<div class="notes"><b>Prototype notes</b><ul>
+   <li>Built from the 90% Media Brief storyboard (2026/11/11). Greyscale wireframe fidelity.</li>
+   <li>Frame 1280×720 as in the wireframes; hardware spec lists 1280×800.</li>
+   <li>Barlow stands in for the ilmi typeface. English only; Arabic not shown.</li>
+   <li>Provisional copy (not yet in the Media Brief): intro panels, onboarding cards, mission box and tutorial hints.</li>
+   <li>Provisional: auto reset time (60 s), month 12 message delay (0.5 s), plate contents and organism positions.</li>
+  </ul></div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){jump(g.dataset.go);return}
+  const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;renderList();return}
+  const m=e.target.closest(".more");if(m){const a=m.closest(".cm");a.classList.toggle("open");m.textContent=a.classList.contains("open")?"Show less":"Show full comment"}
+});
+function jump(k){
+  clearTimeout(tlTimer);S=fresh();
+  const put=x=>{S.col[O[x].c].push(x);S.left.delete(x)};
+  if(k==="fb"){put(S.A[0]);S.fb=S.A[0];S.tut=false}
+  if(k==="col"){S.A.slice(0,2).forEach(put);S.colCat=O[S.A[0]].c;S.tut=false}
+  if(k==="sum"){S.A.forEach(put)}
+  show(k);
+}
+$("rst").onclick=()=>jump("idle");
+$("scrSel").onchange=e=>jump(e.target.value);
+const step=d=>{const i=SCREENS.findIndex(([k])=>k===S.scr)+d;if(SCREENS[i])jump(SCREENS[i][0])};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("tgc").onclick=()=>{$("side").classList.toggle("hide");$("tgc").classList.toggle("on");fit()};
+$("ina").onclick=()=>{inaOn=!inaOn;$("ina").textContent="Auto reset: "+(inaOn?"60 s":"off");$("ina").classList.toggle("on",inaOn);poke()};
+function poke(){clearTimeout(inaT);if(inaOn)inaT=setTimeout(()=>{if(S.scr!=="idle")jump("idle")},60000)}
+
+function pt(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale}}
+let drag=null,tlDrag=false;
+stage.addEventListener("pointerdown",e=>{
+  poke();
+  const sc=S.scr;
+  if(sc==="idle"){show("intro");return}
+  if(sc==="tl"){if(e.target.closest("#tlbar")){clearTimeout(tlTimer);tlMsgOn(false);$("tlv").style.transform="";$("fade").style.opacity=0;tlDrag=true;$("knob").classList.add("drag");tlMove(e)}return}
+  if(sc==="res"){
+    if(S.ph){S.ph=false;$("phint").style.display="none"}
+    if(S.msg){S.msg=null;renderRes();e.preventDefault();return}
+    const si=e.target.closest("[data-p]");if(si){S.plate=+si.dataset.p;renderRes();return}
+    const o=e.target.closest(".org");
+    if(o){const p=pt(e),k=o.dataset.k,pr=$("plate");drag={k,el:o,ox:p.x-(pr.offsetLeft+o.offsetLeft),oy:p.y-(pr.offsetTop+o.offsetTop),moved:false};
+      $("tut").style.display="none";stage.appendChild(o);o.classList.add("drag");place(p);e.preventDefault();return}
+    const d=e.target.closest(".dish");if(d){S.colCat=d.dataset.c;show("col")}
+  }
+},{capture:false});
+function place(p){drag.el.style.left=(p.x-drag.ox)+"px";drag.el.style.top=(p.y-drag.oy)+"px"}
+function tlMove(e){const r=$("tlbar").getBoundingClientRect();const x=Math.max(TLX[0],Math.min(TLX[4],(e.clientX-r.left)/scale));$("knob").style.left=x+"px";const i=tlFromX(x);if(i!==S.tl){S.tl=i;$("tlv").querySelectorAll("img").forEach((im,j)=>im.classList.toggle("on",j===i));$("tlbar").querySelectorAll(".tll").forEach((l,j)=>l.classList.toggle("on",j===i))}}
+window.addEventListener("pointermove",e=>{
+  if(tlDrag){tlMove(e);return}
+  if(drag){drag.moved=true;const p=pt(e);place(p);
+    const hit=dishAt(p);["dM","dS"].forEach(id=>$(id).classList.toggle("hot",hit===$(id).dataset.c))}
+});
+window.addEventListener("pointerup",e=>{
+  if(tlDrag){tlDrag=false;$("knob").classList.remove("drag");$("knob").style.left=TLX[S.tl]+"px";tlEnd();return}
+  if(!drag)return;
+  const p=pt(e),c=dishAt(p),k=drag.k,o=O[k],el=drag.el;drag=null;
+  ["dM","dS"].forEach(id=>$(id).classList.remove("hot"));
+  if(c&&c===o.c&&S.col[c].length<2){S.col[c].push(k);S.left.delete(k);el.remove();S.fb=k;S.tut=false;show("fb");return}
+  if(c&&c!==o.c)S.msg={c,t:WRONG[o.c]};
+  else if(c)S.msg={c,t:FULL[c]};
+  el.classList.add("back");const pr=$("plate");const sp=spotOf(k);el.style.left=(pr.offsetLeft+3+sp.x)+"px";el.style.top=(pr.offsetTop+3+sp.y)+"px";
+  setTimeout(()=>{el.remove();renderRes()},380);
+});
+function dishAt(p){for(const id of["dM","dS"]){const d=$(id),t=parseInt(d.style.top);if(p.x>1000&&p.x<1260&&p.y>t-40&&p.y<t+140)return d.dataset.c}return null}
+
+$("introGo").onclick=()=>{S.tl=0;show("tl")};
+
+$("fbGo").onclick=()=>{const done=allDone();S.fb=null;if(!done)S.ph=true;show(done?"sum":"res")};
+$("colX").onclick=()=>{S.colCat=null;show("res")};
+$("sumGo").onclick=()=>jump("idle");
+stage.addEventListener("click",e=>{if(e.target.closest("button"))poke()});
+
+/* ---------- fit stage ---------- */
+function fit(){const w=$("wrap"),fw=w.clientWidth-52,fh=w.clientHeight-52;scale=Math.min(fw/1280,fh/720,1.2);
+  stage.style.transform=`scale(${scale})`;$("frame").style.width=(1280*scale+20)+"px";$("frame").style.height=(720*scale+20)+"px"}
+const ro=new ResizeObserver(fit);ro.observe($("wrap"));
+if(innerWidth<900){$("side").classList.add("hide");$("tgc").classList.remove("on")}
+S=fresh();show("idle");fit();
+}
+</script>
+</body>
+</html>
