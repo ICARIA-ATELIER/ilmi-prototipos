@@ -369,30 +369,34 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Eat Like a Whale · Interactive game</strong><span>WR1-302-IA01 · v7 · English (Spanish in «Language») · prototype from the 90% MB text + WR1 60% workshop screens · low fidelity, greys · 09/12/2026</span></div>
+    <div class="ttl"><strong>Eat Like a Whale · Interactive game</strong><span>WR1-302-IA01 · v7 · English · prototype from the 90% MB text + WR1 60% workshop screens · low fidelity, greys · 09/12/2026</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Next →</button></span>
       <button id="wrist" class="phys" type="button" title="Simulates tapping the RFID wristband on the reader (W key). Starts the game from the attract screen.">Wristband (W)</button>
-      <span class="ctl"><label for="lang">Language</label><select id="lang" aria-label="Screen language">
+      <span hidden><span class="ctl"><label for="lang">Language</label><select id="lang" aria-label="Screen language">
           <option value="es" title="Screen texts in Spanish (our translation).">ES</option>
           <option value="en" title="Screen texts in English: those from the 90% MB and the workshop; today's new ones are our provisional translation.">EN</option>
-        </select></span>
+        </select></span></span>
       <span class="ctl"><label for="view">View</label><select id="view" aria-label="View">
           <option value="sim" title="The screen in its 3D context: counter, island, a child (8 years, 1.28 m) and an adult (1.75 m) to scale, from drawings EXD-526203 and EXD-426210. The 3D screen mirrors the real one live. Drag to rotate, scroll to zoom.">Simulation</option>
           <option value="screen" title="Only the 32&quot; touchscreen at 1920 × 1080.">Screen</option>
         </select></span>
-      <span class="ctl"><label for="room">Room</label><select id="room" aria-label="Room">
+      <span hidden><span class="ctl"><label for="room">Room</label><select id="room" aria-label="Room">
           <option value="on" title="In Simulation, adds the room plan (EXD-426210) as a minimap in the corner of the 3D view.">Yes</option>
           <option value="off" title="Hides the room plan.">No</option>
-        </select></span>
-      <span class="ctl"><label for="pract">Practice</label><select id="pract" aria-label="«Let's try» practice">
+        </select></span></span>
+      <span hidden><span class="ctl"><label for="pract">Practice</label><select id="pract" aria-label="«Let's try» practice">
           <option value="off" title="Removed for now (Montse, 09/12). The intro ends on «Now it’s your turn» and goes to the game.">No</option>
           <option value="on" title="Saved version: after the intro, «Let's try» (lunge at big and small krill), then the game.">Yes («Let's try»)</option>
-        </select></span>
-      <span class="ctl"><label for="tilt">Tilt</label><select id="tilt" aria-label="Tilt">
+        </select></span></span>
+      <span hidden><span class="ctl"><label for="tilt">Tilt</label><select id="tilt" aria-label="Tilt">
           <option value="gentle" title="Provisional (Montse, 04/12: it flipped too easily): the whale tilts at most 25° up or down; reaching the maximum takes a 260 px drag from the first touch.">±25°</option>
           <option value="mb" title="90% MB (slide 5): the whale can turn up or down across a 180° forward range (±90°).">±90° (MB)</option>
+        </select></span></span>
+      <span class="ctl"><label for="oxy">With oxygen</label><select id="oxy" aria-label="With oxygen">
+          <option value="off" title="Montse 10/12: no oxygen and no depth, neither in the intro nor in the game.">No</option>
+          <option value="on" title="Saved version: intro screen about oxygen (drag the whale and watch oxygen and depth), and oxygen bar + depth marks in the game (oxygen drops faster the deeper you go and refills at the surface).">Yes</option>
         </select></span>
       <span class="ctl"><label for="swim">Swim cost</label><select id="swim" aria-label="Swim cost">
           <option value="off" title="Only lunges cost energy, as in the 90% MB table. Four big swarms fill the bar (win).">Off</option>
@@ -524,18 +528,19 @@ window.PZ = (() => {
     again: 'Play again'
   };
   // Idioma de la pantalla (variable «Idioma», Montse 09/12): ES por defecto; los avisos del panel siguen en español
-  const LANG = (() => { try { return localStorage.getItem(KEY + '-lang7') === 'es' ? 'es' : 'en'; } catch (e) { return 'en'; } })();   // web v7: en inglés por defecto
+  const LANG = 'en';   // Montse 10/12: sin variable de idioma, fijo en inglés
   const TX = LANG === 'en' ? TX_EN : TX_ES;
   const L = (es, en) => LANG === 'en' ? en : es;
   const LOC = LANG === 'en' ? 'en-GB' : 'es-ES'; document.documentElement.lang = LANG;
 
+  const O2ON = store.get('oxy', 'off') === 'on';   // Montse 10/12: variable «With oxygen» (por defecto No)
   const ORDER = [
     ['1', '1 · Attract'],
     ['2', '2 · Intro · 1 Memory'],
     ['2.2', '2 · Intro · 2 Abundant krill'],
     ['2.3', '2 · Intro · 3 Dense krill: lunge'],
-    ['2.5', '2 · Intro · 4 Now it’s your turn'],   // Montse 10/12: sin la pantalla del oxígeno
-    ['2b', '2 · Let’s try (practice)'],
+    ...(O2ON ? [['2.4', '2 · Intro · 4 Oxygen']] : []),
+    ['2.5', O2ON ? '2 · Intro · 5 Now it’s your turn' : '2 · Intro · 4 Now it’s your turn'],   // Montse 10/12: la pantalla del oxígeno solo con «With oxygen»
     ['3', '3 · Game'],
     ['4', '4 · Summary'],
     ['5', '5 · Closing message']   // Montse 10/12
@@ -570,8 +575,8 @@ window.PZ = (() => {
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
   let S = { screen: '1' };
   let SWIMV = store.get('swim', 'off'); if (!(SWIMV in SWIM)) SWIMV = 'off';
-  let PRACT = store.get('pract', 'off') === 'on';
-  let TILTV = store.get('tilt', 'gentle'); if (!(TILTV in TILT)) TILTV = 'gentle';
+  let PRACT = false;   // Montse 10/12: sin variable de práctica, fija en No
+  let TILTV = 'gentle';   // Montse 10/12: sin variable de inclinación, fija en ±25°
   let past = [], future = [], cur = null, paused = false, timers = [], current = {};
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const auto = (fn, ms) => later(() => { if (!paused) fn(); }, ms);
@@ -593,9 +598,9 @@ window.PZ = (() => {
 
   // ---------- oxígeno y profundidad (PROPUESTA ICARIA UX 09/12: 0–300 m, provisional)
   const DEPTH_MAX = 300;
-  const o2ui = () => { return { set() {} };   // Montse 10/12: sin oxígeno ni profundidad (no se pinta nada)
-    // Montse 10/12: quitado el oxígeno (intro y juego); queda solo la profundidad
-    const ob = mk('div'), of = mk('i');
+  const o2ui = () => { if (!O2ON) return { set() {} };   // Montse 10/12: sin oxígeno ni profundidad salvo con «With oxygen»
+    add(mk('div', 'abs o2-l', TX.o2.o2));
+    const ob = add(mk('div', 'abs o2')); const of = mk('i'); ob.appendChild(of);
     const dl = add(mk('div', 'abs dep-l', TX.o2.depth));
     const dr = add(mk('div', 'abs dep'));
     for (let m = 0; m <= DEPTH_MAX; m += 50) { const t = mk('div', 'dep-t', '<b></b>' + m + ' m'); t.style.top = (m / DEPTH_MAX * 636) + 'px'; dr.appendChild(t); }
@@ -794,7 +799,7 @@ window.PZ = (() => {
         lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 640, 410); let done = false;   // encima de la ballena (el texto ya se ha ido)
           const eat = () => { if (done) return; done = true; wh.classList.remove('st-touch'); hand.classList.remove('on'); hideTip(); kL.classList.remove('hi'); lunge(WX, userY ? WY : 360, 300, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
             lt(() => cap2.classList.remove('on'), 1300);
-            paused = false; auto(() => adv('2.5', step6), 2100 * SP); };   // Montse 10/12: sin oxígeno, de la embestida a «Ahora te toca a ti»
+            paused = false; auto(() => O2ON ? adv('2.4', step5) : adv('2.5', step6), 2100 * SP); };   // Montse 10/12: sin oxígeno, de la embestida a «Ahora te toca a ti»
           touch(wh, WX + 528, WY + 185, eat); later(eat, 4000); }, 5600 + 7400);
       }
       function step5() {
@@ -841,7 +846,7 @@ window.PZ = (() => {
       else { shiftWorld(); step6(); }
       return {};
     },
-    '2.2'() { return SCREENS['2'](2); }, '2.3'() { return SCREENS['2'](3); }, '2.5'() { return SCREENS['2'](5); },
+    '2.2'() { return SCREENS['2'](2); }, '2.3'() { return SCREENS['2'](3); }, '2.4'() { return SCREENS['2'](O2ON ? 4 : 5); }, '2.5'() { return SCREENS['2'](5); },
     // 2b · «Probemos» (Montse 09/12): práctica guiada con las barras del juego — embestir krill grande, krill pequeño, y oxígeno arrastrando; luego fundido y «Ahora te toca a ti»
     '2b'() {
       const PT = LANG === 'en' ? { title: 'Let’s try', drag: 'Drag the whale up and down: go up to breathe',
@@ -1065,6 +1070,7 @@ window.PZ = (() => {
 
     function lunge() {
       if (G.over || G.lunge >= 0 || G.noAir) return;
+      if (O2ON) G.o2 -= .04;   // embestir también gasta oxígeno (solo con «With oxygen»)
       G.lunge = 0; G.caught = null; G.lunges++; G.spent += P.COST; G.e -= P.COST; paint();
     }
     function feedback(msg) {
@@ -1116,7 +1122,13 @@ window.PZ = (() => {
         // cerca del techo o del fondo, la ballena se endereza poco a poco en lugar de chocar
         // oxígeno: baja más rápido cuanto más hondo; en la superficie se recupera (PROVISIONAL)
         const df = (G.y - TOP) / (BOT - TOP);
-        O2.set(1, df);   // Montse 10/12: sin oxígeno, solo la marca de profundidad
+        if (O2ON) {   // oxígeno (solo con «With oxygen»): baja más rápido cuanto más hondo; en la superficie se recupera (PROVISIONAL)
+          if (G.y < TOP + 45) { G.o2 = Math.min(1, G.o2 + .35 * dt); G.warned = false; } else G.o2 -= (.02 + .05 * df) * dt;
+          if (G.o2 < .25 && !G.warned && !G.noAir) { G.warned = true; feedback(TX.o2.o2low); }
+          if (G.o2 <= 0 && !G.noAir) { G.o2 = 0; G.noAir = true; feedback(TX.o2.o2out); }
+          if (G.noAir && G.o2 >= .4) { G.noAir = false; G.tgt = 0; }
+        }
+        O2.set(G.o2, df);
         let tg = G.noAir ? -MAXA : G.tgt;
         if (tg < 0 && G.y < TOP + EDGE) tg *= G.noAir ? Math.max(.15, (G.y - TOP) / EDGE) : Math.max(0, (G.y - TOP) / EDGE);
         if (tg > 0 && G.y > BOT - EDGE) tg *= Math.max(0, (BOT - G.y) / EDGE);
@@ -1238,12 +1250,13 @@ window.PZ = (() => {
     else if (e.key === ' ' && current.lunge) { e.preventDefault(); current.lunge(); }
     else if (e.key === 'w' || e.key === 'W') wrist();
   });
-  const langSel = document.getElementById('lang'); langSel.value = LANG; langSel.addEventListener('change', () => { store.set('lang7', langSel.value); location.reload(); });
+  const langSel = document.getElementById('lang'); langSel.value = LANG; langSel.addEventListener('change', () => { store.set('lang', langSel.value); location.reload(); });
   const practSel = document.getElementById('pract'); practSel.value = PRACT ? 'on' : 'off';
   const practOpt = () => { const o = [...jump.options].find(x => x.value === '2b'); if (o) o.hidden = !PRACT; };
   practSel.addEventListener('change', () => { PRACT = practSel.value === 'on'; store.set('pract', practSel.value); practOpt(); if (S.screen.startsWith('2')) { paused = false; S = { screen: '2' }; render(); } });
   const tiltSel = document.getElementById('tilt'); tiltSel.value = TILTV;
   tiltSel.addEventListener('change', () => { TILTV = tiltSel.value; store.set('tilt', TILTV); if (S.screen === '3') { paused = false; render(); } });
+  const oxySel = document.getElementById('oxy'); oxySel.value = O2ON ? 'on' : 'off'; oxySel.addEventListener('change', () => { store.set('oxy', oxySel.value); location.reload(); });
   const swimSel = document.getElementById('swim'); swimSel.value = SWIMV;
   swimSel.addEventListener('change', () => { SWIMV = swimSel.value; store.set('swim', SWIMV); if (S.screen === '3') { paused = false; render(); } });
   const jump = document.getElementById('jump');
@@ -1399,7 +1412,7 @@ window.PZ = (() => {
 <path class="ld" d="M720 560 L 780 450"/><text x="560" y="590">Rejilla del altavoz (detrás)</text>
 <text x="260" y="680" class="b">Esqueleto de ballena azul (isla)</text>
 <text x="1000" y="640">Estación siguiente →</text>`;
-  let ROOM = store.get('room', 'on'); if (ROOM !== 'on' && ROOM !== 'off') ROOM = 'on';
+  let ROOM = 'on';   // Montse 10/12: sin variable de sala, fija en Sí
   document.body.dataset.room = ROOM;
   const roomSel = document.getElementById('room'); roomSel.value = ROOM;
   roomSel.addEventListener('change', () => { ROOM = roomSel.value; store.set('room', ROOM); document.body.dataset.room = ROOM; fit(); });
