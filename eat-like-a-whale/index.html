@@ -386,7 +386,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
         </select></span>
       <span class="ctl"><label for="pract">Practice</label><select id="pract" aria-label="«Let's try» practice">
           <option value="off" title="Removed for now (Montse, 09/12). The intro ends on «Now it’s your turn» and goes to the game.">No</option>
-          <option value="on" title="Saved version: after the intro, «Let's try» (lunge at big and small krill, and oxygen by dragging), then the game.">Yes («Let's try»)</option>
+          <option value="on" title="Saved version: after the intro, «Let's try» (lunge at big and small krill), then the game.">Yes («Let's try»)</option>
         </select></span>
       <span class="ctl"><label for="tilt">Tilt</label><select id="tilt" aria-label="Tilt">
           <option value="gentle" title="Provisional (Montse, 04/12: it flipped too easily): the whale tilts at most 25° up or down; reaching the maximum takes a 260 px drag from the first touch.">±25°</option>
@@ -520,8 +520,7 @@ window.PZ = (() => {
     ['2', '2 · Intro · 1 Memory'],
     ['2.2', '2 · Intro · 2 Abundant krill'],
     ['2.3', '2 · Intro · 3 Dense krill: lunge'],
-    ['2.4', '2 · Intro · 4 Oxygen'],
-    ['2.5', '2 · Intro · 5 Now it’s your turn'],
+    ['2.5', '2 · Intro · 4 Now it’s your turn'],   // Montse 10/12: sin la pantalla del oxígeno
     ['2b', '2 · Let’s try (practice)'],
     ['3', '3 · Game'],
     ['4', '4 · Summary']
@@ -577,8 +576,8 @@ window.PZ = (() => {
   // ---------- oxígeno y profundidad (PROPUESTA ICARIA UX 09/12: 0–300 m, provisional)
   const DEPTH_MAX = 300;
   const o2ui = () => {
-    add(mk('div', 'abs o2-l', TX.o2.o2));
-    const ob = add(mk('div', 'abs o2')); const of = mk('i'); ob.appendChild(of);
+    // Montse 10/12: quitado el oxígeno (intro y juego); queda solo la profundidad
+    const ob = mk('div'), of = mk('i');
     const dl = add(mk('div', 'abs dep-l', TX.o2.depth));
     const dr = add(mk('div', 'abs dep'));
     for (let m = 0; m <= DEPTH_MAX; m += 50) { const t = mk('div', 'dep-t', '<b></b>' + m + ' m'); t.style.top = (m / DEPTH_MAX * 636) + 'px'; dr.appendChild(t); }
@@ -776,7 +775,7 @@ window.PZ = (() => {
         lt(() => { tell(HT.h4); showTip(TX.tips.lunge, 640, 410); let done = false;   // encima de la ballena (el texto ya se ha ido)
           const eat = () => { if (done) return; done = true; wh.classList.remove('st-touch'); hand.classList.remove('on'); hideTip(); kL.classList.remove('hi'); lunge(WX, userY ? WY : 360, 300, () => {}); lt(() => say(''), 900); lt(() => kL.classList.add('eaten'), 320);
             lt(() => cap2.classList.remove('on'), 1300);
-            paused = false; auto(() => adv('2.4', step5), 2100 * SP); };
+            paused = false; auto(() => adv('2.5', step6), 2100 * SP); };   // Montse 10/12: sin oxígeno, de la embestida a «Ahora te toca a ti»
           touch(wh, WX + 528, WY + 185, eat); later(eat, 4000); }, 5600 + 7400);
       }
       function step5() {
@@ -823,7 +822,7 @@ window.PZ = (() => {
       else { shiftWorld(); step6(); }
       return {};
     },
-    '2.2'() { return SCREENS['2'](2); }, '2.3'() { return SCREENS['2'](3); }, '2.4'() { return SCREENS['2'](4); }, '2.5'() { return SCREENS['2'](5); },
+    '2.2'() { return SCREENS['2'](2); }, '2.3'() { return SCREENS['2'](3); }, '2.5'() { return SCREENS['2'](5); },
     // 2b · «Probemos» (Montse 09/12): práctica guiada con las barras del juego — embestir krill grande, krill pequeño, y oxígeno arrastrando; luego fundido y «Ahora te toca a ti»
     '2b'() {
       const PT = LANG === 'en' ? { title: 'Let’s try', drag: 'Drag the whale up and down: go up to breathe',
@@ -877,7 +876,7 @@ window.PZ = (() => {
       later(() => { tell('<b>Toca la ballena</b> para embestir al krill grande.'); showTip(TX.tips.lunge, 260, 720); touch(() => { lunge(420, kB, P.GAIN.L, PT.big); later(stepB, 4800); }); }, 4200);
       function stepB() {
         hideInfo(); tell('Ahora un krill pequeño.'); kS.classList.add('on');
-        later(() => { tell('<b>Toca la ballena</b> para embestir al krill pequeño.'); showTip(TX.tips.lunge, 260, 720); touch(() => { lunge(260, kS, P.GAIN.S, PT.small); later(stepC, 4800); }); }, 1400);
+        later(() => { tell('<b>Toca la ballena</b> para embestir al krill pequeño.'); showTip(TX.tips.lunge, 260, 720); touch(() => { lunge(260, kS, P.GAIN.S, PT.small); later(() => { hideInfo(); shade.classList.add('on'); later(() => big.classList.add('on'), 1000); auto(() => go('3'), 3400); }, 4800); /* Montse 10/12: sin el paso del oxígeno */ }); }, 1400);
       }
       // 3 · oxígeno: arrastrar arriba y abajo hasta quedarse sin oxígeno o acabar el tiempo (20 s, provisional)
       function stepC() {
@@ -1034,7 +1033,6 @@ window.PZ = (() => {
 
     function lunge() {
       if (G.over || G.lunge >= 0 || G.noAir) return;
-      G.o2 -= .04;   // embestir también gasta oxígeno (provisional)
       G.lunge = 0; G.caught = null; G.lunges++; G.spent += P.COST; G.e -= P.COST; paint();
     }
     function feedback(msg) {
@@ -1086,11 +1084,7 @@ window.PZ = (() => {
         // cerca del techo o del fondo, la ballena se endereza poco a poco en lugar de chocar
         // oxígeno: baja más rápido cuanto más hondo; en la superficie se recupera (PROVISIONAL)
         const df = (G.y - TOP) / (BOT - TOP);
-        if (G.y < TOP + 45) { G.o2 = Math.min(1, G.o2 + .35 * dt); G.warned = false; } else G.o2 -= (.02 + .05 * df) * dt;
-        if (G.o2 < .25 && !G.warned && !G.noAir) { G.warned = true; feedback(TX.o2.o2low); }
-        if (G.o2 <= 0 && !G.noAir) { G.o2 = 0; G.noAir = true; feedback(TX.o2.o2out); }
-        if (G.noAir && G.o2 >= .4) { G.noAir = false; G.tgt = 0; }
-        O2.set(G.o2, df);
+        O2.set(1, df);   // Montse 10/12: sin oxígeno, solo la marca de profundidad
         let tg = G.noAir ? -MAXA : G.tgt;
         if (tg < 0 && G.y < TOP + EDGE) tg *= G.noAir ? Math.max(.15, (G.y - TOP) / EDGE) : Math.max(0, (G.y - TOP) / EDGE);
         if (tg > 0 && G.y > BOT - EDGE) tg *= Math.max(0, (BOT - G.y) / EDGE);
@@ -1172,7 +1166,7 @@ window.PZ = (() => {
     current.cleanup = () => cancelAnimationFrame(raf);
     // Montse 09/12: en la segunda vuelta («Jugar otra vez») sin los pasos explicativos (objetivo y barra de energía): el juego empieza ya
     if (S.replay) { gsStep = 2; gs.remove(); G.ready = true; G.last = performance.now(); }
-    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la dcha.; Restart: pestaña en el borde izq., como en las demás piezas): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). <b>Oxígeno</b> (izq.): baja más rápido cuanto más hondo y se recupera en la superficie; a 0 la ballena sube sola y no embiste hasta el 40 %. Profundidad (dcha.) 0–300 m. El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
+    return { live: true, hint: "<b>Info</b> (botón «i» abajo a la dcha.; Restart: pestaña en el borde izq., como en las demás piezas): para el juego y muestra cómo se juega y la leyenda. <b>Al empezar</b>: «Empiezas con esta energía» señalando la barra y el objetivo; toca para empezar (o sola a los 6 s). Sin oxígeno (Montse 10/12). Profundidad (dcha.) 0–300 m. El krill denso está más hondo. Todo PROVISIONAL (propuesta ICARIA UX, 09/12). " + '<b>Arrastra</b> en cualquier sitio para dirigir (el primer toque es el ancla; al soltar mantiene el rumbo). <b>Toca</b> o pulsa <b>Espacio</b> para embestir. Termina con la barra llena o vacía, o a los 80 s (oculto). Número y reparto de enjambres, velocidades y puntos: provisionales. <b>Nota:</b> el gasto al nadar está apagado porque, con los valores del MB, cualquier gasto hace imposible ganar (ver ⚠ en la barra).' };
   }
 
   // ---------- navegación
