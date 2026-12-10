@@ -339,7 +339,7 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 
 /* ===== Montse 09/12 · HUD con el diseño del Figma «11 · Partida» (6032:1429) ===== */
 /* texto «Energía» dentro de la barra (Figma 6033:1489: Roboto Medium 30, blanco, centrado en x 778) */
-.ebar-t { left: 714px; top: 42px; width: 500px; line-height: 38px; text-align: left; white-space: nowrap;   /* Montse 10/12: «Energy reserve», alineado a la izq. dentro de la barra */ font-weight: 500; font-size: 30px; color: #fff; z-index: 4; pointer-events: none; text-shadow: 0 0 6px rgba(160,60,40,.45); }
+.ebar-t { left: 714px; top: 42px; width: 500px; line-height: 38px; text-align: left; white-space: nowrap;   /* Montse 10/12: «Energy reserve», alineado a la izq. dentro de la barra */ font-weight: 500; font-size: 30px; color: #111; z-index: 4; pointer-events: none;   /* Montse 10/12: en negro */ }
 .ebar-l { display: none; }   /* el diseño no lleva rótulo encima de la barra */
 .ebar { left: 690px; top: 40px; width: 554px; height: 47px; border-radius: 25.2px; overflow: visible; }
 .ebar i { border-radius: 25.2px; background-size: 554px 100%; }
@@ -363,6 +363,8 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
 .pz-veil { position: absolute; inset: 0; z-index: 9999; display: none; cursor: pointer; }
 .pz-veil.on { display: block; }
 .pz-veil span { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); padding: 10px 26px; border-radius: 999px; background: rgba(17,17,17,.82); color: #fff; font: 600 28px/1.2 Roboto, sans-serif; letter-spacing: .04em; }
+.su5 { display: flex; align-items: center; justify-content: center; text-align: center; font: 600 64px/1.3 Roboto, var(--ui); color: #111; padding-bottom: 120px; opacity: 0; animation: su5in .8s ease .2s forwards; } @keyframes su5in { to { opacity: 1 } }
+.su5.out { animation: none; opacity: 0; transition: opacity .6s; } .su5b { animation: none; transition: opacity .7s; } .su5b.on { opacity: 1; } .su5-btn { animation: su5in .6s ease forwards; opacity: 0; }
 </style>
 
 <div class="app">
@@ -465,6 +467,8 @@ window.PZ = (() => {
   // ===== Tiempos (ms) =====
   const T = {
     limit: 80000,       // MB s.5: límite interno de la partida; Montse 09/12: probada una cuenta atrás visible y quitada el mismo día (oculta, sin borrar)
+    summary: 8000,      // Montse 10/12: el resumen se queda 8 s y pasa al mensaje final (provisional)
+    closing: 12000,     // Montse 10/12: mensaje final (5 s el primer texto, luego el segundo ~6 s) y vuelve al reposo (provisional)
     results: 80000,     // MB s.4: el resumen vuelve a Idle a los 80 s sin tocar
     end: 1300,          // provisional: pausa entre el final de la partida y el resumen
     fb: 1700,           // provisional: lo que dura el aviso de cada embestida
@@ -533,7 +537,8 @@ window.PZ = (() => {
     ['2.5', '2 · Intro · 4 Now it’s your turn'],   // Montse 10/12: sin la pantalla del oxígeno
     ['2b', '2 · Let’s try (practice)'],
     ['3', '3 · Game'],
-    ['4', '4 · Summary']
+    ['4', '4 · Summary'],
+    ['5', '5 · Closing message']   // Montse 10/12
   ];
   const JUMP_EXTRA = [['4a', '4 · Summary · low example'], ['4b', '4 · Summary · win example']];
   const SAMPLE = {
@@ -918,6 +923,20 @@ window.PZ = (() => {
     // 3 · Gameplay
     '3'() { return game(); },
     // 4 · Feeding summary — copiado de la captura del taller (diap. 18), con los valores de la partida
+    '5'() {   // Montse 10/12: mensaje final tras el resumen
+      seabed(); fish();
+      const m = add(mk('div', 'abs su5', L('Tus decisiones al alimentarte han hecho crecer la reserva de energía de la ballena para seguir nadando y alimentándose.', 'Your feeding choices built up the whale’s energy reserve to keep swimming and feeding.')));
+      size(at(m, 360, 0), 1200, 1080);
+      // Montse 10/12: el primer texto se quita y luego sale el segundo
+      const m2 = add(mk('div', 'abs su5 su5b', L('La ballena necesita más energía, así que elige enjambres de krill más densos en tu próximo intento.', 'The whale needs more energy, so choose denser krill swarms on your next try.')));
+      size(at(m2, 360, 0), 1200, 1080);
+      later(() => m.classList.add('out'), 5000);
+      later(() => m2.classList.add('on'), 5800);
+      // Montse 10/12: con el segundo texto sale «Play again» (mismo botón que tenía el resumen)
+      later(() => { const bb = button(TX.again, 790, 700, 340, () => { S.res = null; S.replay = true; go('2'); }); bb.style.height = '124px'; bb.style.borderRadius = '62px'; bb.style.fontSize = '34px'; bb.style.fontFamily = 'Roboto, var(--ui)'; bb.style.fontWeight = '500'; bb.classList.remove('glow'); bb.classList.add('su2-again', 'su5-btn'); }, 6300);
+      auto(toIdle, 6300 + T.results);
+      return { hint: 'Mensaje final (textos de Montse, 10/12): el primero 5 s, se quita y sale el segundo con «' + TX.again + '». <b>Toca «' + TX.again + '»</b> para volver a jugar (sin los pasos explicativos); si nadie toca, vuelve al reposo a los ' + T.results / 1000 + ' s. Tiempos provisionales.' };
+    },
     '4'() {
       const R = S.res || Object.assign({ sample: true }, SAMPLE.low);
       seabed(); fish();
@@ -942,11 +961,11 @@ window.PZ = (() => {
       bar(995, 640, 256, 7, R.gained / KRILL_MAX, '#f34323,#ffd089');
       // Montse 09/12: las barras de gastada y obtenida, proporcionales al máximo que se podría haber conseguido (todo el krill de la partida), con el fondo gris como la de arriba
       const high = R.final > P.START + 1e-6;
-      { const bb = button(TX.again, 768, 752, 340, () => { S.res = null; S.replay = true; go('2'); /* Montse 09/12: vuelve a la intro, con «Saltar tutorial» */ }); bb.style.height = '124px'; bb.style.borderRadius = '62px'; bb.style.fontSize = '34px'; bb.style.fontFamily = 'Roboto, var(--ui)'; bb.style.fontWeight = '500'; bb.classList.remove('glow'); bb.classList.add('su2-again'); }   // Figma 6022:256: sin flecha ni brillo
-      auto(toIdle, T.results);
+      // Montse 10/12: sin «Play again»; a los 8 s (o al tocar) pasa a la pantalla del mensaje final
+      auto(() => go('5'), T.summary);
       const why = { full: 'barra llena (victoria)', empty: 'barra vacía (derrota)', time: 'se acabaron los 80 s', skip: 'terminada con Siguiente →' }[R.reason] || '';
-      return { hint: (!R.sample ? 'Resultado de tu partida: ' + why + ', ' + R.lunges + (R.lunges === 1 ? ' embestida. ' : ' embestidas. ') : 'Valores de ejemplo. ') +
-        '<b>Toca «' + TX.again + '»</b> para volver a jugar; si nadie toca, vuelve al reposo a los ' + T.results / 1000 + ' s. ' +
+      return { tap: () => go('5'), hint: (!R.sample ? 'Resultado de tu partida: ' + why + ', ' + R.lunges + (R.lunges === 1 ? ' embestida. ' : ' embestidas. ') : 'Valores de ejemplo. ') +
+        '<b>Toca la pantalla</b> (o espera ' + T.summary / 1000 + ' s) para pasar al mensaje final. ' +
         'Diseño del resumen de Montse (Figma 6022:256): sin frase final. Barras sobre el máximo (18 puntos). Puntos con un decimal; calorías = puntos × 91.400; restante = 6 + obtenida − gastada (tope 18).' };
     }
   };
