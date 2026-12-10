@@ -415,13 +415,13 @@ canvas.game { position: absolute; inset: 0; width: 1920px; height: 1080px; displ
     <main class="viewport" id="viewport">
       <div class="rig" id="rig"><div class="ctx3" id="ctx3"><div class="cam3" id="cam3"></div><div class="c3help">Arrastra para girar · rueda para acercar · suelo en cuadros de 1 m</div><div class="c3ui" id="c3ui"></div></div><div class="room" id="room-plan"><span class="mcap">Plano de sala · EXD-426210</span><img src="img/room-plan.png" alt=""><svg id="roomsvg" viewBox="0 0 1200 947" aria-hidden="true"></svg></div><div class="device" id="device"></div><div class="stage" id="stage" role="region" aria-label="Pantalla del interactivo"></div></div>
     </main>
-    <aside class="cpanel" id="cpanel" aria-label="Comentarios del cliente, MB 60 %" hidden>
+    <aside class="cpanel" id="cpanel" aria-label="Client comments, MB 60%" hidden>
       <div class="cp-ph">
-        <div class="cp-top"><strong>Comentarios del cliente · MB 60 %</strong><button class="cp-x" id="cclose" type="button">✕ Cerrar</button></div>
-        <p class="cp-src">ilmi · Report for Media Briefs WR1 (60% Design), Batch 3.2, REV.00 (05/11/2026): 12 comentarios sobre WR1-302-IA01 (#8 general, #96–#106). Respuesta de ICARIA tal cual el informe; en #99 y #103, también la actualización del taller «WR1 60% OCS Comments» (10/12/2026). Traducción y enlaces a pantallas: UX de ICARIA (lectura nuestra).</p>
+        <div class="cp-top"><strong>Client comments · MB 60%</strong><button class="cp-x" id="cclose" type="button">✕ Close</button></div>
+        <p class="cp-src">ilmi · Report for Media Briefs WR1 (60% Design), Batch 3.2, REV.00 (05/11/2026): 12 comments on WR1-302-IA01 (#8 general, #96–#106). ICARIA reply as in the report; for #99 and #103, also the update from the «WR1 60% OCS Comments» workshop (10/12/2026). Links to screens: ICARIA UX (our reading).</p>
         <div class="cp-segs">
-          <div class="cp-seg" role="group" aria-label="Qué comentarios"><button id="fScreen" type="button" aria-pressed="true">Esta pantalla (0)</button><button id="fAll" type="button" aria-pressed="false">Todos (12)</button></div>
-          <div class="cp-seg" role="group" aria-label="Idioma"><button id="lBoth" type="button" aria-pressed="true">EN + ES</button><button id="lEn" type="button" aria-pressed="false">EN</button><button id="lEs" type="button" aria-pressed="false">ES</button></div>
+          <div class="cp-seg" role="group" aria-label="Which comments"><button id="fScreen" type="button" aria-pressed="true">Esta pantalla (0)</button><button id="fAll" type="button" aria-pressed="false">Todos (12)</button></div>
+          <div class="cp-seg" role="group" aria-label="Language" style="display:none"><button id="lBoth" type="button" aria-pressed="true">EN + ES</button><button id="lEn" type="button" aria-pressed="false">EN</button><button id="lEs" type="button" aria-pressed="false">ES</button></div>
         </div>
       </div>
       <div class="cp-list" id="clist"></div>
@@ -1339,35 +1339,35 @@ window.PZ = (() => {
   const cpanel = $('cpanel'), ctog = $('ctog'), cbadge = $('cbadge'), clist = $('clist'), fScreen = $('fScreen'), fAll = $('fAll');
   const LB = { both: $('lBoth'), en: $('lEn'), es: $('lEs') };
   const narrowV = () => matchMedia('(max-width: 760px)').matches;
-  let cOpen = !narrowV(), cFilter = 'screen', cLang = 'es';
-  { const v = store.get('cpanel', ''), l = store.get('clang', ''), f = store.get('cfilter', ''); if (v && !narrowV()) cOpen = v === 'open'; if (LB[l]) cLang = l; if (f === 'all' || f === 'screen') cFilter = f; }
+  let cOpen = !narrowV(), cFilter = 'screen', cLang = 'en';
+  { const v = store.get('cpanel', ''), l = store.get('clang', ''), f = store.get('cfilter', ''); if (v && !narrowV()) cOpen = v === 'open'; /* Montse 10/12: solo en inglés */ if (f === 'all' || f === 'screen') cFilter = f; }
   const SCR_L = Object.fromEntries(ORDER);
-  const CODE = { B: 'Código B · Naranja', C: 'Código C · Rojo' }, CODE_T = { B: 'B: aprobado con comentarios', C: 'C: objeción, revisar y volver a entregar' };
+  const CODE = { B: 'Code B · Orange', C: 'Code C · Red' }, CODE_T = { B: 'B: approved with comments', C: 'C: objection, revise and resubmit' };
   const escH = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   function cpara(en, es) { const o = [];
     if (cLang !== 'es') o.push('<p lang="en">' + (cLang === 'both' ? '<span class="lg">EN</span>' : '') + escH(en) + '</p>');
     if (cLang !== 'en') o.push('<p lang="es"' + (cLang === 'both' ? ' class="es"' : '') + '>' + (cLang === 'both' ? '<span class="lg">ES</span>' : '') + escH(es) + '</p>');
     return o.join(''); }
-  const cchips = c => c.tags.map(t => t === 'general' ? '<span>Toda la pieza</span>' : '<button type="button" data-go="' + t + '">' + escH(SCR_L[t] || t) + '</button>').join('');
-  const cpg = c => !c.pg ? '' : c.pg === 'General' ? 'General' : 'MB pág. ' + escH(c.pg);
+  const cchips = c => c.tags.map(t => t === 'general' ? '<span>Whole piece</span>' : '<button type="button" data-go="' + t + '">' + escH(SCR_L[t] || t) + '</button>').join('');
+  const cpg = c => !c.pg ? '' : c.pg === 'General' ? 'General' : 'MB p. ' + escH(c.pg);
   function cbody(c) {
     return '<div class="cp-h"><span class="cp-num">#' + c.n + '</span><span class="cp-pill ' + c.code + '" title="' + CODE_T[c.code] + '">' + CODE[c.code] + '</span><span class="cp-pg">' + cpg(c) + '</span></div>' +
-      '<div class="cp-blk"><h4>Comentario del cliente</h4>' + cpara(c.en, c.es) + '</div>' +
-      '<div class="cp-blk cp-resp"><h4>Respuesta de ICARIA</h4>' + cpara(c.ren, c.res) + '</div>' +
-      (c.upd ? '<div class="cp-blk cp-upd"><h4>Actualización del taller · 10/12/2026</h4>' + cpara(c.upd, c.ups) + '</div>' : '') +
-      '<div class="cp-chips">Pantallas:' + cchips(c) + '</div>'; }
+      '<div class="cp-blk"><h4>Client comment</h4>' + cpara(c.en, c.es) + '</div>' +
+      '<div class="cp-blk cp-resp"><h4>ICARIA reply</h4>' + cpara(c.ren, c.res) + '</div>' +
+      (c.upd ? '<div class="cp-blk cp-upd"><h4>Workshop update · 10/12/2026</h4>' + cpara(c.upd, c.ups) + '</div>' : '') +
+      '<div class="cp-chips">Screens:' + cchips(c) + '</div>'; }
   function renderComments() {
     const id = S.screen.split('.')[0], hits = COMMENTS.filter(c => c.tags.includes(id));
-    cbadge.textContent = hits.length; fScreen.textContent = 'Esta pantalla (' + hits.length + ')'; fAll.textContent = 'Todos (' + COMMENTS.length + ')';
+    cbadge.textContent = hits.length; fScreen.textContent = 'This screen (' + hits.length + ')'; fAll.textContent = 'All (' + COMMENTS.length + ')';
     fScreen.setAttribute('aria-pressed', String(cFilter === 'screen')); fAll.setAttribute('aria-pressed', String(cFilter === 'all'));
     Object.entries(LB).forEach(([k, b]) => b.setAttribute('aria-pressed', String(cLang === k)));
     cpanel.hidden = !cOpen; ctog.setAttribute('aria-pressed', String(cOpen));
     if (!cOpen) return;
     const list = cFilter === 'all' ? COMMENTS : hits, gen = COMMENTS.filter(c => c.tags.includes('general')).length;
     let h = '';
-    if (!list.length) h += '<p class="cp-empty">Ningún comentario del cliente apunta a esta pantalla. ' + gen + ' comentario general vale para toda la pieza: ver «Todos».</p>';
+    if (!list.length) h += '<p class="cp-empty">No client comment points to this screen. ' + gen + ' general comment applies to the whole piece: see «All».</p>';
     list.forEach(c => { h += '<article class="cp-cm' + (cFilter === 'all' && c.tags.includes(id) ? ' hit' : '') + '">' + cbody(c) + '</article>'; });
-    if (cFilter === 'screen' && list.length) h += '<p class="cp-empty">+ ' + gen + ' comentario general sobre toda la pieza en «Todos».</p>';
+    if (cFilter === 'screen' && list.length) h += '<p class="cp-empty">+ ' + gen + ' general comment on the whole piece in «All».</p>';
     clist.innerHTML = h;
     requestAnimationFrame(fit);
   }
