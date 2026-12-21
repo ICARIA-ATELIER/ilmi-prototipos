@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Life Draft Land</title>
+<meta name="claude:search" content="Prototipo editable del mural Dynamic Life Draft Land con sus cuatro áreas: Gravel Plains, Mountains, Wadis y Desert. Se arrastran los animales y plantas sobre el fondo fijo y las flechas de la cadena trófica los siguen. Las flechas se pueden invertir, recolorear, borrar y crear; se pueden añadir o desactivar especies, cambiar sus imágenes y el fondo, y guardar versiones con nombre. Un botón muestra las guías de las áreas y un filtro muestra solo productores, consumidores primarios, secundarios, terciarios o carroñeros. Editor de red trófica, food web editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: banco de trabajo oscuro y neutro para que el mural color arena sea lo único cálido.
+   Lienzo a la izquierda (zoom y arrastre), panel de inspección y lista de especies a la derecha. */
+:root{
+  --bench:#16181b; --panel:#1e2125; --raise:#282c31; --line:#363b42;
+  --ink:#e8e6e1; --mute:#9aa0a8; --accent:#4fb3a5; --accent-ink:#0c1f1c; --warn:#e0a24a; --danger:#e2705f;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bench);color:var(--ink);font:14px/1.4 var(--body);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:5px 10px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--mute)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--danger)}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.btn.sm{padding:2px 7px;font-size:12px}
+.btn.primary.on{background:var(--raise);color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.01em}
+header h1 span{color:var(--mute);font-weight:400}
+.tabs{display:flex;gap:2px;background:var(--bench);border-radius:7px;padding:2px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-radius:5px;padding:4px 10px;color:var(--mute)}
+.tabs button.on{background:var(--raise);color:var(--ink)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+#saveState{font-size:12px;color:var(--mute);min-width:9ch}
+</style>
+<header>
+  <h1>Dynamic Life Draft Land <span>· prototipo editable</span></h1>
+  <div class="tabs" id="areaTabs" role="tablist" aria-label="Área del mural"></div>
+  <div class="tools">
+    <span id="saveState"></span>
+    <button class="btn" id="btnUndo" title="Deshacer (Ctrl+Z)">Deshacer</button>
+    <button class="btn" id="btnRedo" title="Rehacer (Ctrl+Mayús+Z)">Rehacer</button>
+    <button class="btn on" id="btnArrows" aria-pressed="true">Flechas</button>
+    <button class="btn" id="btnLabels" aria-pressed="false">Nombres</button>
+    <button class="btn on" id="btnGuides" aria-pressed="true" title="Líneas y rótulos de las áreas (grupo REF Areas del PSD)">Guías</button>
+    <button class="btn primary" id="btnNewArrow">Nueva flecha</button>
+    <button class="btn" id="btnNewAnimal">Añadir animal</button>
+    <button class="btn" id="btnBg">Fondo</button>
+    <button class="btn" id="btnVersions">Versiones</button>
+    <button class="btn" id="btnPng" hidden>Guardar imagen</button>
+    <button class="btn danger" id="btnReset" title="Vuelve al estado del PSD">Restablecer</button>
+  </div>
+</header>
+
+<style>
+#catBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+#catBar .lead{font-size:12px;color:var(--mute);margin-right:4px}
+.cat{display:inline-flex;gap:6px;align-items:center;background:none;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute);font-size:13px}
+.cat:hover{border-color:var(--mute)}
+.cat.on{background:var(--raise);color:var(--ink);border-color:var(--accent)}
+.cat small{font-variant-numeric:tabular-nums;color:var(--mute)}
+</style>
+<nav id="catBar" aria-label="Filtro por categoría de la cadena trófica"></nav>
+
+<style>
+main{flex:1;min-height:0;display:flex}
+#stageWrap{flex:1;min-width:0;position:relative;background:var(--bench)}
+#stage{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+#stage.panning{cursor:grabbing}
+#stage.pick{cursor:crosshair}
+#stage image.an{cursor:move}
+#stage.pick image.an{cursor:crosshair}
+#stage .arrow{cursor:pointer}
+#stage .handle{cursor:move;fill:#fff;stroke:var(--accent)}
+#stage text{font-family:var(--body);pointer-events:none}
+.zoom{position:absolute;left:16px;bottom:16px;display:flex;gap:4px}
+.hint{position:absolute;left:16px;top:12px;right:16px;pointer-events:none;display:flex}
+.hint span{background:var(--accent);color:var(--accent-ink);font-weight:500;border-radius:6px;padding:5px 10px}
+#toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:6px 12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%}
+#toast.show{opacity:1}
+aside{width:340px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+@media (max-width:820px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);height:46%}}
+</style>
+<main>
+  <div id="stageWrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" aria-label="Mural">
+      <image id="bg" href="bg.png" x="0" y="0" width="2000" height="347" preserveAspectRatio="none"/>
+      <g id="gGuides" pointer-events="none"></g>
+      <g id="gAnimals"></g>
+      <g id="gArrows"></g>
+      <g id="gLabels"></g>
+      <g id="gOverlay"></g>
+    </svg>
+    <div class="hint" id="hint" hidden><span id="hintText"></span></div>
+    <div class="zoom">
+      <button class="btn" id="zOut" aria-label="Alejar">−</button>
+      <button class="btn" id="zIn" aria-label="Acercar">+</button>
+      <button class="btn" id="zFit">Ver todo</button>
+    </div>
+    <div id="toast" role="status"></div>
+  </div>
+
+<style>
+#inspector{padding:14px 16px;border-bottom:1px solid var(--line);max-height:58%;overflow:auto}
+#inspector h2,.listHead h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:500}
+.empty{color:var(--mute);margin:0}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.who img{width:52px;height:52px;object-fit:contain;background:#f6dccb;border-radius:6px;flex:none}
+.cn{font-weight:600}.sn{font-style:italic;color:var(--mute)}
+.chip{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 7px;color:var(--mute);margin-right:4px}
+.field{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;margin:7px 0}
+.field label{color:var(--mute);font-size:12px}
+.field input[type=text],.field select,.field input[type=file]{width:100%;min-width:0;background:var(--bench);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
+.field input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.swatches{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+input[type=color]{width:30px;height:24px;padding:0;border:1px solid var(--line);background:none;border-radius:4px}
+.links{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.links li{display:flex;align-items:center;gap:6px}
+.links .go{flex:1;min-width:0;text-align:left;background:none;border:0;padding:3px 4px;border-radius:4px;display:flex;gap:6px;align-items:center}
+.links .go:hover{background:var(--raise)}
+.links .go span:last-child{overflow-wrap:anywhere}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.dir{font-family:var(--mono);color:var(--mute);flex:none}
+.x{background:none;border:0;color:var(--mute);padding:2px 6px;border-radius:4px}.x:hover{color:var(--danger);background:var(--raise)}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{display:flex;gap:8px;align-items:center;cursor:pointer}.opt input{accent-color:var(--accent)}
+.vers{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vers li{display:flex;gap:6px;align-items:center;background:var(--bench);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.vt{flex:1;min-width:0;display:flex;flex-direction:column}.vt strong{font-weight:600;overflow-wrap:anywhere}.vt span{font-size:12px;color:var(--mute)}
+</style>
+  <aside>
+    <section id="inspector" aria-live="polite"></section>
+
+<style>
+.listHead{padding:12px 16px 8px;display:flex;flex-direction:column;gap:6px}
+.listHead h2{margin:0}
+#search{width:100%;background:var(--bench);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+#list{flex:1;overflow:auto;padding:0 8px 16px}
+#list h3{font-size:12px;font-weight:600;margin:12px 8px 4px;display:flex;justify-content:space-between;color:var(--ink)}
+#list h3 small{color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}
+.sp{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:5px}
+.sp:hover{background:var(--raise)}
+.sp.sel{background:var(--raise);box-shadow:inset 2px 0 0 var(--accent)}
+.sp.off .pick{opacity:.45}
+.sp input{accent-color:var(--accent);flex:none}
+.sp .pick{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;display:flex;gap:8px;align-items:center}
+.sp img{width:26px;height:26px;object-fit:contain;flex:none}
+.sp .t{min-width:0;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.sp .t i{display:block;color:var(--mute);font-size:12px}
+</style>
+    <div class="listHead">
+      <h2>Especies del mural</h2>
+      <input id="search" type="search" placeholder="Buscar por nombre común o científico" aria-label="Buscar especie">
+    </div>
+    <div id="list"></div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
