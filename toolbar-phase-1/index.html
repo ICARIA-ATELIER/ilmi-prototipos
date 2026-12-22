@@ -378,9 +378,9 @@ body[data-view="screen"] .screen { border-radius: 10px; }
 .hexStroke{fill:none;stroke:var(--acc);stroke-width:20}
 .hexG{transform:translateX(-30px);transition:transform .5s cubic-bezier(.3,1.4,.5,1) .05s}
 .card.on .hexG{transform:none}
-.cName{position:absolute;left:622px;top:266px;margin:0;font-size:42.38px;font-weight:700;line-height:45px;color:var(--acc);white-space:nowrap}
+.cName{position:absolute;left:622px;top:266px;margin:0;font-size:42.38px;font-weight:700;line-height:45px;color:var(--acc);white-space:nowrap;text-wrap:balance}
 .cSci{position:absolute;left:622px;top:314px;margin:0;font-size:36.2px;font-weight:600;line-height:39px;color:var(--acc);white-space:nowrap}
-.card .desc{position:absolute;left:622px;top:370.5px;width:351px;margin:0;font-size:28.26px;font-weight:600;line-height:33px;color:#fff}
+.card .desc{position:absolute;left:622px;top:370.5px;width:351px;margin:0;font-size:28.26px;font-weight:600;line-height:33px;color:#fff;text-wrap:pretty}
 .cFlag{position:absolute;left:622px;top:146px;display:block;padding:8px 18px 9px;border-radius:10px;background:#C62828;color:#fff;font-size:22px;font-weight:600;line-height:26px;white-space:nowrap} .cFlag b{display:block;font-weight:700}
 /* cerrar la ficha: misma píldora que «Press the shutter», justo debajo de la ficha y con flecha hacia el botón físico (23/11) */
 .cardHint{position:absolute;left:732px;top:568px;transform:none;display:flex;align-items:center;gap:16px;background:var(--b950);color:var(--a50);font-size:28.26px;font-weight:700;line-height:55px;padding:18px 30px 16px 44px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -936,6 +936,20 @@ function roundPoly(P,r){let d='';const n=P.length;for(let i=0;i<n;i++){const q=P
   return d+'Z'}
 {const x=191,y=202,w=415,h=360;$('hexP').setAttribute('d',roundPoly([[x,y+h/2],[x+w/4,y],[x+w*3/4,y],[x+w,y+h/2],[x+w*3/4,y+h],[x+w/4,y+h]],26));}
 {const x=399,y=233,w=668,h=318,c=583.26;$('panelP').setAttribute('d',roundPoly([[x,y],[x+c,y],[x+w,y+h/2],[x+c,y+h],[x,y+h]],16));}
+const AD={H:336,Y:214,PL:40,PR:44,PV:34,GAP:14,WMIN:360,WMAX:560,STEP:10,TIP:89.5};
+function adaptCard(){const cd=$('card'),tt=$('cTtl'),sc=$('cSci'),ds=$('cDesc');cd.classList.remove('wide','one');
+  const nl=el=>{const r=document.createRange();r.selectNodeContents(el);return new Set([...r.getClientRects()].filter(q=>q.width).map(q=>Math.round(q.top))).size};
+  sc.style.fontSize='';tt.style.fontSize='';tt.style.whiteSpace='nowrap';tt.style.width='';const nW=tt.offsetWidth,sW=sc.offsetWidth;tt.style.whiteSpace='normal';
+  const at=W=>{tt.style.width=W+'px';ds.style.width=W+'px';const n=nW<=W?1:nl(tt),d=nl(ds);return {W,n,d,h:n*45+39+AD.GAP+d*33}};
+  let m=null;for(const maxN of [1,2]){for(let W=AD.WMIN;W<=AD.WMAX;W+=AD.STEP){const t=at(W);if(t.n<=maxN&&t.d<=4&&sW<=W&&t.h<=AD.H-2*AD.PV){m=t;break}}if(m)break}
+  if(!m){m=at(AD.WMAX);if(sW>AD.WMAX)fitLine(sc,AD.WMAX)}
+  const W=m.W,cw=415+AD.PL+W+AD.PR+AD.TIP,hx=(1280-cw)/2,cx=hx+207.5,tl=hx+415+AD.PL,cr=tl+W+AD.PR,tip=cr+AD.TIP,y0=AD.Y+(AD.H-m.h)/2;
+  $('panelP').setAttribute('d',roundPoly([[cx,AD.Y],[cr,AD.Y],[tip,AD.Y+AD.H/2],[cr,AD.Y+AD.H],[cx,AD.Y+AD.H]],16));
+  document.querySelector('#card .hexG').style.translate=(hx-191).toFixed(1)+'px 0';
+  for(const e of [tt,sc,ds,$('cFlag')])e.style.left=tl.toFixed(1)+'px';
+  tt.style.top=y0+'px';sc.style.top=(y0+m.n*45)+'px';ds.style.top=(y0+m.n*45+39+AD.GAP)+'px';cd.dataset.w=W}
+function clearAdapt(){for(const id of ['cTtl','cSci','cDesc','cFlag']){const e=$(id);e.style.left=e.style.top=e.style.width=e.style.whiteSpace=''}document.querySelector('#card .hexG').style.translate=''}
+function fitLine(el,max){el.style.fontSize='';const w=el.offsetWidth;if(w>max){const fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=(fs*max/w).toFixed(2)+'px'}}
 bg.src=BALLENA;lensImg.src=BALLENA;$('coral').src=BALLENA;
 SPECIES.forEach(sp=>{sp.el=document.createElement('div');sp.el.className='hot';$('hots').appendChild(sp.el);sp.got=false});bg.style.width=BW+'px';bg.style.height=BH+'px';
 prog.setAttribute('stroke-dasharray',C.toFixed(2));
@@ -1082,7 +1096,7 @@ new ResizeObserver(fit).observe(viewport);fit();
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
-function fillCard(){const sp=SPECIES[cur]||{name:'Species '+(cur+1),sci:'Scientific name pending',desc:'Placeholder species to test the summary layout.'};/* relleno de «Species» */$('cTtl').textContent=sp.name;$('cSci').textContent=sp.sci;$('cDesc').textContent=sp.desc;hexImgEl.setAttribute('href',sp.img||HEX_HREF);$('cFlag').style.display='none'}
+function fillCard(){const sp=SPECIES[cur]||{name:'Species '+(cur+1),sci:'Scientific name pending',desc:'Placeholder species to test the summary layout.'};/* relleno de «Species» */$('cTtl').textContent=sp.name;$('cSci').textContent=sp.sci;$('cDesc').textContent=sp.desc;hexImgEl.setAttribute('href',sp.img||HEX_HREF);$('cFlag').style.display='none';clearAdapt();adaptCard()}
 function openCard(){readyEl.classList.remove('on');phase='card';card.classList.add('on');scene.classList.add('dark');lastMoveT=performance.now();cardT0=lastMoveT}
 /* Ficha (Montse, 05/12): al abrirse, el animal entra nadando dentro del hexágono y se asoma (≈2 s; luego queda la foto fija).
    Después aparecen «Press the shutter to close» (1,95 s) y la flecha (2,4 s). Provisional: la morena para todas las especies */
