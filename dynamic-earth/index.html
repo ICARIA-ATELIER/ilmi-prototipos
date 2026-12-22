@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Prototype Dynamic Earth</title>
+<title>Prototype Dynamic Earth · v4.10</title>
+<meta name="claude:search" content="Navigable low-fidelity prototype of a 1920x1080 touch-screen exhibit about plate tectonics. Visitors find three kinds of clues on a 3D globe, rebuild Pangaea as a puzzle on the globe or a flat map, and travel through a timeline of the continents. A review bar shows variants and a client comments panel.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,7 +115,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #knob{position:absolute;top:94px;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.25);pointer-events:none}
 #knob::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff}
 #unit{position:absolute;left:190px;right:86px;bottom:10px;text-align:center;font-size:17px;font-weight:var(--fw-medium);color:var(--g4)}
-#tip{position:absolute;top:806px;transform:translateX(-50%);background:var(--g5);color:var(--g1);border-radius:72px;padding:16px 30px;font-size:23px;font-weight:var(--fw-regular);white-space:nowrap;pointer-events:none;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+#tip{position:absolute;top:822px;transform:translateX(-50%);background:var(--g5);color:var(--g1);border-radius:72px;padding:16px 30px;font-size:23px;font-weight:var(--fw-regular);white-space:nowrap;pointer-events:none;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.15)}
 #tip b{font-weight:var(--fw-bold)}
 #tip::after{content:"";position:absolute;left:50%;bottom:-9px;width:21px;height:21px;margin-left:-10px;background:var(--g5);transform:rotate(45deg)}
 #toComp{position:absolute;right:40px;top:926px}
@@ -237,7 +238,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #dock{top:300px}                                  /* more room under the steps */
 #track{left:80px}                                 /* no play button: the line starts at the left */
 #unit{left:80px}
-.msbox{position:absolute;width:430px;background:#fff;color:var(--g1);border-radius:0 40px 40px 40px;box-shadow:0 6px 14px rgba(0,0,0,.18);overflow:hidden}
+.msbox{position:absolute;width:540px;background:#fff;color:var(--g1);border-radius:0 40px 40px 40px;box-shadow:0 6px 14px rgba(0,0,0,.18);overflow:hidden}
 .msbox.in{animation:msin .5s ease-out both}
 @keyframes msin{from{opacity:0;transform:translateY(24px)}}
 #msPic{display:grid;place-items:center;text-align:center;padding:0 34px;border-radius:40px;
@@ -269,6 +270,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #rsPill{position:absolute;transform:translate(0,-50%);border:0;cursor:pointer;z-index:2;background:var(--g1);color:#fff;font:var(--fw-bold) 24px var(--font-label);padding:16px 30px;border-radius:99px;white-space:nowrap;
   box-shadow:0 0 0 5px rgba(51,241,232,.35),0 0 30px 8px rgba(51,241,232,.45)}
 #rsPill.left{transform:translate(-100%,-50%)}
+#rsPill.up{transform:translate(-50%,-100%)}
 #rsEdge{position:absolute;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;z-index:2;background:var(--g1);display:grid;place-items:center;
   box-shadow:0 0 0 5px rgba(51,241,232,.35),0 0 30px 8px rgba(51,241,232,.45)}
 #rsEdge svg{width:34px;height:34px;fill:#fff}
@@ -291,21 +293,43 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #fact{animation:factin .7s cubic-bezier(.2,.9,.3,1.2) both, facthalo 1.6s .5s ease-out 1}
 @keyframes factin{from{opacity:0;transform:translateY(24px) scale(.96)}}
 @keyframes facthalo{0%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 0 rgba(38,38,38,.45)}100%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 26px rgba(38,38,38,0)}}
-@media (prefers-reduced-motion:reduce){#fact{animation:none}}
-/* v3.2 (30/11): aviso de inactividad «Still there?», común a los prototipos ILMI (como Camera Trapping) */
-#still{position:absolute;inset:0;z-index:8;background:rgba(17,17,17,.55);display:grid;place-items:center;cursor:pointer;animation:stillin .4s ease-out}
-#still[hidden]{display:none}
-#still .box{width:760px;background:var(--g1);color:#fff;border-radius:74px 0 74px 74px;padding:52px 60px 56px;box-shadow:0 8px 20px rgba(0,0,0,.3);text-align:center}
-#still h2{margin:0 0 14px;font-family:var(--font-title);font-size:56px;line-height:64px;font-weight:var(--fw-bold);color:#fff}
-#still p{margin:0;font-family:var(--font-text);font-size:30px;line-height:38px;font-weight:var(--fw-regular);color:var(--g5)}
-@keyframes stillin{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#still{animation:none}}
+/* v4.8: fun fact más destacado (revisión de contenidos 22/12): tarjeta oscura, icono, texto mayor y halo que se repite */
+#fact{background:var(--g1);color:#fff;border-color:#fff;padding:26px 36px 30px 132px;animation:factin .7s cubic-bezier(.2,.9,.3,1.2) both, facthalo2 2.2s .6s ease-out 4}
+#fact::before{content:"";position:absolute;left:30px;top:50%;width:78px;height:78px;margin-top:-39px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 7a12 12 0 0 0-7 21.8V33h14v-4.2A12 12 0 0 0 24 7z' fill='none' stroke='%23262626' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M18.5 38h11M21 42.5h6' stroke='%23262626' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center/52px no-repeat;animation:askpop .8s .3s cubic-bezier(.3,.7,.4,1) both}
+#fact b{background:#fff;color:var(--g1);font-size:24px;line-height:30px;padding:6px 22px}
+#fact span{font-size:28px;line-height:36px;font-weight:var(--fw-bold)}
+@keyframes facthalo2{0%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 0 rgba(38,38,38,.55)}100%{box-shadow:0 6px 14px rgba(0,0,0,.18),0 0 0 30px rgba(38,38,38,0)}}
+@media (prefers-reduced-motion:reduce){#fact,#fact::before{animation:none}}
+@keyframes fadein{from{opacity:0}}
+/* ===== v4.9 (22/12, 2ª ronda con contenidos) ===== */
+/* intro 1: mano que invita a girar el globo */
+#dragHint{position:absolute;left:1020px;top:800px;width:0;height:0;pointer-events:none;z-index:2;animation:fadein .6s 1.2s both}
+#dragHint svg{position:absolute;left:-150px;top:-70px;width:300px;height:150px;overflow:visible}
+#dragHint .hand{animation:dragsway 2.8s ease-in-out infinite}
+#dragHint .hand path{fill:#fff;stroke:#111;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+#dragHint .hand circle{fill:none;stroke:var(--glow);stroke-width:8;filter:drop-shadow(0 0 10px var(--glow))}
+#dragHint .arr{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #000)}
+#dragHint span{position:absolute;left:-200px;width:400px;top:96px;text-align:center;font:var(--fw-bold) 24px var(--font-label);color:#fff;text-shadow:0 0 6px #000,0 0 3px #000}
+@keyframes dragsway{0%,100%{transform:translateX(-80px)}50%{transform:translateX(80px)}}
+/* intro 2: fundido a negro; delante quedan el texto, el vídeo, el botón y el fun fact */
+#heatDim{position:absolute;inset:0;background:rgba(0,0,0,.78);z-index:6;animation:fadein .7s ease-out both}
+.stage.heat #dock{z-index:7}
+.stage.heat #motor{z-index:7;left:500px;width:1360px;top:110px;padding:34px 40px 36px}
+.stage.heat #motor>svg{width:1240px}
+.stage.heat #fact{z-index:7;left:500px;width:1360px}
+#cta.off{opacity:.38;pointer-events:none;box-shadow:none}
+/* fun fact: tarjeta blanca, sin icono */
+#fact{background:#fff;color:var(--g1);border:0;padding:26px 36px 30px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#fact::before{content:none}
+#fact b{background:var(--g1);color:#fff}
+@media (prefers-reduced-motion:reduce){#dragHint .hand,#heatDim{animation:none}}
+
 /* v3.4 (01/12): Idle en blanco y negro (propuesta B «Espacio»): fondo con dim, triángulo oscuro con estrellas y halo, el globo entero dentro; llamada en inglés y árabe */
-#attractBg{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;animation:stillin .5s ease-out}
+#attractBg{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;animation:fadein .5s ease-out}
 #attractBg svg{display:block;width:1920px;height:1080px}
 #attractBg[hidden]{display:none}
 #attract .tri{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
-#attract h1{left:1190px;top:385px;width:660px;font-size:112px;line-height:114px;letter-spacing:-1px;color:#fff}
+#attract h1{left:1190px;top:330px;width:680px;font-size:100px;line-height:104px;letter-spacing:-1px;color:#fff}
 #attract .tq{display:none}
 #attract .scan{right:130px;top:850px;font-size:40px;line-height:50px;font-weight:var(--fw-medium);color:#fff;text-align:right}
 #attract .scanAr{position:absolute;right:130px;top:904px;font-family:"Noto Sans Arabic","Segoe UI","Geeza Pro",Tahoma,sans-serif;font-size:40px;line-height:56px;font-weight:600;color:#fff;direction:rtl;white-space:nowrap}
@@ -347,45 +371,87 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #ask .ic2 .w{animation-delay:2s}
 #cta{transition:opacity .5s}
 #cta.wait{opacity:0;pointer-events:none}
+/* ===== v4.6 (22/12, revisión de contenidos): intro 3 con los iconos de las evidencias, de una en una y rebotando ===== */
+#ask.ico .colm{animation:askcol .6s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.6s + var(--i)*1.3s)}
+#ask.ico .colm b{width:112px;height:112px;background:none;font-size:0;
+  animation:askpop .8s cubic-bezier(.3,.7,.4,1) both,askbob 4.5s ease-in-out infinite;animation-delay:calc(.75s + var(--i)*1.3s),calc(5.4s + var(--i)*1.5s)}
+#ask.ico .colm b canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 0 var(--c);animation:askring 4.5s ease-out infinite;animation-delay:calc(5.4s + var(--i)*1.5s)}
+#ask.ico .colm h3{color:var(--c)}
+@keyframes askpop{0%{transform:scale(0)}45%{transform:scale(1.25)}65%{transform:scale(.9)}82%{transform:scale(1.07)}100%{transform:none}}
+@keyframes askbob{0%,26%,100%{transform:none}7%{transform:translateY(-22px) scale(1.06)}14%{transform:none}19%{transform:translateY(-9px)}}
+@keyframes askring{0%,100%{box-shadow:0 0 0 0 transparent}3%{box-shadow:0 0 0 0 var(--c)}26%{box-shadow:0 0 0 22px transparent}}
+@media (prefers-reduced-motion:reduce){#ask.ico .colm,#ask.ico .colm b,#ask.ico .colm b canvas{animation:none!important}}
+
 @media (prefers-reduced-motion:reduce){#ask.seq .colm,#ask.seq .colm b,#ask.seq .colm b *{animation:none!important;transition:none!important}}
+
+/* ===== v4.0 (21/12): puzle y línea de tiempo con Map / Globe, pista opcional, 3 categorías, panel Comments ===== */
+#mp{position:absolute;left:0;top:0;width:1920px;height:1080px;touch-action:none;cursor:grab}
+.vsw{position:absolute;display:flex;width:240px;height:44px;border:3px solid var(--g0);border-radius:99px;overflow:hidden;background:#fff;z-index:5}
+.vsw button{flex:1;font:var(--fw-bold) 18px var(--font-title);border:0;cursor:pointer;background:#fff;color:var(--g0);padding:0}
+.vsw button[aria-pressed="true"]{background:var(--g0);color:#fff}
+#hintBtn{background:#fff;color:var(--g1);border:4px solid var(--g1);height:96px;padding:0 42px 0 38px;gap:18px}
+#hintBtn svg{width:34px;height:34px}
+#hintBtn.on{background:var(--g1);color:#fff}
+#hintBtn.pulse{animation:hpulse 1.1s ease-in-out infinite}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 0 rgba(51,241,232,0);transform:scale(1)}50%{box-shadow:0 0 0 14px rgba(51,241,232,.5);transform:scale(1.05)}}
+.ev .tick{border-color:var(--g4);background:transparent}
+.ev.on .tick{border-color:var(--c);background:var(--c)}
+.ev.open{border-color:var(--c)}
+.bar .ver{font:700 12px var(--ui);padding:5px 10px;border-radius:99px;background:var(--fg);color:var(--bg)}
+#cmtBtn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+#cmt{position:absolute;right:0;top:0;bottom:0;width:380px;z-index:20;background:var(--bg);border-left:1px solid var(--line);overflow:auto;padding:12px 14px 24px;font:13px/1.45 var(--ui);color:var(--fg)}
+#cmt .tabs{display:flex;gap:6px;margin-bottom:10px}
+#cmt .tabs button{flex:1;font:600 13px var(--ui);padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--ctl);color:var(--fg);cursor:pointer}
+#cmt .tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+#cmt h4{margin:6px 0 4px;font-size:14px}
+#cmt .ann{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+#cmt .cm{border:1px solid var(--line);background:var(--ctl);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+#cmt .cm header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+#cmt .cm b{font-size:14px}
+#cmt .pill{color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+#cmt .cm p{margin:0 0 6px}
+#cmt .cm .s{color:var(--muted)}
+#cmt .cm .h i{display:block;font-style:normal;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+#cmt .cm .w{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+
+/* ===== v4.4: panel de evidencias con contenido en el puzle, con la pista debajo ===== */
+#col.compact{width:440px;top:40px;right:50px}
+#col.compact .ev{padding:10px 22px 10px 10px;margin-bottom:12px;border-radius:60px}
+#col.compact .ev canvas{width:76px;height:76px}
+#col.compact .ev small{font-size:19px;line-height:24px}
+#col.compact .ev .more{display:none}
+#col.compact .ev.on{background:color-mix(in srgb,var(--c) 24%,#fff)}
+#col #hintBtn{margin-top:16px;width:100%;height:76px;font-size:26px;justify-content:center;padding:0 24px;gap:14px}
+#col #hintBtn svg{width:30px;height:30px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v3.6 of 02/12 (A/B test on intro 3: static text by default, animated version in the A/B selector), based on prototype v3 (artifact) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the evidence · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional 3D models, images and texts</span></div>
+    <div class="ttl"><strong>Dynamic Earth</strong><span>WR1-406-IA01 · v4.10 of 22/12 (content review of 22/12) · 32" touch screen, 1920 × 1080 · low fidelity, colour only on the clues · plate boundaries from PB2002 (Bird 2003) · approximate Pangaea, provisional images and texts</span></div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Forward →</button></span>
-      <span class="ctl"><label for="vIdle">Variants</label>
-        <select id="vIdle" aria-label="Variants: inactivity">
-          <option value="on">Inactivity · on: "Still there?" after 30 s, idle 30 s later (30/11)</option>
-          <option value="off">Inactivity · off (review only)</option>
-        </select>
+      <span class="ctl"><label for="vTips">Variants</label>
         <select id="vTips" aria-label="Variants: puzzle error tips">
-          <option value="off">Puzzle tips · off (24/11)</option>
-          <option value="on">Puzzle tips · on, unhappy path (24/11)</option>
+          <option value="on">Puzzle tips · on, unhappy path (default, 21/12)</option>
+          <option value="off">Puzzle tips · off</option>
         </select>
-        <select id="vNames" aria-label="Variants: plate names">
-          <option value="off">Plate names · hidden (24/11)</option>
-          <option value="on">Plate names · shown (24/11)</option>
-        </select></span>
-      <span class="ctl"><label for="vAsk">A/B · Intro 3</label>
-        <select id="vAsk" aria-label="A/B test: intro 3, animated or static">
-          <option value="static">A · Static, text only (24/11)</option>
-          <option value="seq">B · Animated, one by one (02/12)</option>
-        </select></span>
+</span>
+      <span class="ctl"><span class="ver" title="Prototype version">v4.10 · 22/12</span><button id="cmtBtn" type="button" aria-pressed="false">Comments</button></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
       <button id="reset" type="button">Restart</button>
     </div>
   </header>
 <div class="viewport" id="vp">
+<aside id="cmt" hidden aria-label="Comments"></aside>
 <div class="stage" id="stage" role="region" aria-label="Interactive screen, 1920 × 1080">
   <img class="shape" alt="" src="img/fondo-abajo.png" style="left:0;top:276px;width:1920px;height:804px">
   <img class="shape" alt="" src="img/fondo-derecha.png" style="left:1338px;top:0;width:582px;height:1080px">
   <img class="shape" alt="" src="img/fondo-izquierda.png" style="left:0;top:0;width:454px;height:1080px">
   <div id="attractBg"><svg viewBox="0 0 1920 1080" aria-hidden="true"><defs><radialGradient id="aSpace" cx="45%" cy="50%" r="60%"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0b0b0b"/></radialGradient><filter id="aGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter></defs><rect width="1920" height="1080" fill="#111" fill-opacity=".55"/><path d="M315 119Q240 70 230 159L150 921Q140 1010 223 976L997 654Q1080 620 1005 571Z" fill="url(#aSpace)"/><circle cx="474" cy="563" r="264" fill="#fff" fill-opacity=".35" filter="url(#aGlow)"/><circle cx="330" cy="260" r="2" fill="#fff" fill-opacity="0.7"/><circle cx="300" cy="820" r="2.5" fill="#fff" fill-opacity="0.5"/><circle cx="700" cy="420" r="1.8" fill="#fff" fill-opacity="0.6"/><circle cx="820" cy="640" r="2" fill="#fff" fill-opacity="0.5"/><circle cx="260" cy="600" r="1.5" fill="#fff" fill-opacity="0.6"/><circle cx="560" cy="880" r="2" fill="#fff" fill-opacity="0.4"/><circle cx="420" cy="180" r="1.5" fill="#fff" fill-opacity="0.5"/><circle cx="900" cy="580" r="1.6" fill="#fff" fill-opacity="0.6"/></svg></div>
   <canvas id="gl" width="1920" height="1080" aria-label="3D globe of the Earth"></canvas>
+  <canvas id="mp" width="1920" height="1080" aria-label="Flat map of the Earth (Robinson)" style="display:none"></canvas>
   <svg id="guide" viewBox="0 0 1920 1080" style="opacity:0"><path id="gPath"/><polygon id="gHead"/><circle id="gDot" r="17"/>
     <g id="gHand"><circle r="26"/><path d="M-10 6a10 10 0 0 1 20 0v36l18 5a11 11 0 0 1 8 11v24a24 24 0 0 1-24 24h-18a24 24 0 0 1-21-12l-17-32a9 9 0 0 1 14-10l10 11z"/></g></svg>
 
@@ -399,8 +465,10 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   <div id="dock" hidden>
     <div id="bubble"><b id="bT"></b><span id="bS"></span><div id="dots" hidden></div></div>
     <button class="btn glow" id="cta" hidden><span id="ctaT"></span><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h22M19 8l9 9-9 9"/></svg></button>
+    <button class="btn" id="hintBtn" hidden><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25h10M13 29h8M17 4a9 9 0 0 0-5 16.4V25h10v-4.6A9 9 0 0 0 17 4z"/></svg><span id="hintBtnT"></span></button>
   </div>
 
+  <div id="viewSw" class="vsw" hidden role="group" aria-label="View"><button type="button" data-v="map">Map</button><button type="button" data-v="globe">Globe</button></div>
   <div id="tl" hidden>
     <button id="play" class="glow" aria-label="Play" hidden><svg id="playI" viewBox="0 0 44 44" fill="currentColor"><path d="M14 8l22 14-22 14z"/></svg></button>
     <div id="track" aria-label="Million years ago"><div class="line"></div><div class="fill" id="tfill"></div><div id="stops"></div><div id="knob" class="glow"></div></div>
@@ -435,6 +503,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     <div class="rf" style="left:1820px;top:800px;width:230px;height:230px;border-width:6px"></div>
   </div>
 
+  <div id="dragHint" hidden><svg viewBox="-150 -70 300 150" aria-hidden="true"><path class="arr" d="M-128 -40H128M-108 -58L-130 -40L-108 -22M108 -58L130 -40L108 -22"/><g class="hand"><circle r="26"/><path d="M-10 6a10 10 0 0 1 20 0v36l18 5a11 11 0 0 1 8 11v24a24 24 0 0 1-24 24h-18a24 24 0 0 1-21-12l-17-32a9 9 0 0 1 14-10l10 11z" transform="scale(.8)"/></g></svg><span data-tx="dragHint"></span></div>
+  <div id="heatDim" hidden></div>
   <div class="overlay card" id="motor" hidden>
 <!-- v2.5: el diagrama del calor + fumarolas lo genera heatSVG() (ver script) -->
   </div>
@@ -449,7 +519,6 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     </div>
   </div>
 
-  <div id="still" role="alertdialog" aria-labelledby="stillT" hidden><div class="box"><h2 id="stillT" data-tx="stillTitle"></h2><p data-tx="stillText"></p></div></div>
 </div>
 </div>
 </div>
@@ -524,84 +593,78 @@ const $ = id => document.getElementById(id);
 const KEY = 'proto-wr1-406';              // localStorage prefix
 
 // ===== Timings (ms). Copied from prototype v3; none is fixed by a design yet: ALL PROVISIONAL =====
-const T = { askStart: 900, askHold: 4000, askShrink: 600, askGap: 300 /* v3.6: intro 3 secuencial */, introPlates: 6000, introHeat: 10000 /* sin uso desde v2.5 */, heatP1: 7000, heatRot: 2600, heatOpen: 2600, heatZoom: 1600, heatP2: 9000, heatBack: 1000, heatFact: 0.55 /* fracción de heatP2 */, introAsk: 9000, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishPangaea: 3000, finishMsg: 5200, finishRead: 6000,
-  tlAutoplay: 1600, tlSpeed: 20 /* Ma per second */, tlStop: 6000, tlEndToEnd: 12000, compareSpeed: 140 /* Ma per second */, redSeaReturn: 45000, rsReturn: 3000, idleAsk: 30000 /* sin tocar → «Still there?» */, idleReset: 30000 /* sin respuesta → Idle */, toastFit: 2800, toast: 3200, compareHighlight: 4000 };
+const T = { askStart: 900, askHold: 4000, askShrink: 600, askGap: 300 /* v3.6: intro 3 secuencial */, heatP1: 7000, heatRot: 2600, heatOpen: 2600, heatZoom: 1600, heatP2: 9000, heatBack: 1000, heatFact: 0.8 /* fracción de heatP2 */, evidHelp: 12000, puzzleHelp: 10000, puzzleFocus: 3000, finishMsg: 1600, finishRead: 6000,
+  tlSpeed: 20 /* Ma per second */, tlStop: 6000, compareSpeed: 140 /* Ma per second */, redSeaReturn: 45000, rsReturn: 3000, idleReset: 60000 /* sin tocar → Idle, sin aviso (21/12) */, toastFit: 2800, toast: 3200, compareHighlight: 4000 };
 
 // ===== Texts (English only for now). Edit here. =====
 const TX = {
-  stillTitle: 'Still there?', stillText: 'Tap the screen to keep exploring.',
-  attractTitle: 'Continents move. Why?', scan: 'Scan your wristband or tap to start', scanAr: 'امسح سوارك للبدء', skip: 'Tap anywhere to skip',
+  attractTitle: 'Continents are always moving. Why?', scan: 'Scan your wristband or tap to start', scanAr: 'امسح سوارك للبدء', skip: 'Tap anywhere to skip',
   steps: ['Find the evidence', 'Rebuild Pangaea', 'Travel through time'],
-  motorBubble: "Earth's crust is made of giant tectonic plates", motorBubbleS: 'Scientists named them and control their movement - a few centimeters a year.', whatMoves: 'What moves them?',
+  motorBubble: "Earth's crust is made of giant tectonic plates", motorBubbleS: 'Scientists named them and control their movement - a few centimeters a year.', whatMoves: 'What moves them?', dragHint: 'Drag to turn the globe',
   motorTitle: 'Heat from deep inside Earth drives their motion', motorTitleS: 'Where plates pull apart, magma rises and creates new seafloor.',
-  funFactLabel: 'Fun fact', funFact: 'As magma rises and cools below the seabed, it heats seawater and powers hydrothermal vents.', continue: 'Continue',
-  svgCore: 'Very hot core', svgRises: 'Hot rock rises' /* sin uso desde v2.6 */, svgRises1: 'Hot rock', svgRises2: 'rises', svgSinks1: 'It cools', svgSinks2: 'and sinks', svgPlate: 'Plate' /* sin uso desde v2.6 */, svgCont: 'Continent', svgIslands: 'Islands', svgMount: 'Mountains', svgSlab1: 'Old seafloor', svgSlab2: 'sinks', svgOcean1: 'Ocean', svgOcean2: 'floor',
-  svgForest1: 'One single forest', svgForest2: 'The same forest,', svgForest3: 'now on two continents', svgOceanic: 'Two ocean plates move apart', svgForest4: 'Same forest,', svgForest5: 'two continents', svgCrust: 'New seafloor', svgSeep1: 'Cold seawater', svgSeep2: 'seeps in', svgMagma: 'Magma', svgVent: 'Hydrothermal vent',
+  funFactLabel: 'Fun fact', funFact: 'As plates pull apart and seabed cracks, seawater heats and powers hydrothermal vents.', continue: 'Continue',
+  svgCore: 'Very hot core', svgRises1: 'Hot rock', svgRises2: 'rises', svgSinks1: 'It cools', svgSinks2: 'and sinks', svgCont: 'Continent', svgIslands: 'Islands', svgMount: 'Mountains', svgSlab1: 'Old seafloor', svgSlab2: 'sinks', svgOcean1: 'Ocean', svgOcean2: 'floor',
+  svgOcean: 'Ocean', svgRises: 'Hot rock rises', svgPlate: 'Plate', svgForest1: 'One single forest', svgForest2: 'The same forest,', svgForest3: 'now on two continents', svgOceanic: 'Two ocean plates move apart', svgForest4: 'Same forest,', svgForest5: 'two continents', svgCrust: 'New seafloor', svgSeep1: 'Cold seawater', svgSeep2: 'sinks into the gap', svgMagma: 'Magma heats it', svgVent: 'Hydrothermal vent', svgBurst: 'Hot water bursts out', svgApart: 'The seafloor moves apart',
   askTitle: 'Continents were once joined together', askP: 'Scientists work it out by comparing evidence found on places separated by oceans.',
-  ask1: 'Same fossils', ask1s: 'The same animal or plant, on both sides.', ask2: 'Same rocks', ask2s: 'The same mountain range, cut by the sea.',
-  ask3: 'Coastlines that fit', ask3s: 'Like two pieces of a puzzle.', findEvidence: "Let's find evidence",
+  ask1: 'Fossils', ask1s: 'The same animals and plants, on both sides of the ocean.', ask2: 'Rocks', ask2s: 'The same mountain ranges, cut by the sea.',
+  ask3: 'Coastlines', ask3s: 'They fit like two pieces of a puzzle.', findEvidence: "Let's find evidence",
   hdr: { evid: ['Step 1 of 3', 'Gather the evidence'], puzle: ['Step 2 of 3', 'Rebuild Pangaea'], tiempo: ['Step 3 of 3', 'From Pangaea to today'], comp: ['Then and now', ''] },
   evidence: 'Evidence', of: 'of', foundIn: 'Found in ',
   evTapCard: 'Find the evidence repeated along the globe', evTapCardS: 'Each one is a clue. Tap the glowing markers.',
   evSame: 'Same remains, different continents', evLeft: n => n + ' more to find. Turn the globe to find all of them.',
   evDone: 'They are on both sides of the ocean', evDoneS: 'What if those continents were once joined? Find out.', rebuild: 'Rebuild Pangaea',
-  puzzle: 'Move the continent to where you think it fitted', puzzleS: name => `Drag ${name} to the outline. Matching colours should join up.`, puzzleHelp: name => `Put your finger on ${name} and slide along the arrow.`,
-  tipTap: name => `Drag ${name}, tapping is not enough`, tipOther: 'Try the other way: look at the glowing outline', tipAfrica: 'Africa stays still: it is our reference',
+  puzzle: 'Move the continent to where you think it fitted', puzzleS: name => `Drag ${name} to where its clues match.`, puzzleHintS: 'Matching clues show where it fits.',
+  hintBtn: 'Need a hint?', hintBtnOn: 'Hide hint', toggleMap: 'Map', toggleGlobe: 'Globe', toastFit: 'It fits! The clues match.',
+  tipTap: name => `Drag ${name}, tapping is not enough`, tipOther: 'Try the other way: look at the highlighted spot', tipAfrica: 'Africa stays still: it is our reference', tipHintMiss: 'Not quite. Follow the clues to its place.',
   greatJob: 'Great job!', greatJobS: 'You have rebuilt the ancient shape of the continents using the evidence you found.', seeTimeline: 'See the timeline',
   unit: 'million years ago', today: 'Today', maAgo: n => `${n} million years ago`, play: 'Play', pause: 'Pause', compare: 'Compare',
-  labelEarth: 'The Earth', labelToday: 'today', labelPangaea: 'Pangaea', labelPangaeaAge: '250 million years ago',
+  labelEarth: 'The Earth', labelToday: 'today', labelPangaea: 'Pangaea', labelPangaeaAge: '280 million years ago',
   compBubble: 'The same Earth, then and now', compBubbleS: 'Turn both globes at once. Tap a continent to see where it was.', andToday: 'And today?',
   rsTitle: 'And it is still happening: the Red Sea is opening', rsP1: 'The same heat has been pulling Arabia away from Africa for about 30 million years.',
   rsStat: '10–16 mm', rsStatText: 'a year: under 10 mm in the north, about 16 mm in the south. Slower than your fingernails grow.',
   rsQ: 'What will this map look like in 50 million years?', startAgain: 'Start again',
   restart: 'Restart',
-  plateNames: [['African Plate',18,6],['Arabian Plate',46,21],['Eurasian Plate',38,52],['Indian Plate',72,-4],['Australian Plate',135,-25],['Antarctic Plate',40,-68],
-    ['North American Plate',-100,48],['South American Plate',-45,-18],['Pacific Plate',-150,5],['Nazca Plate',-90,-18],['Caribbean Plate',-75,15],['Cocos Plate',-98,10],
-    ['Philippine Sea Plate',132,17],['Scotia Plate',-45,-57]],
   redSea: 'Red Sea',
   plates: {seasia:'China and South-East Asia',namerica:'North America',greenland:'Greenland',samerica:'South America',africa:'Africa',arabia:'Arabia',eurasia:'Europe and Asia',india:'India',antarctica:'Antarctica',australia:'Australia'},
-  short: {samerica:'South America',africa:'Africa',india:'India',antarctica:'Antarctica',australia:'Australia',namerica:'North America',greenland:'Greenland',eurasia:'Europe',arabia:'Arabia',seasia:'Asia'},
-  placed: {samerica:'It fits! The Mesosaurus lands join up', arabia:'It fits! The rock shield is whole again', namerica:'It fits! The mountains start to line up',
-    eurasia:'It fits! One mountain range, America to Europe', india:'It fits! Lystrosaurus links India and Africa',
-    antarctica:'It fits! The Glossopteris forest carries on', australia:'It fits! The south shares one forest'},
-  clues: {
-    meso: {name:'Mesosaurus', what:'Freshwater reptile', where:'South America and Africa', fact:'It lived in lakes and could not cross an ocean. How did it reach both sides of the Atlantic?'},
-    lystro: {name:'Lystrosaurus', what:'Land reptile', where:'Africa, India and Antarctica', fact:'It walked and could not swim. An ocean was an impossible barrier.'},
-    glosso: {name:'Glossopteris', what:'Seed plant', where:'South America, Africa, India, Antarctica and Australia', fact:'Its seeds were big and heavy. The wind could not carry them from one continent to another.'},
-    mont: {name:'Twin mountains', what:'Very old mountain ranges', where:'North America, Greenland and Europe', fact:'Same rocks, same age. They look like pieces of a single mountain range.'},
-    escudo: {name:'Arabian-Nubian Shield', what:'Very old rocks', where:'Arabia and Africa', fact:'Identical rocks, more than 500 million years old, cut apart by the Red Sea.'}
+  short: {samerica:'South America',africa:'Africa',india:'India',antarctica:'Antarctica',australia:'Australia',namerica:'North America',greenland:'Greenland',eurasia:'Europe and Asia',arabia:'Arabia',seasia:'Asia'},
+  clues: {meso: {name:'Mesosaurus'}, lystro: {name:'Lystrosaurus'}, glosso: {name:'Glossopteris'}, mont: {name:'Twin mountains'}, escudo: {name:'Arabian-Nubian Shield'}},
+  cats: {
+    fossils: {name:'Fossils', what:'Mesosaurus · Lystrosaurus · Glossopteris', fact:'The same animals and plants lived on lands that oceans now separate. They could not have crossed the sea.', where:'Found in South America, Africa, India, Antarctica and Australia'},
+    rocks: {name:'Rocks', what:'Twin mountains · Arabian-Nubian Shield', fact:'Mountain ranges and rocks of the same type and age are now split between continents.', where:'Found in North America, Greenland, Europe, Arabia and Africa'},
+    coast: {name:'Coastlines', what:'South America and Africa', fact:'The coasts on both sides of the Atlantic fit together like two pieces of a puzzle.', where:'Seen in South America and Africa'}
   },
   tapRedSea: 'Tap the Red Sea',
   // Milestone cards. Texts and image briefs are PROVISIONAL (to be replaced by the content team's).
   ms: [
     {title: 'Pangaea', text: 'All the land is joined in one supercontinent, surrounded by a single ocean.', img: 'Image (provisional): map of Pangaea and its single ocean'},
-    {title: 'Great extinction', text: 'Huge volcanic eruptions change the climate. Most living species disappear.', img: 'Image (provisional): volcanic eruptions'},
-    {title: 'First dinosaurs', text: 'The first dinosaurs appear. They can walk across Pangaea from end to end.', img: 'Image (provisional): an early dinosaur'},
+    {title: 'Great extinction', text: 'Huge volcanic eruptions change the climate. Most living species disappear.', img: 'Image (provisional): the Great Dying, end of the Permian'},
+    {title: 'First dinosaurs', text: 'The first dinosaurs appear. They can walk across Pangaea from end to end.', img: 'Image (provisional): first dinosaurs'},
     {title: 'First mammals', text: 'Small furry animals appear. They live in the shadow of the dinosaurs.', img: 'Image (provisional): a small early mammal'},
     {title: 'Pangaea starts to break up', text: 'Heat from below cracks the supercontinent. The Atlantic Ocean begins to open.', img: 'Image (provisional): a rift opening between two continents'},
-    {title: 'A meteorite wipes out the dinosaurs', text: 'The continents are already close to where they are today.', img: 'Image (provisional): the meteorite impact'},
-    {title: 'The Red Sea opens', text: 'Arabia begins to pull away from Africa. A new sea is born.', img: 'Image (provisional): the Red Sea from space'},
+    {title: 'A meteorite wipes out the dinosaurs', text: 'The continents are already close to where they are today.', img: 'Image (provisional): asteroid impact, end of the dinosaurs'},
+    {title: 'The Red Sea begins to open', text: 'Arabia starts to pull away from Africa along the Red Sea\u2013Gulf of Suez rift.', img: 'Image (provisional): Red Sea rift between Arabia and Africa'},
     {title: 'The Earth today', text: 'The continents you know. But they are still moving. Where? Tap the Red Sea.', img: 'Image (provisional): the Earth today'}
   ],
-  events: ['Pangaea', 'Great extinction', 'First dinosaurs', 'First mammals', 'Pangaea starts to break up', 'A meteorite wipes out the dinosaurs', 'The Red Sea opens', 'Today']
+  events: ['Pangaea', 'Great extinction', 'First dinosaurs', 'First mammals', 'Pangaea starts to break up', 'A meteorite wipes out the dinosaurs', 'The Red Sea begins to open', 'Today']
 };
 
 // ===== Order of screens and their name in "Go to" =====
-const ORDER = [['attract','1 · Idle (wristband or tap)'],['motor','2 · Intro · Plates and heat (by itself)'],['ask','3 · Intro · How do we know? (by itself)'],['evid','4 · Step 1 · Evidence'],
-  ['puzle','5 · Step 2 · Puzzle'],['tiempo','6 · Step 3 · Timeline'],['redsea','7 · Ending · Red Sea']];
+const ORDER = [['attract','1 · Idle (wristband or tap)'],['motor','2 · Intro · Plates and heat (by itself)'],['ask','3 · Intro · How do we know? (evidence icons)'],['evid','4 · Step 1 · Evidence (3 categories)'],
+  ['puzle','5 · Step 2 · Puzzle (Globe / Map)'],['tiempo','6 · Step 3 · Timeline (Globe / Map)'],['redsea','7 · Ending · Red Sea']];
 // Review hint for each screen
 const HINT = {
   attract: '<b>Tap anywhere</b> to start (in the museum, scanning the wristband also works). Idle screen v3.4 (01/12): black and white, the globe inside the triangle, call to action in English and Arabic (Arabic to be validated).',
-  motor: 'Intro 1 and 2 of 3: the plates (real boundaries, PB2002; names with the <b>Plate names</b> selector). <b>Tap "What moves them?"</b>, then the heat diagram (the forest splits into two continents, the Earth turns to a ridge between two ocean plates, zoom into its hydrothermal vents; the fun fact appears with the vents): <b>Continue</b>. The globe can be turned on every intro screen.',
-  ask: 'Intro 3 of 3: how scientists know. A/B test (02/12): A = static text (default), B = each clue opens inside the card with an animated picture (choose it in «A/B · Intro 3»). <b>Tap "Let\'s find evidence"</b>.',
-  evid: '<b>Tap the glowing markers on the globe</b> (drag to turn it). Each clue lights up its sites in its colour and opens its card. All 5 are needed; then <b>Rebuild Pangaea</b>. After ' + T.evidHelp/1000 + ' s without a touch the globe turns to a clue not seen yet.',
-  puzle: '<b>Drag the glowing piece</b> along the arrow to its outline. 7 moves, one continent at a time: South America, Arabia, North America (with Greenland), Europe, India, Antarctica, Australia. A hand shows the gesture on the first piece, and again after ' + T.puzzleHelp/1000 + ' s without success. At the end it moves on by itself.',
-  tiempo: 'Not automatic: <b>drag along the line</b> or <b>tap a milestone</b>. Each milestone shows its image and text in a different place (images and texts provisional). At "Today" the evidence leaves the globe and it turns to the Red Sea: <b>tap the glowing ring or the pill</b> to go to the ending. You can still turn the globe: if the Red Sea is hidden, an arrow on the rim points to it, and after ' + T.rsReturn/1000 + ' s without a touch the globe turns back.',
-  redsea: '<b>Tap "Start again"</b>. With no touch it returns to the idle screen after ' + T.redSeaReturn/1000 + ' s (no "Still there?" here).'
+  motor: 'Intro 1 and 2 of 3: the plates (real boundaries, PB2002; names of the main plates only, content review 22/12) and the heat diagram, in two chapters (content review 22/12). 1) On land: the forest splits into two continents; an ocean basin (sunken crust covered by the sea) is already visible on the right. 2) Under the sea: the Earth turns to bring the ocean to the top (the forest stays in view on the left), the seafloor moves apart under the water and bubbles rise; cold seawater starts to sink into the gap; then a close-up, step by step: the seafloor moves apart, cold seawater sinks into the gap, magma heats it, hot water bursts out and builds a chimney (hydrothermal vent, with bubbles). The fun fact comes in highlighted (dark card, icon, halo). The globe sways by itself and a hand invites to drag it. <b>Tap "What moves them?"</b>: the screen dims and the animation plays in front, next to its text; <b>Continue</b> stays disabled until the fun fact comes in (Forward on this bar skips it).',
+  ask: 'Intro 3 of 3: how scientists know. Each clue comes in by itself, one after the other, with the same icon and colour it has later in the evidence and the puzzle (content review 22/12); then the icons bounce in turn. Fossils, Rocks, Coastlines. <b>Tap "Let\'s find evidence"</b>.',
+  evid: '<b>Tap the glowing markers on the globe</b> (drag to turn it) or the cards. Each category (Fossils, Rocks, Coastlines) lights up all its sites and opens its card. All 3 are needed; then <b>Rebuild Pangaea</b>. After ' + T.evidHelp/1000 + ' s without a touch the globe turns to a category not seen yet.',
+  puzle: 'Starts on <b>Globe</b> in <b>clue mode</b> (grey icons, no colour circles), bigger and centred. <b>Drag the glowing continent</b> to where its clues match (Africa stays fixed); a hand shows the gesture on the first piece. <b>Tap an evidence card</b> (right) to turn that category on or off: its clues turn to the colour of the category and lines join the ones that match; several can be on at once. <b>Need a hint?</b> (under the cards) does that for all categories and also shows where to place the piece (target + arrow); <b>Hide hint</b> removes it and keeps the cards you turned on. <b>Map / Globe</b> switch centred under the globe or map: same game, same pieces. After ' + T.puzzleHelp/1000 + ' s without success the hint button pulses. Puzzle tips on by default (selector). At the end it moves on by itself.',
+  tiempo: 'Not automatic: <b>drag along the line</b> or <b>tap a milestone</b>. The image (top) and the text card (below) stay in the left column, same place at every milestone (provisional images). Same clues with colour at every milestone. The <b>Map / Globe</b> switch, centred under the globe or map, keeps the view chosen in the puzzle. At "Today" a ring and the pill <b>Tap the Red Sea</b> lead to the ending (both views).',
+  redsea: '<b>Tap "Start again"</b>. With no touch it returns to the idle screen after ' + T.redSeaReturn/1000 + ' s.'
 };
-const V = { idle: 'on', tips: 'off', names: 'off', ask: 'static' };
-try { V.idle = localStorage.getItem(KEY + '-idle2') === 'off' ? 'off' : 'on'; V.tips = localStorage.getItem(KEY + '-tips') === 'on' ? 'on' : 'off'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; V.ask = localStorage.getItem(KEY + '-ask2') === 'seq' ? 'seq' : 'static'; } catch (e) {}
+const V = { tips: 'on', names: 'off', ask: 'static' };
+try { V.tips = localStorage.getItem(KEY + '-tips') === 'off' ? 'off' : 'on'; V.names = localStorage.getItem(KEY + '-names') === 'on' ? 'on' : 'off'; V.ask = localStorage.getItem(KEY + '-ask2') === 'seq' ? 'seq' : 'static'; } catch (e) {}
 let paused = false;
+V.ask='static';V.names='on';   // v4.0: intro 3 estática y sin nombres de placas (WS-4, FD #141)
 
 // ===== v2.5: diagrama del calor (fase 1, la de siempre) + zoom a la dorsal + fumarola hidrotermal (fase 2). Grises estrictos =====
 function heatSVG(){
@@ -633,7 +696,7 @@ function heatSVG(){
   let plume='';for(let i=0;i<12;i++)plume+=puff(750,246,18,78,(i%3-1)*16+36+i*3,340,3.6,i,12);
   for(let i=0;i<5;i++)plume+=puff(716,262,8,34,-18-i*3,200,3,i,5);
   for(let i=0;i<5;i++)plume+=puff(788,266,8,32,-8+i*2,190,2.8,i,5);
-  return `<svg id="heatSvg" viewBox="0 -165 1500 775" role="img" aria-label="Animation: heat from inside the Earth rises and pulls two plates apart. First a continent splits and the forest that grew on it ends up on two continents. Then the Earth turns to a place where two ocean plates move apart and new seafloor appears. Then a close-up of that ridge: cold seawater seeps into cracks, magma heats it and it gushes out of short hydrothermal vent chimneys">
+  return `<svg id="heatSvg" viewBox="0 -165 1500 775" role="img" aria-label="Animation: heat from inside the Earth rises and pulls two plates apart. First a continent splits and the forest that grew on it ends up on two continents. An ocean basin, with the sea over a sunken crust, is already visible on one side. Then the Earth turns to bring that ocean to the top: under the water the seafloor moves apart and new seafloor appears. Then a close-up of that ridge: cold seawater seeps into cracks, magma heats it and it gushes out of short hydrothermal vent chimneys">
   <defs>
     <radialGradient id="core" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d4d4d4"/><stop offset="1" stop-color="#8c8c8c"/></radialGradient>
     <radialGradient id="mantle" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#6e6e6e"/><stop offset=".6" stop-color="#545454"/><stop offset="1" stop-color="#3c3c3c"/></radialGradient>
@@ -648,7 +711,7 @@ function heatSVG(){
     <marker id="ard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#262626"/></marker>
   </defs>
   <g id="hp1" clip-path="url(#clip2)"><animate attributeName="opacity" values="1;1;1;0;0;0;1" keyTimes="0;${f(a)};${f(m)};${f(b)};${f(e)};${f((e+1)/2)};1" dur="${ds}" repeatCount="indefinite"/>
-  <g transform="translate(750 0)"><animateTransform attributeName="transform" type="translate" values="750 0;750 0;750 300;750 0;750 0" ${zk}/>
+  <g transform="translate(750 0)"><animateTransform attributeName="transform" type="translate" values="750 0;750 0;750 -10;750 0;750 0" ${zk}/>
   <g><animateTransform attributeName="transform" type="scale" values="1;1;6;1;1" ${zk}/>
   <g transform="translate(-750 0)">
   ${(()=>{
@@ -667,7 +730,15 @@ function heatSVG(){
     const ocean=(t1,t2)=>`<path d="${bd(t1,t2,588,600)}" fill="#5a5a5a"/><path d="${ar(t1,t2,599)}" fill="none" stroke="#a0a0a0" stroke-width="3"/><path d="${bd(t1,t2,601,610)}" fill="#858585"/><path d="${ar(t1,t2,610)}" fill="none" stroke="#c4c4c4" stroke-width="3"/>`;
     const tree=(t,s,c)=>`<g transform="rotate(${t} 750 600) translate(750 -18) scale(${s})"><rect x="-3" y="-22" width="6" height="24" fill="#8a8a8a"/><path d="M0 -62L-17 -30H-9L-20 -12H20L9 -30H17Z" fill="${c}"/></g>`;
     const trees=sg=>[[1.3,'1.00','#d0d0d0'],[3.3,'0.80','#bcbcbc'],[5.2,'1.10','#e0e0e0'],[7.4,'0.85','#d0d0d0']].map(x=>tree(sg*x[0],x[1],x[2])).join('');
-    const RIDGE=100, TURN=-(RIDGE+9);            // la dorsal oceánica está a 100° del bosque; tras separarse las placas queda a 109°
+    const RIDGE=55, TURN=-(RIDGE+9);            // v4.7: la cuenca oceánica se ve desde el principio en el lateral derecho (centro a 55° del bosque; 64° tras separarse el continente) y el bosque sigue a la vista, a la izquierda, después del giro
+    const HW=22, HF=16, B0=RIDGE-HW, FI=528, FO=544, WT=612, WC='#858585';   // cuenca: borde del continente, pie del talud, fondo (corteza oceánica hundida) y superficie del mar
+    const rip=(t1,t2)=>`<path d="${ar(t1,t2,WT)}" fill="none" stroke="#f2f2f2" stroke-width="4" stroke-dasharray="12 9"/><path d="${ar(t1,t2,598)}" fill="none" stroke="#a8a8a8" stroke-width="2.5" stroke-dasharray="16 14"/><path d="${ar(t1,t2,582)}" fill="none" stroke="#a0a0a0" stroke-width="2.5" stroke-dasharray="10 18"/><path d="${ar(t1,t2,564)}" fill="none" stroke="#9c9c9c" stroke-width="2.5" stroke-dasharray="14 16"/>`;
+    // media cuenca: sg=-1 lado del bosque (placa M), sg=1 lado contrario (placa N). Talud del continente, fondo oceánico y agua encima
+    const basin=sg=>{const e=RIDGE+sg*HW,t=RIDGE+sg*HF,lo=Math.min(t,RIDGE),hi=Math.max(t,RIDGE),wl=Math.min(e,RIDGE),wh=Math.max(e,RIDGE);
+      return `<path d="M${pp(wl,WT)} A${WT} ${WT} 0 0 1 ${pp(wh,WT)} L${pp(sg<0?RIDGE:t,FO)} A${FO} ${FO} 0 0 0 ${pp(sg<0?t:RIDGE,FO)}Z" fill="${WC}"/>${rip(Math.min(t,RIDGE)+(sg<0?1:0),Math.max(t,RIDGE)-(sg<0?0:1))}
+        <path d="M${pp(e,618)} L${pp(t,FO)} L${pp(t,FI)} L${pp(e,584)}Z" fill="#9a9a9a"/><path d="M${pp(e,616)} L${pp(t,FO)}" fill="none" stroke="#e2e2e2" stroke-width="4"/>
+        <path d="${bd(lo,hi,FI,FO)}" fill="#4a4a4a"/><path d="${ar(lo,hi,FO-1)}" fill="none" stroke="#c4c4c4" stroke-width="4"/>`;};
+    const bub=(dx,dur,bg)=>`<circle cx="${750+dx}" cy="58" r="5" fill="none" stroke="#ffffff" stroke-width="2.5"><animate attributeName="cy" values="58;-6" dur="${dur}s" begin="-${bg}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="${dur}s" begin="-${bg}s" repeatCount="indefinite"/></circle>`;
     // grupos de placas. L: a la izquierda del bosque. M: entre el bosque y la dorsal. N: al otro lado de la dorsal
     const kL=rot([0,0,-9,-9,0,0],[0,ks(.18),ks(.8),b,b+E,1]);
     const kM=rot([0,0,9,9,4,4,0,0],[0,ks(.18),ks(.8),a2,a,b,b+E,1]);
@@ -687,10 +758,11 @@ function heatSVG(){
     <!-- corteza nueva: en la grieta del continente y en la dorsal oceánica -->
     <path d="${bd(-10,10,586,614)}" fill="#cfcfcf">${pulse}</path>
     <path d="${ar(-10,10,610)}" fill="none" stroke="#ffffff" stroke-width="10" opacity="0">${an1('opacity',[0,0,.2,1,1],[0,.18,.45,.95,1])}</path>
-    <path d="${bd(RIDGE+2,RIDGE+16,588,600)}" fill="#cfcfcf">${pulse}</path><path d="${bd(RIDGE+2,RIDGE+16,601,610)}" fill="#858585"/>
+    <path d="${bd(RIDGE+2,RIDGE+16,FI,FO)}" fill="#cfcfcf">${pulse}</path><path d="${bd(RIDGE+2,RIDGE+16,FO,WT)}" fill="${WC}"/>${rip(RIDGE+2,RIDGE+16)}
+    <g transform="rotate(${RIDGE+9} 750 600)" opacity="0">${full('opacity',[0,0,1,1,0,0],[0,a2+(a-a2)*.55,a2+(a-a2)*.9,b,b+E,1])}${bub(-14,1.5,0)}${bub(2,1.2,.5)}${bub(16,1.7,.9)}${bub(-4,1.4,1.1)}<path d="M738 58 L744 124 L750 132 L756 124 L762 58Z" fill="${WC}" stroke="#f2f2f2" stroke-width="2"/></g>
     <g>${kL}${ocean(-200,-50)}${cont(-50,0,'#b8b8b8')}${trees(-1)}</g>
-    <g>${kN}${ocean(RIDGE,145)}${cont(145,200,'#b0b0b0')}</g>
-    <g>${kM}${cont(0,32,'#a3a3a3')}${ocean(32,RIDGE)}${trees(1)}</g>
+    <g>${kN}${basin(1)}${cont(RIDGE+HW,200,'#b0b0b0')}</g>
+    <g>${kM}${cont(0,B0,'#a3a3a3')}${basin(-1)}${trees(1)}</g>
   </g></g>
   <!-- flechas de separación: primero sobre el bosque y luego sobre la dorsal -->
   <g opacity="0">${full('opacity',[0,0,1,1,0,0,1,1,0,0],[0,ks(.18),ks(.45),ks(.95),a1,a2,a2+(a-a2)*.5,b,b+E,1])}<path d="M690 -92 L560 -74" stroke="#ffffff" stroke-width="5" marker-end="url(#arw)"/><path d="M810 -92 L940 -74" stroke="#ffffff" stroke-width="5" marker-end="url(#arw)"/></g>
@@ -698,11 +770,14 @@ function heatSVG(){
     <text x="750" y="560" text-anchor="middle" fill="#1c1c1c" font-weight="700"><tspan data-tx="svgCore"></tspan></text>
     <text x="772" y="300" fill="#ffffff" font-weight="700"><tspan data-tx="svgRises"></tspan></text>
     <text x="470" y="390" text-anchor="middle" fill="#c4c4c4"><tspan data-tx="svgSinks1"></tspan><tspan x="470" dy="58" data-tx="svgSinks2"></tspan></text>
-    <text x="250" y="150" text-anchor="end"><tspan data-tx="svgPlate"></tspan></text><text x="1250" y="150"><tspan data-tx="svgPlate"></tspan></text>
+    <text x="250" y="150" text-anchor="end"><tspan data-tx="svgPlate"></tspan>${full('opacity',[1,1,0,0,1,1],[0,a1,a1+(a2-a1)*.25,b,b+E,1])}</text><text x="1250" y="150"><tspan data-tx="svgPlate"></tspan>${full('opacity',[1,1,0,0,1,1],[0,a1,a1+(a2-a1)*.25,b,b+E,1])}</text>
     <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgForest1"></tspan>${full('opacity',[1,1,0,0,1,1],[0,ks(.18),ks(.45),b,b+E,1])}</text>
     <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgForest2"></tspan> <tspan data-tx="svgForest3"></tspan>${full('opacity',[0,0,1,1,0,0],[0,ks(.45),ks(.95),a1,a1+(a2-a1)*.3,1])}</text>
     <text x="750" y="-118" text-anchor="middle" font-weight="700" opacity="0"><tspan data-tx="svgOceanic"></tspan>${full('opacity',[0,0,1,1,0,0],[0,a2,a2+(a-a2)*.4,b,b+E,1])}</text>
-    <text x="750" y="50" text-anchor="middle" font-size="38" fill="#e6e6e6" opacity="0"><tspan data-tx="svgCrust"></tspan>${full('opacity',[0,0,.3,1,1,0,0,1,1,0,0],[0,ks(.18),ks(.45),ks(.95),a1,a1+(a2-a1)*.3,a2,a,b,b+E,1])}</text>
+    <text x="750" y="50" text-anchor="middle" font-size="38" fill="#e6e6e6" opacity="0"><tspan data-tx="svgCrust"></tspan>${full('opacity',[0,0,.3,1,1,0,0],[0,ks(.18),ks(.45),ks(.95),a1,a1+(a2-a1)*.3,1])}</text>
+    <text x="776" y="116" font-size="38" fill="#e6e6e6" opacity="0"><tspan data-tx="svgCrust"></tspan>${full('opacity',[0,0,1,1,0,0],[0,a2+(a-a2)*.3,a,b,b+E,1])}</text>
+    <g opacity="0">${full('opacity',[1,1,0,0,1,1],[0,a1,a1+(a2-a1)*.25,b,b+E,1])}<path d="M1262 232 L1226 258" stroke="#ffffff" stroke-width="4"/><text x="1272" y="238" font-size="44" font-weight="700"><tspan data-tx="svgOcean"></tspan></text></g>
+    <g opacity="0">${full('opacity',[0,0,1,1,0,0],[0,a1+(a2-a1)*.8,a2,b,b+E,1])}<path d="M1000 -46 L940 -10" stroke="#ffffff" stroke-width="4"/><text x="1010" y="-40" font-size="44" font-weight="700"><tspan data-tx="svgOcean"></tspan></text></g>
   </g>`;})()}
   </g></g></g></g>
   <g id="hp2" opacity="0" clip-path="url(#clip2)"><animate attributeName="opacity" values="0;0;0;1;1;0;0" keyTimes="0;${f(a)};${f(m)};${f(b)};${f(e)};${f((e+1)/2)};1" dur="${ds}" repeatCount="indefinite"/>
@@ -712,27 +787,32 @@ function heatSVG(){
     <path d="M0 380 Q 375 330 640 304 L 690 318 L 810 318 L 860 304 Q 1125 330 1500 380 L1500 480 Q 1150 430 900 412 L 600 412 Q 350 430 0 480 Z" fill="#6a6a6a"/>
     <path d="M0 380 Q 375 330 640 304 L 690 318 L 810 318 L 860 304 Q 1125 330 1500 380" fill="none" stroke="#b4b4b4" stroke-width="6"/>
     <g fill="none" stroke="#525252" stroke-width="4" stroke-linecap="round"><path d="M330 346 L350 372 L344 392"/><path d="M470 326 L486 356 L516 378"/><path d="M1170 346 L1150 372 L1156 392"/><path d="M1030 326 L1014 356 L984 378"/><path d="M640 304 L656 336 L650 366"/><path d="M860 304 L844 336 L850 366"/></g>
+    <!-- v4.9: el boquete del fondo del mar, a la vista como un canal que baja hasta el magma -->
+    <g><rect x="735" y="300" width="30" height="140" fill="#858585"><animate attributeName="x" values="735;735;670;670" keyTimes="0;${f(b)};${q(.14)};1" dur="${ds}" repeatCount="indefinite"/><animate attributeName="width" values="30;30;160;160" keyTimes="0;${f(b)};${q(.14)};1" dur="${ds}" repeatCount="indefinite"/></rect>
+      <path d="M735 300 V440" stroke="#e6e6e6" stroke-width="6"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-65 0;-65 0" keyTimes="0;${f(b)};${q(.14)};1" dur="${ds}" repeatCount="indefinite"/></path>
+      <path d="M765 300 V440" stroke="#e6e6e6" stroke-width="6"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;65 0;65 0" keyTimes="0;${f(b)};${q(.14)};1" dur="${ds}" repeatCount="indefinite"/></path></g>
     <ellipse cx="750" cy="468" rx="235" ry="58" fill="url(#magma)"><animate attributeName="ry" values="58;62;58" dur="1.6s" repeatCount="indefinite"/></ellipse>
-    <g opacity="0">${show(.08,.2)}
-      <path class="flow" d="M210 236 C 290 330 450 396 598 418" fill="none" stroke="#262626" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ard)"/>
-      <path class="flow" d="M1290 236 C 1210 330 1050 396 902 418" fill="none" stroke="#262626" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ard)"/>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;${q(.16)};${q(.24)};${q(.38)};${q(.44)};1" dur="${ds}" repeatCount="indefinite"/>
+      <path class="flow" d="M560 120 C 640 150 700 220 708 398" fill="none" stroke="#262626" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ard)"/>
+      <path class="flow" d="M940 120 C 860 150 800 220 792 398" fill="none" stroke="#262626" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ard)"/>
     </g>
     <g opacity="0">${show(.38,.5)}
-      <path class="flow" d="M640 414 C 690 392 728 360 742 308" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ar)"/>
-      <path class="flow" d="M860 414 C 810 392 772 360 758 308" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+      <path class="flow" d="M728 420 V296" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ar)"/>
+      <path class="flow" d="M772 420 V296" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="14 26" marker-end="url(#ar)"/>
     </g>
     <!-- montículo de sulfuros con un grupo de chimeneas bajas (como el TAG de la Dorsal Mesoatlántica) -->
-    <g transform="translate(750 320) scale(1.5) translate(-750 -320)">
+    <g transform="translate(750 306) scale(1.3) translate(-750 -320)"><g opacity="0">${show(.46,.56)}<animateTransform attributeName="transform" type="translate" values="0 26;0 26;0 0;0 0" keyTimes="0;${q(.46)};${q(.58)};1" dur="${ds}" repeatCount="indefinite"/>
     <path d="M652 320 C 680 290 714 280 750 279 C 786 280 820 290 848 320 Z" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="4"/>
     <path d="M734 284 L738 266 L735 256 L741 246 L759 246 L765 256 L762 266 L766 284 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/>
     <path d="M706 290 L710 276 L708 266 L724 266 L722 276 L726 290 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/>
-    <path d="M778 292 L782 280 L780 270 L796 270 L794 280 L798 292 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/>
-    <g opacity="0">${show(.48,.58)}<g filter="url(#smoke)">${plume}</g></g>
+    <path d="M778 292 L782 280 L780 270 L796 270 L794 280 L798 292 Z" fill="#2a2a2a" stroke="#1c1c1c" stroke-width="3"/></g>
+    <g opacity="0">${show(.48,.58)}<g filter="url(#smoke)">${plume}</g>${[[-30,3.1,0,7],[8,2.6,.7,5],[40,3.4,1.5,8],[-8,2.9,2.1,4],[62,3.8,.3,6],[-52,3.6,1.9,5],[22,2.4,1.2,4]].map(([dx,du,bg,r])=>`<circle cx="${750+dx}" cy="240" r="${r}" fill="none" stroke="#ffffff" stroke-width="2"><animate attributeName="cy" values="240;-40" dur="${du}s" begin="-${bg}s" repeatCount="indefinite"/><animate attributeName="cx" values="${750+dx};${750+dx*1.8+20}" dur="${du}s" begin="-${bg}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="${du}s" begin="-${bg}s" repeatCount="indefinite"/></circle>`).join('')}</g>
     </g>
     <g style="font-family:var(--font-label)" font-size="50" fill="#ffffff">
-      <text x="60" y="100" opacity="0"><tspan data-tx="svgSeep1"></tspan><tspan x="60" dy="58" data-tx="svgSeep2"></tspan>${show(.1,.22)}</text>
-      <text x="750" y="486" text-anchor="middle" fill="#1c1c1c" font-weight="700" opacity="0"><tspan data-tx="svgMagma"></tspan>${show(.26,.36)}</text>
-      <text x="852" y="200" font-weight="700" opacity="0"><tspan data-tx="svgVent"></tspan>${show(.5,.6)}</text>
+      <text x="60" y="100" opacity="0"><tspan data-tx="svgSeep1"></tspan><tspan x="60" dy="58" data-tx="svgSeep2"></tspan>${show(.16,.26)}</text>
+      <text x="750" y="486" text-anchor="middle" fill="#1c1c1c" font-weight="700" opacity="0"><tspan data-tx="svgMagma"></tspan>${show(.3,.4)}</text>
+      <text x="880" y="150" font-weight="700" opacity="0"><tspan data-tx="svgBurst"></tspan>${show(.5,.6)}</text><text x="880" y="212" font-weight="700" opacity="0"><tspan data-tx="svgVent"></tspan>${show(.62,.72)}</text>
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;${f(b)};${q(.02)};${q(.1)};${q(.16)};1" dur="${ds}" repeatCount="indefinite"/><text x="750" y="-70" text-anchor="middle" font-weight="700"><tspan data-tx="svgApart"></tspan></text><path d="M680 262 H580" stroke="#ffffff" stroke-width="6" marker-end="url(#arw)"/><path d="M820 262 H920" stroke="#ffffff" stroke-width="6" marker-end="url(#arw)"/></g>
     </g>
   </g>
 </svg>`;}
@@ -745,24 +825,29 @@ const PL = buildPlates();
 const KEYS = Object.keys(LAND);              // orden = id de placa - 1
 const NP = KEYS.length, NB = 24;
 const PLATE_NAMES = TX.plates;
+// ===== v4.0 (21/12): 3 categorías de pistas (workshop 10/12). Color por categoría; el color solo es pista en el puzle =====
+const CATS={fossils:{color:'#93bce6'},rocks:{color:'#bea9d9'},coast:{color:'#e8b36b'}};
+const CATIDS=['fossils','rocks','coast'];
 const CLUES = [
- {id:'meso',name:TX.clues.meso.name,color:'#3d8bff',from:300,to:270,
-  blobs:[['samerica',-52,-27,7],['africa',17.5,-25,6.5]],plates:['samerica','africa'],
-  what:TX.clues.meso.what,where:TX.clues.meso.where,fact:TX.clues.meso.fact},
- {id:'lystro',name:TX.clues.lystro.name,color:'#ffab2e',from:255,to:247,
-  blobs:[['africa',26,-31,6],['india',85,23,5.5],['antarctica',165,-84,7]],plates:['africa','india','antarctica'],
-  what:TX.clues.lystro.what,where:TX.clues.lystro.where,fact:TX.clues.lystro.fact},
- {id:'glosso',name:TX.clues.glosso.name,color:'#9be84a',from:300,to:252,
-  blobs:[['samerica',-63,-34,7.5],['africa',31,-19,7],['india',79,18,6.5],['antarctica',100,-77,9],['australia',134,-29,8]],plates:['samerica','africa','india','antarctica','australia'],
-  what:TX.clues.glosso.what,where:TX.clues.glosso.where,fact:TX.clues.glosso.fact},
- {id:'mont',name:TX.clues.mont.name,color:'#c59bff',from:999,to:-1,
-  blobs:[['namerica',-82,35.5,3.6],['namerica',-76,40.5,3.6],['namerica',-69,45.5,3.6],['namerica',-58,49,3.6],['greenland',-24,72,3.6],['eurasia',-5,57,3.2],['eurasia',8,61,3.4],['eurasia',15,66.5,3.4]],plates:['namerica','greenland','eurasia'],
-  what:TX.clues.mont.what,where:TX.clues.mont.where,fact:TX.clues.mont.fact},
- {id:'escudo',name:TX.clues.escudo.name,color:'#ff6b6b',from:999,to:-1,
-  blobs:[['arabia',42.5,22,5.5],['africa',35,21,5.5]],plates:['arabia','africa'],
-  what:TX.clues.escudo.what,where:TX.clues.escudo.where,fact:TX.clues.escudo.fact}
+ {id:'meso',cat:'fossils',name:TX.clues.meso.name,color:'#93bce6',
+  blobs:[['samerica',-52,-27,7],['africa',17.5,-25,6.5]]},
+ {id:'lystro',cat:'fossils',name:TX.clues.lystro.name,color:'#93bce6',
+  blobs:[['africa',26,-31,6],['india',85,23,5.5],['antarctica',165,-84,7]]},
+ {id:'glosso',cat:'fossils',name:TX.clues.glosso.name,color:'#93bce6',
+  blobs:[['samerica',-63,-34,7.5],['africa',31,-19,7],['india',79,18,6.5],['antarctica',100,-77,9],['australia',134,-29,8]]},
+ {id:'mont',cat:'rocks',name:TX.clues.mont.name,color:'#bea9d9',
+  blobs:[['namerica',-82,35.5,3.6],['namerica',-76,40.5,3.6],['namerica',-69,45.5,3.6],['namerica',-58,49,3.6],['greenland',-24,72,3.6],['eurasia',-5,57,3.2],['eurasia',8,61,3.4],['eurasia',15,66.5,3.4]]},
+ {id:'escudo',cat:'rocks',name:TX.clues.escudo.name,color:'#bea9d9',
+  blobs:[['arabia',42.5,22,5.5],['africa',35,21,5.5]]},
+ {id:'coast',cat:'coast',name:'Coastlines',color:'#e8b36b',
+  blobs:[['samerica',-37,-7,5.5],['samerica',-45,-23,5.5],['africa',9,4,5.5],['africa',13,-13,5.5]]}
 ];
-const BLOBS=[];CLUES.forEach((c,ci)=>c.blobs.forEach(b=>BLOBS.push({ci,clue:c,plate:b[0],local:vec(b[1],b[2]),r:b[3]*RAD})));
+const BLOBS=[];CLUES.forEach((c,ci)=>c.blobs.forEach(b=>BLOBS.push({ci,clue:c,cat:c.cat,plate:b[0],local:vec(b[1],b[2]),r:b[3]*RAD})));
+// líneas de pista (se ven en modo color): cada pista une sus sitios entre placas distintas
+const LINKS=[];CLUES.forEach(c=>{const idx=BLOBS.map((b,i)=>b.clue===c?i:-1).filter(i=>i>=0);
+  if(c.id==='coast'){LINKS.push({cat:c.cat,a:idx[0],b:idx[2]},{cat:c.cat,a:idx[1],b:idx[3]});return;}
+  const sel=[];idx.forEach(i=>{if(c.id==='mont'||!sel.length||BLOBS[sel[sel.length-1]].plate!==BLOBS[i].plate)sel.push(i);});
+  for(let i=0;i<sel.length-1;i++)LINKS.push({cat:c.cat,a:sel[i],b:sel[i+1]});});
 const RIDGES=[
  [[-5,72],[-17,66],[-30,57],[-35,50],[-30,42],[-38,30],[-45,22],[-46,12],[-36,6],[-30,0],[-14,-1],[-13,-10],[-14,-25],[-13,-35],[-17,-45],[-15,-53],[-2,-55]],
  [[-2,-55],[15,-53],[32,-46],[55,-35],[66,-27]],
@@ -922,6 +1007,23 @@ function glyph(ctx,id,x,y,sz,mode,color){ // mode: 'live' | 'fossil'
 
 
 
+// ---------- v4.0: iconos de categoría y marcadores (disco oscuro + icono). clue = gris neutro · color = color de su categoría · glow = por descubrir ----------
+function icon(ctx,cat,x,y,d,col){ctx.save();ctx.translate(x,y);const s=d*.5/40;ctx.scale(s,s);ctx.lineCap='round';ctx.lineJoin='round';ctx.fillStyle=col;ctx.strokeStyle=col;
+  if(cat==='fossils'){ctx.scale(1.28,1.28);ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-17,3);ctx.quadraticCurveTo(0,-7,17,1);ctx.stroke();
+    ctx.lineWidth=2.2;for(let i=-12;i<=12;i+=4){ctx.beginPath();ctx.moveTo(i,-3+Math.abs(i)/6);ctx.lineTo(i,4+Math.abs(i)/6);ctx.stroke();}
+    ctx.beginPath();ctx.ellipse(-19,3,4.2,2.6,0,0,7);ctx.fill();}
+  else if(cat==='rocks'){ctx.scale(1.1,1.1);ctx.beginPath();ctx.moveTo(-22,12);ctx.lineTo(-8,-12);ctx.lineTo(4,12);ctx.fill();ctx.globalAlpha=.78;ctx.beginPath();ctx.moveTo(-4,12);ctx.lineTo(10,-16);ctx.lineTo(24,12);ctx.fill();}
+  else{ctx.scale(1.12,1.12);ctx.beginPath();ctx.moveTo(-18,-13);ctx.lineTo(-1,-13);ctx.lineTo(-1,-4);ctx.arc(3,0,4.5,Math.PI*1.25,Math.PI*0.75,false);ctx.lineTo(-1,4);ctx.lineTo(-1,13);ctx.lineTo(-18,13);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=.78;ctx.beginPath();ctx.moveTo(3,-13);ctx.lineTo(18,-13);ctx.lineTo(18,13);ctx.lineTo(3,13);ctx.lineTo(3,6.5);ctx.arc(7.5,0,5,Math.PI*0.62,Math.PI*1.38,true);ctx.closePath();ctx.fill();}
+  ctx.restore();}
+const MKC={},MK={};
+CATIDS.forEach(cid=>{MKC[cid]={};MK[cid]={};['clue','color','glow'].forEach(st=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
+  const disc=()=>{x.fillStyle='rgba(17,17,17,.9)';x.beginPath();x.arc(80,80,54,0,Math.PI*2);x.fill();};
+  if(st==='glow'){x.shadowColor='#33f1e8';x.shadowBlur=22;disc();disc();x.shadowBlur=0;x.strokeStyle='#33f1e8';x.lineWidth=5;x.beginPath();x.arc(80,80,52,0,7);x.stroke();icon(x,cid,80,80,108,'#ececec');}
+  else if(st==='color'){disc();x.strokeStyle=CATS[cid].color;x.lineWidth=4;x.beginPath();x.arc(80,80,52,0,7);x.stroke();icon(x,cid,80,80,108,CATS[cid].color);}
+  else{disc();icon(x,cid,80,80,108,'#bdbdbd');}
+  MKC[cid][st]=c;MK[cid][st]=new THREE.CanvasTexture(c);});});
+
 // ---------- modelos 3D ----------
 const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o));
 const M={skin:std(0x898989),skinD:std(0x656565),beak:std(0x4a4a4a),ivory:std(0xececec,{roughness:.4}),eye:std(0x111111,{roughness:.3}),
@@ -961,14 +1063,14 @@ function mkRock(rnd){const g=new THREE.Group();const n=3+Math.floor(rnd()*2);for
 function fossilTex(id,color,glow){const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
   if(glow){x.shadowColor=color;x.shadowBlur=22;glyph(x,id,80,78,100,'fossil',color);glyph(x,id,80,78,100,'fossil',color);x.shadowBlur=0;}glyph(x,id,80,78,100,'fossil',color);
   const t=new THREE.CanvasTexture(c);return t;}
-const FOSSIL_TEX={};CLUES.forEach(c=>FOSSIL_TEX[c.id]={col:fossilTex(c.id,c.color),glow:fossilTex(c.id,'#33f1e8',true)});
+
 
 // ---------- estado ----------
 const MOV=['samerica','arabia','namerica','eurasia','india','antarctica','australia'];   // orden sugerido del puzle
 const FOLLOW={namerica:['greenland']};const LEAD={greenland:'namerica'};
 const CENTER={samerica:[-58,-15],arabia:[46,23],namerica:[-98,45],eurasia:[30,54],india:[79,21],antarctica:[70,-78],australia:[134,-25]};
 const SHORT=TX.short;
-const PLACED_MSG=TX.placed;
+
 const zero=()=>{const o={};KEYS.forEach(k=>o[k]=0);return o;};
 const S={scene:'attract',on:new Set(),placed:new Set(),sel:null,rot:[15,5],rotTarget:null,ma:280,playing:false,lastTouch:performance.now(),hi:null,toastT:0,auto:true,
   pf:zero(),pfTo:zero(),gf:0,gfTo:0,paleo:0,paleoTo:0,fill:0,fillTo:0,bound:1,boundTo:1,red:0,redTo:0,edge:0,edgeTo:0,alive:false,done:false};
@@ -979,21 +1081,11 @@ class Globe{
     this.mat=earthMaterial();this.root.add(new THREE.Mesh(new THREE.SphereGeometry(1,128,96),this.mat));
     this.halo=new THREE.Mesh(new THREE.SphereGeometry(1.085,48,32),haloMat(0x9a9a9a));this.scene.add(this.halo);
     this.rect={x:510,y:90,s:900};this.rectTo={x:510,y:90,s:900};this.show=true;this.features=false;this.units=[];this.M={};this.blobPos=[];if(!fixed)this.build();}
-  build(){const rnd=rng(23);
-    BLOBS.forEach((b,bi)=>{const c=b.local;const e1=norm(cross([0,0,1],c)),e2=cross(c,e1);const id=b.clue.id;
-      const add=(kind,obj,u,v,size,extra)=>{const un=Object.assign({kind,bi,b,e1,e2,u,v,h:rnd()*6.28,obj,size,ph:rnd()*6.28,wait:rnd()*3},extra||{});obj.scale.multiplyScalar(size);this.root.add(obj);this.units.push(un);return un;};
-      const pt=f=>{const a=rnd()*6.28,r=Math.sqrt(rnd())*b.r*f;return [Math.cos(a)*r,Math.sin(a)*r];};
-      const fos=(n,sz)=>{for(let i=0;i<n;i++){const [u,v]=[0,0];add('fossil',new THREE.Sprite(new THREE.SpriteMaterial({map:FOSSIL_TEX[id].col,depthWrite:false})),u,v,sz||.16);}};
-      if(id==='lystro'){for(let i=0;i<4;i++){const [u,v]=pt(.6);add('live',mkLystro(rnd),u,v,.056,{walk:.011,tu:u,tv:v});}fos(1);}
-      if(id==='meso'){const lg=new THREE.Group();lg.add(mesh(G.circ,M.water,null,null,[-Math.PI/2,0,0]));add('lake',lg,0,0,b.r*.72,{lift:.004});
-        for(let i=0;i<4;i++){const [u,v]=pt(.5);add('live',mkMeso(rnd),u,v,.085,{walk:.02,tu:u,tv:v,lift:.006,swim:true});}fos(1);}
-      if(id==='glosso'){for(let i=0;i<6;i++){const [u,v]=pt(.85);add('live',mkTree(rnd),u,v,.052,{tree:true});}fos(1);}
-      if(id==='mont'){add('peak',mkPeak(rnd),0,0,.085);fos(1,.12);}
-      if(id==='escudo'){add('rock',mkRock(rnd),0,0,.1);fos(1);}});
-    this.arcs={};CLUES.forEach(c=>{const grp=new THREE.Group();const cs=[];c.blobs.forEach(b=>{if(c.id==='mont'||!cs.length||cs[cs.length-1].p!==b[0])cs.push({p:b[0],v:vec(b[1],b[2])});});
-      for(let i=0;i<cs.length-1;i++){const a=cs[i].v,b2=cs[i+1].v,pts=[];for(let s=0;s<=40;s++){const t=s/40;const v=norm(a.map((x,j)=>x*(1-t)+b2[j]*t));pts.push(T3(v).multiplyScalar(c.id==='mont'?1.006+.01*Math.sin(Math.PI*t):1.02+.07*Math.sin(Math.PI*t)));}
-        grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,c.id==='mont'?.006:.0045,6),new THREE.MeshBasicMaterial({color:c.color,transparent:true,opacity:.95})));}
-      grp.visible=false;this.root.add(grp);this.arcs[c.id]=grp;});}
+  build(){this.units=[];BLOBS.forEach((b,bi)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:MK[b.cat].clue,depthWrite:false}));sp.scale.set(.1,.1,1);this.root.add(sp);this.units.push({kind:'fossil',bi,b,obj:sp});});
+    this.arcs={};CATIDS.forEach(cid=>{const grp=new THREE.Group();
+      LINKS.filter(l=>l.cat===cid).forEach(l=>{const a=BLOBS[l.a].local,b2=BLOBS[l.b].local,pts=[];for(let s=0;s<=40;s++){const t=s/40;const v=norm(a.map((x,j)=>x*(1-t)+b2[j]*t));pts.push(T3(v).multiplyScalar(1.02+.07*Math.sin(Math.PI*t)));}
+        grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.0055,6),new THREE.MeshBasicMaterial({color:CATS[cid].color,transparent:true,opacity:.95})));});
+      grp.visible=false;this.root.add(grp);this.arcs[cid]=grp;});}
   update(t,dt){const U=this.mat.uniforms,fx=this.fixed,sc=S.scene;const PG=fx==='pangea'?1:0;const gf=fx?PG:S.gf;this.G=rodrigues(PL.__global.axis,PL.__global.angle*gf);
     const set3=(m3,Mk)=>m3.set(Mk[0][0],Mk[1][0],Mk[2][0],Mk[0][1],Mk[1][1],Mk[2][1],Mk[0][2],Mk[1][2],Mk[2][2]);
     KEYS.forEach((k,i)=>{const Mk=matMul(this.G,rodrigues(PL[k].axis,PL[k].angle*(fx?(k==='africa'?0:PG):S.pf[k])));this.M[k]=Mk;set3(U.uInv.value[i],Mk);});
@@ -1002,32 +1094,20 @@ class Globe{
     U.uRift.value=(!fx&&sc==='tiempo')?sstep(205,185,S.ma)*sstep(60,150,S.ma)*.45:0;
     const nx=(!fx&&sc==='puzle')?nextPiece():null;
     {const grp=nx?[nx].concat(FOLLOW[nx]||[]):[];KEYS.forEach((k,i)=>{U.uSat.value[i]=grp.includes(k)?1:0;});}
-    U.uGhostA.value=nx?1:0;
+    U.uGhostA.value=(nx&&S.hint)?1:0;
     {const fg=!fx&&S.flash?[S.flash.k].concat(FOLLOW[S.flash.k]||[]):[];KEYS.forEach((k,i)=>{U.uFlashSet.value[i]=fg.includes(k)?1:0;});}U.uFlashA.value=!fx&&S.flash?Math.max(0,Math.min(1,1.25-(t-S.flash.t)/2400)):0;
     if(fx){U.uBlobGlow.value.fill(0);}
     else{const pulse=.5+.5*Math.sin(t/260);
     BLOBS.forEach((b,bi)=>{const p=apply(this.M[b.plate],b.local);this.blobPos[bi]=p;U.uBlob.value[bi].set(p[0],p[1],p[2],b.r);
-      const id=b.clue.id;let g=0;if(this.features){if(sc==='tiempo')g=1;else if(S.on.has(id))g=1;}
-      U.uBlobGlow.value[bi]=g*((S.sel===id&&sc==='evid')?2:1);const c=new THREE.Color(b.clue.color);U.uBlobCol.value[bi].set(c.r,c.g,c.b);});
-    for(const u of this.units){const o=u.obj,id=u.b.clue.id;let vis=this.features;const liv=u.kind==='live'||u.kind==='lake';
-      if(sc==='tiempo'){if(liv)vis=vis&&S.ma<=u.b.clue.from&&S.ma>=u.b.clue.to;if(u.kind==='fossil')vis=vis&&S.ma<u.b.clue.to;}
-      else if(u.kind==='fossil'){vis=vis&&!S.alive&&(sc==='evid'||S.on.has(id));if(vis)o.material.map=(sc==='evid'&&!S.on.has(id))?FOSSIL_TEX[id].glow:FOSSIL_TEX[id].col;}
-      else{vis=vis&&S.on.has(id);if(liv)vis=vis&&S.alive;}
-      o.visible=vis;if(!vis)continue;
-      if(u.walk){u.wait-=dt;const du=u.tu-u.u,dv=u.tv-u.v,dist=Math.hypot(du,dv);
-        if(dist<.004){if(u.wait<=0){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*u.b.r*(u.swim?.5:.62);u.tu=Math.cos(a)*r;u.tv=Math.sin(a)*r;u.wait=u.swim?0:1+Math.random()*4;}u.moving=false;}
-        else if(u.wait<=0||u.swim){const want=Math.atan2(dv,du);let dh=((want-u.h+9.42)%6.28)-3.14;u.h+=clamp(dh,-2.2*dt,2.2*dt);u.u+=Math.cos(u.h)*u.walk*dt;u.v+=Math.sin(u.h)*u.walk*dt;u.moving=true;}}
-      const c=u.b.local,loc=norm([0,1,2].map(j=>c[j]+u.e1[j]*u.u+u.e2[j]*u.v));const fw=[0,1,2].map(j=>u.e1[j]*Math.cos(u.h)+u.e2[j]*Math.sin(u.h));
-      const Mk=this.M[u.b.plate],P=T3(apply(Mk,loc)),up=P.clone().normalize();let F=T3(apply(Mk,fw));F.addScaledVector(up,-F.dot(up)).normalize();
-      if(u.kind==='fossil'){if(up.clone().applyQuaternion(this.root.quaternion).z<.48){o.visible=false;continue;}o.position.copy(up).multiplyScalar(1.045);const s=u.size*(S.sel===id?1.15:1);o.scale.set(s,s,1);continue;}
-      o.position.copy(up).multiplyScalar(1+(u.lift||.001));const R=new THREE.Vector3().crossVectors(F,up);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F,up,R));
-      const d=o.userData,tt=t/1000;
-      if(d.legs){const sp=u.moving?1:0;d.legs.forEach((L,i)=>L.rotation.z=Math.sin(tt*7+u.ph+(i%3?Math.PI:0))*.55*sp);d.body.position.y=u.moving?Math.abs(Math.sin(tt*7+u.ph))*.03:Math.sin(tt*1.5+u.ph)*.008;d.body.rotation.z=u.moving?0:-.12*Math.max(0,Math.sin(tt*.6+u.ph));}
-      if(d.tail){d.tail.forEach((s,i)=>s.rotation.y=Math.sin(tt*5+u.ph-i*.7)*.28);d.body.rotation.y=Math.sin(tt*5+u.ph+1)*.08;}
-      if(d.top){d.top.rotation.z=Math.sin(tt*1.3+d.ph)*.06;d.top.rotation.x=Math.cos(tt*1.1+d.ph)*.05;}
-      if(d.fresh){const er=sc==='tiempo'?1-sstep(0,250,S.ma):1-S.paleo;d.fresh.scale.setScalar(Math.max(.001,1-er));d.fresh.visible=er<.97;d.old.visible=er>.35;d.old.scale.setScalar(.6+.4*er);}
-    }
-    for(const c of CLUES)this.arcs[c.id].visible=this.features&&sc==='evid'&&S.sel===c.id;}
+      let g=0;if(this.features){if(sc==='tiempo')g=1;else if(sc==='puzle')g=colored(b.cat)?1:0;else if(sc==='evid'&&S.sel===b.cat)g=2;}
+      U.uBlobGlow.value[bi]=g;const cc=new THREE.Color(b.clue.color);U.uBlobCol.value[bi].set(cc.r,cc.g,cc.b);});
+    const pxw=1/(2.1657*this.rect.s/(this.dist-1.045));
+    for(const u of this.units){const o=u.obj,b=u.b;const vis=this.features&&(sc==='evid'||sc==='puzle'||sc==='tiempo');o.visible=vis;if(!vis)continue;
+      const st=sc==='evid'?(S.on.has(b.cat)?'color':'glow'):sc==='puzle'?(colored(b.cat)?'color':'clue'):'color';o.material.map=MK[b.cat][st];
+      const up=T3(apply(this.M[b.plate],b.local)).normalize();
+      if(up.clone().applyQuaternion(this.root.quaternion).z<.48){o.visible=false;continue;}
+      o.position.copy(up).multiplyScalar(1.045);const px=(sc==='evid'&&S.sel===b.cat)?54:46;const s=px*(160/108)*pxw;o.scale.set(s,s,1);o.renderOrder=3;}
+    for(const cid of CATIDS)this.arcs[cid].visible=this.features&&sc==='evid'&&S.sel===cid;}
     this.dist+=(this.distTo-this.dist)*.06;this.cam.position.set(0,0,this.dist);this.cam.lookAt(0,0,0);this.cam.updateMatrixWorld();
     {const kk=1-Math.exp(-dt*6);['x','y','s'].forEach(k=>this.rect[k]+=(this.rectTo[k]-this.rect[k])*kk);}
     this.root.quaternion.setFromEuler(new THREE.Euler(S.rot[1]*RAD,-Math.PI/2-S.rot[0]*RAD,0,'XYZ'));
@@ -1048,35 +1128,35 @@ function az(k,p){const a=PL[k].axis;const ref=Math.abs(a[2])<.9?[0,0,1]:[1,0,0];
 function target(k){return apply(rodrigues(PL[k].axis,PL[k].angle),vec(...CENTER[k]));}
 function lookAt(v){const q=ll(v);S.rotTarget=[q[0],clamp(q[1],-62,62)];}
 function focusPiece(k){const a=apply(gA.M[k]||I3,vec(...CENTER[k])),b=target(k);lookAt(norm([a[0]+b[0],a[1]+b[1],a[2]+b[2]]));}
-function place(k){S.flash={k,t:performance.now()};S.placed.add(k);S.pfTo[k]=1;(FOLLOW[k]||[]).forEach(j=>S.pfTo[j]=1);toast(PLACED_MSG[k],gA.project(target(k),1.02),T.toastFit);S.pieceT=performance.now();S.hand=false;
+function place(k){S.flash={k,t:performance.now()};S.placed.add(k);S.pfTo[k]=1;(FOLLOW[k]||[]).forEach(j=>S.pfTo[j]=1);toast(TX.toastFit,null,T.toastFit);$('hintBtn').classList.remove('pulse');S.pieceT=performance.now();S.hand=false;
   const nx=nextPiece();if(nx){setTimeout(()=>{if(S.scene==='puzle'&&!drag)focusPiece(nx);},T.puzzleFocus);puzzlePrompt();}else finish();}
-function puzzlePrompt(){const nx=nextPiece();if(!nx)return;setBubble(TX.puzzle,S.hand&&S.placed.size?TX.puzzleHelp(SHORT[nx]):TX.puzzleS(SHORT[nx]));
+function puzzlePrompt(){const nx=nextPiece();if(!nx)return;setBubble(TX.puzzle,S.hint?TX.puzzleHintS:TX.puzzleS(SHORT[nx]));
   const d=$('dots');d.hidden=false;d.textContent='';MOV.forEach(k=>{const i=document.createElement('i');if(S.placed.has(k))i.className='ok';else if(k===nx)i.className='now';d.append(i);});}
 function finish(){S.done=true;$('dock').hidden=true;
-  setTimeout(()=>{if(S.scene!=='puzle')return;S.pfTo.seasia=1;S.gfTo=1;S.paleoTo=1;S.fillTo=1;S.edgeTo=0;S.rotTarget=[5,-15];S.alive=true;},T.finishPangaea);
-  setTimeout(()=>{if(S.scene!=='puzle')return;setBubble(TX.greatJob,TX.greatJobS);setCta(null);S.finT=setTimeout(()=>{if(S.scene==='puzle'&&!paused)go('tiempo');},T.finishRead);},T.finishMsg);}
+  setTimeout(()=>{if(S.scene!=='puzle')return;S.pfTo.seasia=1;S.paleoTo=1;S.fillTo=1;S.edgeTo=0;},600);
+  setTimeout(()=>{if(S.scene!=='puzle')return;setBubble(TX.greatJob,TX.greatJobS);$('dots').hidden=true;$('hintBtn').hidden=true;setCta(null);S.finT=setTimeout(()=>{if(S.scene==='puzle'&&!paused)go('tiempo');},T.finishRead);},T.finishMsg);}
 
 // ---------- interacción ----------
 function stageXY(e){const r=$('stage').getBoundingClientRect();return [(e.clientX-r.left)/r.width*1920,(e.clientY-r.top)/r.height*1080];}
 let drag=null;
-$('stage').addEventListener('pointerdown',()=>{paused=false;},true);
+$('stage').addEventListener('pointerdown',()=>{paused=false;S.lastTouch=performance.now();$('hintBtn').classList.remove('pulse');},true);
 canvas.addEventListener('pointerdown',e=>{const [x,y]=stageXY(e);try{canvas.setPointerCapture(e.pointerId);}catch(_){}drag={x,y,rot:S.rot.slice(),moved:0};S.lastTouch=performance.now();
   if(S.scene==='puzle'&&!S.done){const p=gA.pick(x,y);if(p){let k=null;for(const m of MOV){if(S.placed.has(m))continue;if([m].concat(FOLLOW[m]||[]).some(j=>gA.isOn(j,p))){k=m;break;}}if(!k){k=gA.plateAt(p);k=LEAD[k]||k;}drag.tap=k;if(k&&MOV.includes(k)&&!S.placed.has(k)){drag.plate=k;drag.phi0=az(k,p);drag.f0=S.pf[k];S.rotTarget=null;}}}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=stageXY(e);const dx=x-drag.x,dy=y-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));S.lastTouch=performance.now();
   if(drag.plate){const p=gA.pick(x,y);if(p){const k=drag.plate;let d=az(k,p)-drag.phi0;d=Math.atan2(Math.sin(d),Math.cos(d));setPf(k,clamp(drag.f0+d/PL[k].angle,0,1));}return;}
-  if(S.scene==='redsea'||drag.moved<6)return;S.rotTarget=null;S.auto=false;S.rot=[drag.rot[0]-dx*.2,clamp(drag.rot[1]+dy*.2,-85,85)];});
+  if(S.scene==='redsea'||drag.moved<6)return;S.rotTarget=null;S.auto=false;if(S.sway){S.sway=false;$('dragHint').hidden=true;}S.rot=[drag.rot[0]-dx*.2,clamp(drag.rot[1]+dy*.2,-85,85)];});
 function endDrag(e){if(!drag)return;const d=drag;drag=null;S.lastTouch=performance.now();
-  if(d.plate){const k=d.plate;if(S.pf[k]>.72||(PL[k].angle<.35&&d.moved>24))place(k);else if(V.tips==='on'){if(d.moved<10)toast(TX.tipTap(SHORT[k]));else if(S.pf[k]<.25)toast(TX.tipOther);}return;}
+  if(d.plate){dropPiece(d.plate,d.moved);return;}
   if(d.moved>=10)return;const [x,y]=stageXY(e);
   if(S.scene==='tiempo'&&S.today){const p=gA.pick(x,y);if(p&&Math.acos(clamp(dot(p,RS),-1,1))<9*RAD){go('redsea');return;}}
-  if(S.scene==='evid'){const p=gA.pick(x,y);if(p){let best=null,bd=9;gA.blobPos.forEach((q,bi)=>{if(!q)return;const a=Math.acos(clamp(dot(p,q),-1,1));if(a<Math.max(BLOBS[bi].r,6.5*RAD)&&a<bd){bd=a;best=BLOBS[bi];}});if(best)tapEv(best.clue.id,true);}return;}
-  if(S.scene==='puzle'&&d.tap==='africa'){if(V.tips==='on')toast(TX.tipAfrica);return;}
+  if(S.scene==='evid'){const p=gA.pick(x,y);if(p){let best=null,bd=9;gA.blobPos.forEach((q,bi)=>{if(!q)return;const a=Math.acos(clamp(dot(p,q),-1,1));if(a<Math.max(BLOBS[bi].r,6.5*RAD)&&a<bd){bd=a;best=BLOBS[bi];}});if(best)tapEv(best.cat,true);}return;}
+  if(S.scene==='puzle'&&d.tap==='africa'){if(V.tips==='on')tipT(TX.tipAfrica);return;}
   if(S.scene==='comp'){let k=null;const pa=gA.pick(x,y),pb=gB.pick(x,y);if(pa)k=gA.plateAt(pa);else if(pb)k=gB.plateAt(pb);if(k){S.hi=k;clearTimeout(S.hiT);S.hiT=setTimeout(()=>S.hi=null,T.compareHighlight);toast(PLATE_NAMES[k]);}}}
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-function toast(msg,pos,ms){const el=$('toast');$('toastT').textContent=msg;el.hidden=false;const x=pos?pos.x:gA.rect.x+gA.rect.s/2,y=pos?pos.y-70:gA.rect.y+110;
-  el.style.left=clamp(x,380,1540)+'px';el.style.top=clamp(y,90,1000)+'px';clearTimeout(S.toastT);S.toastT=setTimeout(()=>el.hidden=true,ms||T.toast);}
+function toast(msg,pos,ms){const el=$('toast');$('toastT').textContent=msg;el.hidden=false;const x=pos?pos.x:945,y=pos?(pos.abs?pos.y:pos.y-70):91;
+  el.style.left=clamp(x,380,1540)+'px';el.style.top=clamp(y,60,1000)+'px';clearTimeout(S.toastT);S.toastT=setTimeout(()=>el.hidden=true,ms||T.toast);}
 function setBubble(a,b){$('dock').hidden=false;$('bubble').hidden=false;$('bT').textContent=a;$('bS').textContent=b||'';$('bS').hidden=!b;}
-function showFact(){const m=$('motor'),f=$('fact');f.hidden=false;f.style.top=(m.offsetTop+m.offsetHeight+24)+'px';}
+function showFact(){const m=$('motor'),f=$('fact');f.hidden=false;f.style.top=(m.offsetTop+m.offsetHeight+24)+'px';$('cta').classList.remove('off');}
 // v2.5: la animación empieza de cero cada vez y el fun fact sale cuando se ve la fumarola (y se queda)
 function heatStart(){const s=$('heatSvg');clearTimeout(S.factT);$('fact').hidden=true;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.pauseAnimations();s.setCurrentTime((T.heatP1+T.heatRot+T.heatOpen+T.heatZoom+T.heatP2*.8)/1000);showFact();return;}
@@ -1086,21 +1166,22 @@ $('cta').addEventListener('click',()=>{if(ctaFn)ctaFn();});
 
 
 // ---------- evidencias ----------
-function renderEv(){const box=$('evs');box.textContent='';CLUES.forEach(c=>{const b=document.createElement('button');b.className='ev'+(S.on.has(c.id)?' on':'')+(S.sel===c.id?' open':'');b.style.setProperty('--c',c.color);
-  const row=document.createElement('div');row.className='row';const cv=document.createElement('canvas');cv.width=cv.height=168;const x=cv.getContext('2d');
-  x.fillStyle=c.color;x.beginPath();x.arc(84,84,84,0,7);x.fill();x.fillStyle='#262626';x.beginPath();x.arc(84,84,66,0,7);x.fill();
-  if(c.id==='mont'||c.id==='escudo')glyph(x,c.id,84,90,92,'live');else glyph(x,c.id,84,86,98,'fossil');
-  const tx=document.createElement('div');const h=document.createElement('h3');h.textContent=c.name;const sm=document.createElement('small');sm.textContent=c.what;tx.append(h,sm);
+function catCanvas(id,on){const cv=document.createElement('canvas');cv.width=cv.height=168;const x=cv.getContext('2d');x.fillStyle='#efefef';x.beginPath();x.arc(84,84,84,0,7);x.fill();
+  x.fillStyle='#161616';x.beginPath();x.arc(84,84,64,0,7);x.fill();if(on){x.strokeStyle=CATS[id].color;x.lineWidth=8;x.beginPath();x.arc(84,84,62,0,7);x.stroke();}icon(x,id,84,84,128,CATS[id].color);return cv;}
+function renderEv(){const box=$('evs');box.textContent='';CATIDS.forEach(id=>{const T2=TX.cats[id];const b=document.createElement('button');const lit=S.scene==='puzle'?S.lit.has(id):S.on.has(id);b.className='ev'+(lit?' on':'')+(S.sel===id?' open':'');b.style.setProperty('--c',CATS[id].color);
+  const row=document.createElement('div');row.className='row';const cv=catCanvas(id,lit);
+  const tx=document.createElement('div');const h=document.createElement('h3');h.textContent=T2.name;const sm=document.createElement('small');sm.textContent=T2.what;tx.append(h,sm);
   const tk=document.createElement('i');tk.className='tick';row.append(cv,tx,tk);
-  const more=document.createElement('div');more.className='more';const p=document.createElement('p');p.textContent=c.fact;const em=document.createElement('em');em.textContent=TX.foundIn+c.where+'.';more.append(p,em);
-  b.append(row,more);b.addEventListener('click',()=>tapEv(c.id));box.append(b);});
-  $('colN').textContent=`${S.on.size} ${TX.of} ${CLUES.length}`;}
-function tapEv(id,fromGlobe){S.lastTouch=performance.now();const c=CLUES.find(x=>x.id===id);
+  const more=document.createElement('div');more.className='more';const p=document.createElement('p');p.textContent=T2.fact;const em=document.createElement('em');em.textContent=T2.where;more.append(p,em);
+  b.append(row,more);b.addEventListener('click',()=>S.scene==='puzle'?toggleLit(id):tapEv(id));box.append(b);});
+  $('colN').textContent=`${S.on.size} ${TX.of} ${CATIDS.length}`;}
+function catCenter(id){const s=[0,0,0];BLOBS.forEach(b=>{if(b.cat!==id)return;s[0]+=b.local[0];s[1]+=b.local[1];s[2]+=b.local[2];});return norm(s);}
+function tapEv(id,fromGlobe){S.lastTouch=performance.now();
   if(S.sel===id){if(fromGlobe)return;S.sel=null;renderEv();return;}
   S.sel=id;S.on.add(id);renderEv();
-  if(S.scene==='evid'){const s=[0,0,0];c.blobs.forEach(b=>{const v=vec(b[1],b[2]);s[0]+=v[0];s[1]+=v[1];s[2]+=v[2];});lookAt(norm(s));evidPrompt();}}
+  if(S.scene==='evid'){lookAt(catCenter(id));evidPrompt();}}
 function evidPrompt(){const n=S.on.size;
-  if(n<CLUES.length){setBubble(n?TX.evSame:TX.evTapCard,n?TX.evLeft(CLUES.length-n):TX.evTapCardS);setCta(null);}
+  if(n<CATIDS.length){setBubble(n?TX.evSame:TX.evTapCard,n?TX.evLeft(CATIDS.length-n):TX.evTapCardS);setCta(null);}
   else{setBubble(TX.evDone,TX.evDoneS);setCta(TX.rebuild,()=>go('puzle'));}}
 
 // ---------- línea de tiempo ----------
@@ -1116,12 +1197,10 @@ function setMa(ma){S.ma=clamp(ma,0,TMAX);const f=(TMAX-S.ma)/TMAX;$('knob').styl
 let msKey=null;
 // Where the image and the text of each milestone appear: free areas left and right of the globe, above the timeline (provisional layout).
 // t = text box [x, y]; i = image [x, y, w, h]. Width of the text box: 430 px.
-const MSL=[
-  {t:[60,300],i:[1430,70,430,300]},  {t:[1430,110],i:[60,300,430,280]}, {t:[1430,420],i:[1430,60,430,300]}, {t:[60,580],i:[60,290,430,250]},
-  {t:[60,300],i:[1430,400,430,300]}, {t:[1430,420],i:[1430,60,430,300]}, {t:[60,300],i:[60,560,430,220]},  {t:[60,560],i:[60,290,430,250]}];
+const MSL=Array.from({length:8},()=>({t:[120,548],i:[120,220,540,304]}));   // v4.0: ficha fija (60,300) e imagen (60,560), 430 × 220, igual en todos los hitos (21/12)
 function renderMs(){const te=$('msTxt'),ie=$('msPic');if(S.scene!=='tiempo'){te.hidden=ie.hidden=true;return;}
   let idx=0;EVENTS.forEach((e,i)=>{if(S.ma<=e[0]+.5)idx=i;});
-  const today=idx===EVENTS.length-1;if(today!==S.today){S.today=today;gA.features=!today;if(today)S.rotTarget=RS_VIEW.slice();}
+  const today=idx===EVENTS.length-1;if(today!==S.today){S.today=today;gA.features=true;if(today&&S.view==='globe')S.rotTarget=RS_VIEW.slice();}
   if(idx===msKey)return;msKey=idx;const m=TX.ms[idx],e=EVENTS[idx],L=MSL[idx];
   $('msImg').textContent=m.img;$('msAge').textContent=e[0]?TX.maAgo(e[0]):TX.today;$('msT').textContent=m.title;$('msP').textContent=m.text;
   te.style.left=L.t[0]+'px';te.style.top=L.t[1]+'px';ie.style.left=L.i[0]+'px';ie.style.top=L.i[1]+'px';ie.style.width=L.i[2]+'px';ie.style.height=L.i[3]+'px';
@@ -1131,13 +1210,17 @@ const RS=vec(38.5,20.5),RS_VIEW=[38,8];
 // At Today the evidence leaves the globe and only the Red Sea is touchable: a glowing ring on the sea, joined by a thin line to a
 // "Tap the Red Sea" pill outside the globe. The globe can still be turned; when the Red Sea is out of sight an arrow on the rim points to it,
 // and after T.rsReturn without a touch the globe turns back by itself.
-function drawRs(){const ring=$('rsMark'),pill=$('rsPill'),edge=$('rsEdge'),link=$('rsLink');const on=S.scene==='tiempo'&&S.today;
+function rsPillUp(x,y){const pill=$('rsPill'),link=$('rsLink'),py=Math.max(150,y-95);   // v4.3: píldora encima del aro, sin salirse del globo/mapa
+  pill.classList.remove('left');pill.classList.add('up');pill.style.left=x+'px';pill.style.top=py+'px';
+  link.setAttribute('x1',x.toFixed(1));link.setAttribute('y1',(y-55).toFixed(1));link.setAttribute('x2',x.toFixed(1));link.setAttribute('y2',py.toFixed(1));}
+function drawRs(){const ring=$('rsMark'),pill=$('rsPill'),edge=$('rsEdge'),link=$('rsLink');const on=S.scene==='tiempo'&&S.today;rsXY=null;
   if(!on){ring.hidden=pill.hidden=edge.hidden=true;link.style.display='none';return;}
+  if(S.view==='map'){const q=mxy(38.5,20.5);rsXY=q;ring.hidden=false;pill.hidden=false;edge.hidden=true;link.style.display='';ring.style.left=q[0]+'px';ring.style.top=q[1]+'px';ring.style.pointerEvents='none';
+    rsPillUp(q[0],q[1]);return;}
+  ring.style.pointerEvents='';
   const r=gA.rect,cx=r.x+r.s/2,cy=r.y+r.s/2,R=r.s*.437;const q=gA.project(RS,1.01);let dx=q.x-cx,dy=q.y-cy,d=Math.hypot(dx,dy);if(d<1){dx=1;dy=0;d=1;}
   const vis=q.front&&d<R*.82;ring.hidden=!vis;pill.hidden=!vis;edge.hidden=vis;link.style.display=vis?'':'none';
-  if(vis){ring.style.left=q.x+'px';ring.style.top=q.y+'px';const side=q.x>=cx?1:-1;const px=cx+side*(R+60),py=clamp(q.y,120,780);
-    pill.style.left=px+'px';pill.style.top=py+'px';pill.classList.toggle('left',side<0);
-    const ex=q.x+side*55;link.setAttribute('x1',ex.toFixed(1));link.setAttribute('y1',q.y.toFixed(1));link.setAttribute('x2',px.toFixed(1));link.setAttribute('y2',py.toFixed(1));}
+  if(vis){ring.style.left=q.x+'px';ring.style.top=q.y+'px';rsPillUp(q.x,q.y);}
   else{const ux=dx/d,uy=dy/d;edge.style.left=(cx+ux*(R+56))+'px';edge.style.top=(cy+uy*(R+56))+'px';edge.querySelector('svg').style.transform=`rotate(${Math.atan2(uy,ux)}rad)`;}
   if(!drag&&!S.rotTarget&&performance.now()-S.lastTouch>T.rsReturn&&(Math.abs(wrap(S.rot[0]-RS_VIEW[0]))>3||Math.abs(S.rot[1]-RS_VIEW[1])>3))S.rotTarget=RS_VIEW.slice();}
 ['rsMark','rsPill'].forEach(id=>$(id).addEventListener('click',()=>go('redsea')));
@@ -1149,32 +1232,33 @@ $('play').addEventListener('click',()=>{S.lastTouch=performance.now();const agai
   const end=()=>{if(!on)return;on=false;const w=tr.getBoundingClientRect().width;let best=null;EVENTS.forEach(ev=>{const dpx=Math.abs(ev[0]-S.ma)/TMAX*w;if(dpx<w*.02&&(!best||dpx<best.d))best={d:dpx,ma:ev[0]};});if(best)setMa(best.ma);};tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end);})();
 
 // ---------- escenas ----------
-const LAY={intro:{x:540,y:70,s:960},intro2:{x:450,y:190,s:640},heat:{x:30,y:240,s:760},attract:{x:183,y:272,s:582},center:{x:510,y:90,s:900},evid:{x:420,y:44,s:860},tl:{x:560,y:36,s:820},cA:{x:200,y:110,s:700},cB:{x:1020,y:110,s:700},off:{x:2000,y:130,s:760},rs:{x:-230,y:-60,s:1200}};
+const LAY={puz:{x:441.5,y:36.5,s:1007},intro:{x:540,y:70,s:960},intro2:{x:450,y:190,s:640},heat:{x:30,y:240,s:760},attract:{x:183,y:272,s:582},center:{x:510,y:90,s:900},evid:{x:420,y:44,s:860},tl:{x:880,y:30,s:780},cA:{x:200,y:110,s:700},cB:{x:1020,y:110,s:700},off:{x:2000,y:130,s:760},rs:{x:-230,y:-60,s:1200}};
 const HDR=TX.hdr;
-const ALLH=['still','attract','attractBg','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
+const ALLH=['dragHint','heatDim','hintBtn','viewSw','attract','attractBg','motor','fact','ask','redsea','col','dock','toast','tl','tip','msTxt','msPic','rsMark','rsPill','rsEdge','introNav','skip','lA','lB','cta','dots'];
 function fullPangea(v){KEYS.forEach(k=>{S.pf[k]=S.pfTo[k]=k==='africa'?0:v;});S.gf=S.gfTo=v;S.paleo=S.paleoTo=v;S.fill=S.fillTo=v;}
-function showHeat(){clearTimeout(S.motorT);if(S.scene!=='motor')return;S.heat=true;showHint();$('motor').hidden=false;gA.rectTo=Object.assign({},LAY.intro2);setBubble(TX.motorTitle,TX.motorTitleS);heatStart();introDots(1);setCta(TX.continue,()=>go('ask'));}
+function showHeat(){clearTimeout(S.motorT);if(S.scene!=='motor')return;S.heat=true;S.sway=false;showHint();$('dragHint').hidden=true;$('heatDim').hidden=false;$('stage').classList.add('heat');$('motor').hidden=false;setBubble(TX.motorTitle,TX.motorTitleS);introDots(1);setCta(TX.continue,()=>go('ask'));$('cta').classList.add('off');heatStart();}   // v4.9: el globo se queda como en la intro 1, la pantalla se oscurece y Continue no se activa hasta el fun fact
 function introDots(n){const d=$('dots');d.hidden=false;d.textContent='';for(let i=0;i<3;i++){const e=document.createElement('i');e.className=i<n?'ok':i===n?'now':'';d.append(e);}}
 function intro(n,ms,next){clearTimeout(S.motorT);S.introNext=next;$('introNav').hidden=false;$('skip').hidden=false;
   [...document.querySelectorAll('#introNav .bars i')].forEach((b,i)=>{b.className='';void b.offsetWidth;b.style.setProperty('--d',ms+'ms');b.className=i<n?'done':i===n&&!paused?'run':'';});
   S.motorT=setTimeout(()=>{if(!paused&&S.introNext===next){S.introNext=null;next();}},ms);}
 function setSteps(sc){const i={evid:0,puzle:1,tiempo:2,redsea:3}[sc];$('steps').hidden=sc==='attract'||sc==='redsea';[...$('steps').children].forEach((li,j)=>{li.className=i===undefined?'':j<i?'done':j===i?'now':'';});}
-function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.anyT=performance.now();S.stillPreview=false;if(typeof hideStill==='function')hideStill();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
-  if(typeof askSeqStop==='function')askSeqStop();ALLH.forEach(id=>$(id).hidden=true);canvas.classList.toggle('dim',false);
+function go(sc,fromHistory){clearTimeout(S.motorT);clearTimeout(S.factT);if(!fromHistory&&S.scene!==sc)HIST.push(S.scene);S.scene=sc;S.lastTouch=performance.now();S.anyT=performance.now();S.heat=false;S.endAt=0;S.compare=false;S.tween=null;S.hold=0;S.introNext=null;S.today=false;msKey=null;gA.features=false;clearTimeout(S.finT);showHint();$('back').disabled=!HIST.length;
+  if(typeof askSeqStop==='function')askSeqStop();ALLH.forEach(id=>$(id).hidden=true);$('stage').classList.remove('heat');$('cta').classList.remove('off');S.sway=false;canvas.classList.toggle('dim',false);
   S.hi=null;S.sel=null;S.rotTarget=null;S.auto=false;S.done=false;gA.distTo=5.05;gA.features=false;setPlay(false);ctaFn=null;
   S.boundTo=0;S.redTo=0;S.edgeTo=0;
   setSteps(sc);
   const set=(g,l,show)=>{g.rectTo=Object.assign({},LAY[l]);if(!g.show&&show)g.rect=Object.assign({},LAY.off);g.show=show;};set(gB,'off',false);
   const early=['attract','motor','ask','evid','puzle'].includes(sc);
   if(early){fullPangea(0);S.alive=false;}
-  if(sc==='attract'){$('attract').hidden=false;$('attractBg').hidden=false;S.on.clear();S.placed.clear();set(gA,'attract',true);S.auto=true;S.rot=[S.rot[0],8];S.boundTo=0;}
-  if(sc==='motor'){set(gA,'intro',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.motorBubble,TX.motorBubbleS);introDots(0);setCta(TX.whatMoves,showHeat);}
+  if(sc==='attract'){S.view='globe';S.hint=false;S.lit=new Set();$('attract').hidden=false;$('attractBg').hidden=false;S.on.clear();S.placed.clear();set(gA,'attract',true);S.auto=true;S.rot=[S.rot[0],8];S.boundTo=0;}
+  if(sc==='motor'){set(gA,'intro',true);S.auto=false;S.rotTarget=[22,6];S.sway=true;S.swayT=0;$('dragHint').hidden=false;S.boundTo=1;setBubble(TX.motorBubble,TX.motorBubbleS);introDots(0);setCta(TX.whatMoves,showHeat);}
   if(sc==='ask'){$('ask').hidden=false;set(gA,'intro2',true);S.auto=false;S.rotTarget=[22,6];S.boundTo=1;setBubble(TX.askTitle,TX.askP);introDots(2);setCta(TX.findEvidence,()=>go('evid'));askSeq();}
-  if(sc==='evid'){$('col').hidden=false;set(gA,'evid',true);gA.features=true;S.placed.clear();renderEv();evidPrompt();S.rotTarget=[-5,-12];}
-  if(sc==='puzle'){CLUES.forEach(c=>S.on.add(c.id));S.placed.clear();$('col').hidden=false;set(gA,'evid',true);gA.features=true;S.edgeTo=1;renderEv();setCta(null);S.pieceT=performance.now();S.hand=true;puzzlePrompt();focusPiece(nextPiece());}
-  if(sc==='tiempo'){CLUES.forEach(c=>S.on.add(c.id));set(gA,'tl',true);gA.features=true;['tl','tip'].forEach(id=>$(id).hidden=false);msKey=null;setMa(TMAX);S.rotTarget=[5,-15];S.playAt=0;}
+  if(sc==='evid'){S.view='globe';S.hint=false;S.lit=new Set();$('col').hidden=false;set(gA,'evid',true);gA.features=true;S.placed.clear();renderEv();evidPrompt();S.rotTarget=[-5,-12];}
+  if(sc==='puzle'){CATIDS.forEach(x=>S.on.add(x));S.placed.clear();S.hint=false;S.lit=new Set();S.flash=null;$('col').hidden=false;set(gA,'puz',true);gA.features=true;S.edgeTo=1;renderEv();setCta(null);S.pieceT=performance.now();S.hand=true;puzzlePrompt();focusPiece(nextPiece());}
+  if(sc==='tiempo'){CATIDS.forEach(x=>S.on.add(x));set(gA,'tl',true);gA.features=true;['tl','tip'].forEach(id=>$(id).hidden=false);msKey=null;setMa(TMAX);S.rotTarget=[5,-15];S.playAt=0;}
   if(sc==='comp'){KEYS.forEach(k=>S.pfTo[k]=0);S.gfTo=0;S.paleoTo=0;S.fillTo=0;S.alive=false;set(gA,'cA',true);set(gB,'cB',true);['lA','lB'].forEach(id=>$(id).hidden=false);setBubble(TX.compBubble,TX.compBubbleS);$('dots').hidden=true;setCta(TX.andToday,()=>go('redsea'));S.rotTarget=[10,-10];}
   if(sc==='redsea'){KEYS.forEach(k=>S.pfTo[k]=0);S.gfTo=0;S.paleoTo=0;S.fillTo=0;S.alive=false;$('redsea').hidden=false;set(gA,'rs',true);S.rotTarget=[39,20];S.redTo=0;S.boundTo=0;S.rsStart=performance.now();}
+  syncUI();
 }
 
 // ---------- review bar: Back / Forward / Go to / Variants / Restart ----------
@@ -1186,17 +1270,12 @@ $('back').addEventListener('click',back);$('fwd').addEventListener('click',fwd);
 $('reset').addEventListener('click',()=>{HIST.length=0;paused=false;go('attract',true);$('back').disabled=true;});
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('select'))return;if(e.key==='ArrowLeft'){e.preventDefault();back();}else if(e.key==='ArrowRight'){e.preventDefault();fwd();}});
 const jump=$('jump');ORDER.forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;jump.appendChild(o);});
-{const o=document.createElement('option');o.value='__still';o.textContent='U · Inactivity: "Still there?" (over Step 1)';jump.appendChild(o);}
-jump.addEventListener('change',()=>{const v=jump.value;jump.value='';if(v==='__still'){paused=false;go('evid');S.anyT=performance.now()-T.idleAsk;return;}if(v){paused=false;go(v);}});
-[['vIdle','idle'],['vTips','tips'],['vNames','names'],['vAsk','ask']].forEach(([el,k])=>{const s=$(el);s.value=V[k];s.addEventListener('change',()=>{V[k]=s.value;try{localStorage.setItem(KEY+'-'+k+(k==='idle'||k==='ask'?'2':''),V[k]);}catch(e){}if(k==='ask'&&S.scene==='ask')go('ask',true);S.lastTouch=performance.now();S.anyT=performance.now();hideStill();});});
+jump.addEventListener('change',()=>{const v=jump.value;jump.value='';if(v){paused=false;go(v);}});
+[['vTips','tips']].forEach(([el,k])=>{const s=$(el);s.value=V[k];s.addEventListener('change',()=>{V[k]=s.value;try{localStorage.setItem(KEY+'-'+k,V[k]);}catch(e){}if(k==='ask'&&S.scene==='ask')go('ask',true);S.lastTouch=performance.now();S.anyT=performance.now();});});
 
-// v3.2: inactividad. Cualquier toque reinicia la cuenta; el toque sobre el aviso solo lo cierra (no llega a lo de debajo)
-S.anyT=performance.now();S.stillAt=0;
-function hideStill(){$('still').hidden=true;S.stillAt=0;}
-function showStill(){if(!$('still').hidden)return;$('still').hidden=false;S.stillAt=performance.now();}
-$('stage').addEventListener('pointerdown',()=>{S.anyT=performance.now();},true);
-$('still').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();hideStill();S.anyT=performance.now();S.lastTouch=performance.now();});
-$('still').addEventListener('click',e=>e.stopPropagation());
+// v4.5: inactividad sin aviso. Cualquier toque o arrastre reinicia la cuenta
+S.anyT=performance.now();
+['pointerdown','pointermove','pointerup'].forEach(ev=>$('stage').addEventListener(ev,e=>{if(ev!=='pointermove'||e.buttons)S.anyT=performance.now();},true));
 $('attract').addEventListener('click',()=>go('motor'));$('again').addEventListener('click',()=>go('attract'));
 $('skip').addEventListener('click',()=>{const f=S.introNext;if(f){S.introNext=null;f();}});
 
@@ -1204,33 +1283,36 @@ $('skip').addEventListener('click',()=>{const f=S.introNext;if(f){S.introNext=nu
 // ---------- plate names (intro, selector "Plate names") and the Red Sea name on the ending ----------
 const NS='http://www.w3.org/2000/svg';
 const lblSvg=$('lbls');
-const PLBL=TX.plateNames.map(([t,lo,la])=>{const e=document.createElementNS(NS,'text');e.textContent=t.toUpperCase();e.setAttribute('class','plbl');lblSvg.append(e);return {e,v:vec(lo,la),w:0};});
+const PLBL=[['African plate',18,2],['Arabian plate',47,23],['Eurasian plate',45,52],['Indian plate',77,12],['South American plate',-52,-14],['North American plate',-98,46],['Antarctic plate',30,-74],['Australian plate',132,-26],['Pacific plate',-150,5]].map(([t,lo,la])=>{const e=document.createElementNS(NS,'text');e.textContent=t.toUpperCase();e.setAttribute('class','plbl');lblSvg.append(e);return {e,v:vec(lo,la)};});   // v4.8: solo las placas más destacadas (revisión de contenidos 22/12)
 const rsLbl=document.createElementNS(NS,'text');rsLbl.textContent=TX.redSea;rsLbl.setAttribute('class','rslbl');lblSvg.append(rsLbl);
-function drawLabels(){const showP=V.names==='on'&&(S.scene==='motor'||S.scene==='ask')&&S.bound>.5;const r=gA.rect,cx=r.x+r.s/2,cy=r.y+r.s/2,R=r.s*.437;
+function drawLabels(){const showP=V.names==='on'&&S.scene==='motor'&&!S.heat&&S.bound>.5;const r=gA.rect,cx=r.x+r.s/2,cy=r.y+r.s/2,R=r.s*.437;
   for(const L of PLBL){if(!showP){L.e.style.display='none';continue;}L.e.style.display='';if(!L.w)L.w=L.e.getComputedTextLength()||L.e.textContent.length*14;
     const q=gA.project(L.v,1.01);const fits=q.front&&Math.hypot(Math.abs(q.x-cx)+L.w/2,Math.abs(q.y-cy)+12)<R*.96;   // only if the whole name fits inside the globe
     L.e.style.display=fits?'':'none';L.e.setAttribute('x',q.x.toFixed(1));L.e.setAttribute('y',(q.y+7).toFixed(1));}
   const rs=S.scene==='redsea';rsLbl.style.display=rs?'':'none';if(rs){const q=gA.project(vec(38.5,20.5),1.01);rsLbl.setAttribute('x',(q.x+34).toFixed(1));rsLbl.setAttribute('y',(q.y+8).toFixed(1));}}
 // ---------- guía del puzle ----------
-function drawGuide(){const g=$('guide');const k=S.scene==='puzle'&&!S.done?nextPiece():null;if(!k){g.style.opacity=0;return;}
-  if(!S.hand&&!drag&&performance.now()-Math.max(S.pieceT||0,S.lastTouch)>T.puzzleHelp){S.hand=true;puzzlePrompt();}
-  const a=apply(gA.M[k],vec(...CENTER[k])),b=target(k);const pts=[];let ok=true;const N=18;
-  for(let i=0;i<=N;i++){const t=i/N;const v=norm([0,1,2].map(j=>a[j]*(1-t)+b[j]*t));const p=gA.project(v,1.02+.05*Math.sin(Math.PI*t));if(!p.front)ok=false;pts.push(p);}
+const mapProj=(v,st)=>{const q=ll(v);const lo=unwrapLon(q[0],st.pv);st.pv=lo;const P=mxy(lo,q[1]);return {x:P[0],y:P[1],front:true};};
+function drawGuide(){const g=$('guide');const k=S.scene==='puzle'&&!S.done?nextPiece():null;if(!k||(!S.hint&&!S.hand)){g.style.opacity=0;return;}
+  if(!S.hint&&!drag&&!mdrag&&performance.now()-Math.max(S.pieceT||0,S.lastTouch)>T.puzzleHelp)$('hintBtn').classList.add('pulse');
+  const a=apply(gA.M[k],vec(...CENTER[k])),b=target(k);const pts=[];let ok=true;const N=18;const mp=S.view==='map',st={pv:null};
+  for(let i=0;i<=N;i++){const t=i/N;const v=norm([0,1,2].map(j=>a[j]*(1-t)+b[j]*t));const p=mp?mapProj(v,st):gA.project(v,1.02+.05*Math.sin(Math.PI*t));if(!p.front)ok=false;pts.push(p);}
   let len=Math.hypot(pts[N].x-pts[0].x,pts[N].y-pts[0].y);if(!ok){g.style.opacity=0;return;}g.style.opacity=1;
-  if(len<170){const mx=(pts[0].x+pts[N].x)/2,my=(pts[0].y+pts[N].y)/2;let ux=(pts[N].x-pts[0].x)/(len||1),uy=(pts[N].y-pts[0].y)/(len||1);if(len<2){ux=1;uy=0;}
-    for(let i=0;i<=N;i++){const s=(i/N-.5)*170;pts[i]={x:mx+ux*s-uy*26*Math.sin(Math.PI*i/N),y:my+uy*s+ux*26*Math.sin(Math.PI*i/N),front:true};}}
+  if(len<170){const mx2=(pts[0].x+pts[N].x)/2,my=(pts[0].y+pts[N].y)/2;let ux=(pts[N].x-pts[0].x)/(len||1),uy=(pts[N].y-pts[0].y)/(len||1);if(len<2){ux=1;uy=0;}
+    for(let i=0;i<=N;i++){const s=(i/N-.5)*170;pts[i]={x:mx2+ux*s-uy*26*Math.sin(Math.PI*i/N),y:my+uy*s+ux*26*Math.sin(Math.PI*i/N),front:true};}}
   $('gPath').setAttribute('d','M'+pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L'));
   const e=pts[N],q=pts[N-1],an=Math.atan2(e.y-q.y,e.x-q.x),c=Math.cos(an),s=Math.sin(an);
   $('gHead').setAttribute('points',[[34,0],[-14,-26],[-14,26]].map(([x,y])=>(e.x+x*c-y*s).toFixed(1)+','+(e.y+x*s+y*c).toFixed(1)).join(' '));
-  const u=drag&&drag.plate?0:(performance.now()%3000)/3000,fi=Math.min(N-1,Math.floor(u*N)),fr=u*N-fi;const p0=pts[fi],p1=pts[fi+1];
-  const hx=p0.x+(p1.x-p0.x)*fr,hy=p0.y+(p1.y-p0.y)*fr,dr=drag&&drag.plate;$('gDot').setAttribute('cx',hx);$('gDot').setAttribute('cy',hy);$('gDot').style.opacity=dr||S.hand?0:1;
+  $('gPath').style.opacity=S.hint?1:0;$('gHead').style.opacity=S.hint?1:0;
+  const u=(drag&&drag.plate)||(mdrag&&mdrag.k)?0:(performance.now()%3000)/3000,fi=Math.min(N-1,Math.floor(u*N)),fr=u*N-fi;const p0=pts[fi],p1=pts[fi+1];
+  const hx=p0.x+(p1.x-p0.x)*fr,hy=p0.y+(p1.y-p0.y)*fr,dr=(drag&&drag.plate)||(mdrag&&mdrag.k);$('gDot').setAttribute('cx',hx);$('gDot').setAttribute('cy',hy);$('gDot').style.opacity=dr||S.hand||!S.hint?0:1;
   $('gHand').setAttribute('transform',`translate(${hx.toFixed(1)} ${hy.toFixed(1)})`);$('gHand').style.opacity=S.hand&&!dr?1:0;}
 
 // ---------- bucle ----------
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
-  const vp=$('vp').getBoundingClientRect();const k=Math.max(.01,Math.min((vp.width-32)/1920,(vp.height-24)/1080));$('stage').style.transform=`translate(-50%,-50%) scale(${k})`;
+  const vp=$('vp').getBoundingClientRect();const cw=cmtOn?CMTW:0;const k=Math.max(.01,Math.min((vp.width-cw-32)/1920,(vp.height-24)/1080));$('stage').style.left=cw?((vp.width-cw)/2)+'px':'50%';$('stage').style.transform=`translate(-50%,-50%) scale(${k})`;
   if(S.auto)S.rot[0]+=4*dt;
+  if(S.sway&&!drag&&!S.rotTarget&&!paused){S.swayT+=dt;S.rot[0]=22+18*Math.sin(S.swayT*.75);}   // v4.9: en la intro 1 el globo se balancea solo para que se vea que gira
   if(S.rotTarget){const kr=1-Math.exp(-dt*3.2);S.rot=[S.rot[0]+wrap(S.rotTarget[0]-S.rot[0])*kr,S.rot[1]+(S.rotTarget[1]-S.rot[1])*kr];if(Math.abs(wrap(S.rotTarget[0]-S.rot[0]))<.2&&Math.abs(S.rotTarget[1]-S.rot[1])<.2)S.rotTarget=null;}
   if(S.scene==='tiempo'){if(S.playAt&&t>S.playAt){S.playAt=0;setPlay(true);S.hold=t+T.tlStop;msBar(T.tlStop);}
     if(S.tween!=null){const dm=S.tween-S.ma,st=dt*T.compareSpeed;if(Math.abs(dm)<=st){setMa(S.tween);S.tween=null;}else setMa(S.ma+Math.sign(dm)*st);}
@@ -1238,15 +1320,14 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
     KEYS.forEach(k2=>{S.pf[k2]=S.pfTo[k2]=frac(k2,S.ma);});S.gf=S.gfTo=frac('__global',S.ma);S.paleo=S.paleoTo=sstep(15,110,S.ma);S.fill=S.fillTo=sstep(150,200,S.ma);S.boundTo=0;S.redTo=0;}
   else{const kp=1-Math.exp(-dt*(S.done?2.2:9)),kg=1-Math.exp(-dt*2.2);KEYS.forEach(k2=>{S.pf[k2]+=(S.pfTo[k2]-S.pf[k2])*kp;});S.gf+=(S.gfTo-S.gf)*kg;S.paleo+=(S.paleoTo-S.paleo)*kg;S.fill+=(S.fillTo-S.fill)*kg;}
   const ku=1-Math.exp(-dt*3.5);S.bound+=(S.boundTo-S.bound)*ku;S.red+=(S.redTo-S.red)*ku;S.edge+=(S.edgeTo-S.edge)*ku;
-  if(S.scene==='evid'&&!paused&&!drag&&t-Math.max(S.lastTouch,S.helpAt||0)>T.evidHelp){S.helpAt=t;const c=CLUES.find(c=>!S.on.has(c.id));if(c){const s=[0,0,0];c.blobs.forEach(b=>{const v=vec(b[1],b[2]);s[0]+=v[0];s[1]+=v[1];s[2]+=v[2];});lookAt(norm(s));}}
-  if(V.idle==='on'&&S.scene==='redsea'&&t-Math.max(S.rsStart,S.lastTouch)>T.redSeaReturn)go('attract');
-  // Sin tocar idleAsk → «Still there?»; sin respuesta idleReset más → Idle. No en Idle ni en el cierre (vuelve solo a Idle a los redSeaReturn), ni con la revisión en pausa
-  if(V.idle==='on'&&S.scene!=='attract'&&S.scene!=='redsea'&&!paused){if(!S.stillAt&&t-S.anyT>T.idleAsk)showStill();else if(S.stillAt&&t-S.stillAt>T.idleReset){hideStill();go('attract');}}
-  else if(S.stillAt&&!S.stillPreview)hideStill();
+  if(S.scene==='evid'&&!paused&&!drag&&t-Math.max(S.lastTouch,S.helpAt||0)>T.evidHelp){S.helpAt=t;const cid=CATIDS.find(x=>!S.on.has(x));if(cid)lookAt(catCenter(cid));}
+  if(S.scene==='redsea'&&t-Math.max(S.rsStart,S.lastTouch)>T.redSeaReturn)go('attract');
+  // Sin tocar idleReset → Idle, sin aviso. No en Idle ni en el cierre (vuelve solo a Idle a los redSeaReturn), ni con la revisión en pausa
+  else if(S.scene!=='attract'&&S.scene!=='redsea'&&!paused&&t-Math.max(S.anyT,S.lastTouch)>T.idleReset)go('attract');
   renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
   for(const g of [gA,gB]){g.update(t,dt);if(!g.show||!ready)continue;const r=g.rect;const y=1080-r.y-r.s;renderer.setViewport(r.x,y,r.s,r.s);renderer.setScissor(Math.max(0,r.x),Math.max(0,y),r.s,r.s);renderer.clearDepth();renderer.render(g.scene,g.cam);}
   $('lA').style.left=(gA.rect.x+gA.rect.s/2)+'px';$('lB').style.left=(gB.rect.x+gB.rect.s/2)+'px';
-  drawGuide();drawRs();drawLabels();
+  drawGuide();drawRs();drawLabels();drawMap();
   requestAnimationFrame(frame);}
 gB.show=false;gB.rect=Object.assign({},LAY.off);
 const fontsReady=document.fonts&&document.fonts.load?Promise.all(['700 64px Roboto','400 26px Roboto','500 26px Roboto','300 26px Roboto'].map(f=>document.fonts.load(f))):Promise.resolve();
@@ -1281,8 +1362,8 @@ const ASK_ICON=[
 const askCols=()=>[...document.querySelectorAll('#ask .colm')];
 function askSeqStop(){(S.askT||[]).forEach(clearTimeout);S.askT=[];S.askAct=-1;$('cta').classList.remove('wait');}
 function askSeq(){askSeqStop();const seq=V.ask!=='static',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('ask').classList.toggle('seq',seq);askCols().forEach((c,i)=>{c.classList.remove('in','act');c.querySelector('b').innerHTML=seq?(rm?ASK_ICON[i]:''):String(i+1);});S.askI=0;
-  if(!seq){S.askI=3;return;}
+  $('ask').classList.toggle('seq',seq);$('ask').classList.remove('ico');askCols().forEach((c,i)=>{c.classList.remove('in','act');c.querySelector('b').innerHTML=seq?(rm?ASK_ICON[i]:''):'';});S.askI=0;
+  if(!seq){void $('ask').offsetWidth;$('ask').classList.add('ico');askCols().forEach((c,i)=>{const id=CATIDS[i];c.style.setProperty('--i',i);c.style.setProperty('--c',CATS[id].color);c.querySelector('b').append(catCanvas(id,true));});S.askI=3;return;}
   if(rm){askCols().forEach(c=>c.classList.add('in'));S.askI=3;return;}
   $('cta').classList.add('wait');S.askT.push(setTimeout(askNext,T.askStart));}
 function askNext(){if(S.scene!=='ask'||S.askI>2)return;const i=S.askI,c=askCols()[i];
@@ -1294,7 +1375,131 @@ function askShrink(fast){const i=S.askAct;if(i<0)return;S.askT.forEach(clearTime
 function askTap(){if(S.scene!=='ask'||!$('ask').classList.contains('seq'))return;
   if(S.askAct>=0)askShrink(true);else if(S.askI<3){S.askT.forEach(clearTimeout);S.askT=[];askNext();}}
 $('ask').addEventListener('click',askTap);
-window.__DE={S,go,gA,gB,place,setPf,tapEv,setMa,nextPiece};
+// =====================================================================================
+// v4.0 (21/12): puzle y línea de tiempo con vista Map / Globe, pista opcional, panel Comments
+// =====================================================================================
+S.lit=new Set();
+const colored=cat=>S.scene!=='puzle'||S.hint||S.lit.has(cat);   // modo color: por categoría encendida o con la pista
+function toggleLit(id){S.lastTouch=performance.now();S.lit.has(id)?S.lit.delete(id):S.lit.add(id);renderEv();}
+const mpc=$('mp'),mx=mpc.getContext('2d');
+const MAPW=1600,MR=MAPW/(2*Math.PI*0.8487),MH=2*1.3523*MR;
+const MAPV={x:500,y:330,k:.5625};
+const RT=[[1,0],[0.9986,0.062],[0.9954,0.124],[0.99,0.186],[0.9822,0.248],[0.973,0.31],[0.96,0.372],[0.9427,0.434],[0.9216,0.4958],[0.8962,0.5571],[0.8679,0.6176],[0.835,0.6769],[0.7986,0.7346],[0.7597,0.7903],[0.7186,0.8435],[0.6732,0.8936],[0.6213,0.9394],[0.5722,0.9761],[0.5322,1]];
+function robXY(lon,lat){const a=Math.min(90,Math.abs(lat))/5,i=Math.min(17,Math.floor(a)),f=a-i;const X=RT[i][0]+(RT[i+1][0]-RT[i][0])*f,Y=RT[i][1]+(RT[i+1][1]-RT[i][1])*f;return [MAPW/2+.8487*MR*X*lon*RAD,MH/2-1.3523*MR*Y*(lat<0?-1:1)];}
+function mxy(lo,la){const p=robXY(lo,la);return [MAPV.x+p[0]*MAPV.k,MAPV.y+p[1]*MAPV.k];}
+const RV={};KEYS.forEach(k=>{RV[k]=LAND[k].coordinates.map(poly=>poly[0].map(c=>vec(c[0],c[1])));});
+const unwrapLon=(lo,pv)=>{if(pv===null)return lo;while(lo-pv>180)lo-=360;while(lo-pv<-180)lo+=360;return lo;};
+function pieceRings(k,pf){const M=rodrigues(PL[k].axis,PL[k].angle*pf);return RV[k].map(ring=>{let pv=null;const o=ring.map(v=>{const q=ll(apply(M,v));const lo=unwrapLon(q[0],pv);pv=lo;return [lo,q[1]];});
+  if(o.length>2&&Math.abs(o[o.length-1][0]-o[0][0])>300){const pl=o[0][1]<0?-90:90;o.push([o[o.length-1][0],pl],[o[0][0],pl]);}return o;});}
+function ringsPath(rings,p){p=p||new Path2D();for(const r of rings)for(const off of [-360,0,360]){r.forEach(([lo,la],i)=>{const q=mxy(lo+off,la);i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]);});p.closePath();}return p;}
+function circRing(c,r){const ref=Math.abs(c[2])<.9?[0,0,1]:[1,0,0];const e1=norm(cross(c,ref)),e2=cross(c,e1);const out=[];let pv=null;
+  for(let i=0;i<=40;i++){const t=i/40*2*Math.PI;const v=c.map((x,j)=>x*Math.cos(r)+(e1[j]*Math.cos(t)+e2[j]*Math.sin(t))*Math.sin(r));const q=ll(v);const lo=unwrapLon(q[0],pv);pv=lo;out.push([lo,q[1]]);}return out;}
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;};
+const hexD=(h,f)=>{const n=parseInt(h.slice(1),16);return `rgb(${[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*f)).join(',')})`;};
+function oceanPath(){const p=new Path2D();let i=0;for(let la=-90;la<=90;la+=2){const q=mxy(-180,la);i++?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]);}for(let la=90;la>=-90;la-=2){const q=mxy(180,la);p.lineTo(q[0],q[1]);}p.closePath();return p;}
+const grpOf=k=>k?[k].concat(FOLLOW[k]||[]):[];
+let PATHS={};
+function mapMode(){return S.view==='map'&&(S.scene==='puzle'||S.scene==='tiempo');}
+function blobLL(b){const M=rodrigues(PL[b.plate].axis,PL[b.plate].angle*S.pf[b.plate]);const c=apply(M,b.local);return {c,q:ll(c)};}
+function drawHintLines(project){mx.save();mx.setLineDash([12,10]);mx.lineWidth=4;mx.lineCap='round';
+  LINKS.forEach(l=>{if(S.scene==='puzle'&&!colored(l.cat))return;const A=BLOBS[l.a],B=BLOBS[l.b];const pa=project.pos(A),pb=project.pos(B);if(!pa||!pb)return;const w=Math.acos(clamp(dot(pa,pb),-1,1));const n=Math.max(8,Math.round(w/.05));
+    mx.strokeStyle=CATS[l.cat].color;mx.shadowColor='rgba(0,0,0,.55)';mx.shadowBlur=3;mx.beginPath();let pen=false,pv=null;
+    for(let i=0;i<=n;i++){const t=i/n;const v=norm(pa.map((x,j)=>x*(1-t)+pb[j]*t));const P=project.pt(v,t,pv);if(!P){pen=false;continue;}pv=P.lo;pen?mx.lineTo(P.x,P.y):mx.moveTo(P.x,P.y);pen=true;}mx.stroke();});mx.restore();}
+function drawMap(){const puz=S.scene==='puzle',tl=S.scene==='tiempo';const map=mapMode();const over=puz&&S.view==='globe'&&(S.hint||S.lit.size>0)&&gA.features&&gA.show;
+  mpc.style.display=(map||over)?'block':'none';mpc.style.pointerEvents=map?'auto':'none';if(!map&&!over)return;mx.clearRect(0,0,1920,1080);
+  if(over){drawHintLines({pos:b=>gA.blobPos[BLOBS.indexOf(b)],pt:(v,t)=>{const q=gA.project(v,1.004+.014*Math.sin(Math.PI*t));const r=gA.rect;return (q.front&&Math.hypot(q.x-r.x-r.s/2,q.y-r.y-r.s/2)<r.s*.41)?{x:q.x,y:q.y,lo:0}:null;}});return;}
+  const W=MAPW*MAPV.k,Hh=MH*MAPV.k,ox=MAPV.x,oy=MAPV.y;const oc=oceanPath();
+  mx.save();const og=mx.createRadialGradient(ox+W/2,oy+Hh/2,0,ox+W/2,oy+Hh/2,W/2);og.addColorStop(0,'#363636');og.addColorStop(.5,'#2f2f2f');og.addColorStop(1,'#1f1f1f');mx.fillStyle=og;mx.fill(oc);mx.clip(oc);
+  const lg=mx.createRadialGradient(ox+W*.33,oy+Hh*.3,0,ox+W*.33,oy+Hh*.3,W*.85);lg.addColorStop(0,'#C6C6C6');lg.addColorStop(.5,'#B4B4B4');lg.addColorStop(1,'#8C8C8C');
+  const nx=puz&&!S.done?nextPiece():null,act=grpOf(nx);
+  if(nx&&S.hint){mx.fillStyle='rgba(255,255,255,.2)';mx.strokeStyle='rgba(255,255,255,.85)';mx.lineWidth=3;act.forEach(k=>{const p=ringsPath(pieceRings(k,1));mx.fill(p);mx.stroke(p);});}
+  const fl=S.flash&&performance.now()-S.flash.t<2400?Math.max(0,Math.min(1,1.25-(performance.now()-S.flash.t)/2400)):0,fg=fl?grpOf(S.flash.k):[];
+  PATHS={};const order=KEYS.filter(k=>!act.includes(k)).concat(act);
+  order.forEach(k=>{const p=ringsPath(pieceRings(k,S.pf[k]));PATHS[k]=p;const a=act.includes(k);
+    mx.fillStyle=a?'#f1f1f1':lg;mx.fill(p);if(fg.includes(k)){mx.fillStyle=`rgba(255,255,255,${fl*.8})`;mx.fill(p);}
+    if(a){mx.save();mx.shadowColor='#33f1e8';mx.shadowBlur=16;mx.strokeStyle='#33f1e8';mx.lineWidth=5;mx.lineJoin='round';mx.stroke(p);mx.restore();}});
+  
+  const bl=BLOBS.map(b=>blobLL(b));
+  BLOBS.forEach((b,i)=>{if(!(tl||colored(b.cat)))return;const col=CATS[b.cat].color;const p=ringsPath([circRing(bl[i].c,b.r)]);mx.fillStyle=hexA(col,.55);mx.fill(p);mx.strokeStyle=hexD(col,.62);mx.lineWidth=4;mx.stroke(p);});
+  if(puz&&(S.hint||S.lit.size>0))drawHintLines({pos:b=>bl[BLOBS.indexOf(b)].c,pt:(v,t,pv)=>{const q=ll(v);const lo=unwrapLon(q[0],pv);const P=mxy(lo,q[1]);return {x:P[0],y:P[1],lo};}});
+  const dpx=44,isz=160*dpx/108;
+  BLOBS.forEach((b,i)=>{const q=bl[i].q;for(const off of [-360,0,360]){const P=mxy(q[0]+off,q[1]);if(P[0]<ox+8||P[0]>ox+W-8)continue;mx.drawImage(MKC[b.cat][(!puz||colored(b.cat))?'color':'clue'],P[0]-isz/2,P[1]-isz/2,isz,isz);}});
+  mx.restore();}
+// muestras del recorrido del centro de cada pieza (para arrastrar en el mapa)
+const PSAMP={};function pathSamples(k){const key=k+MAPV.x+'_'+MAPV.k;if(PSAMP[key])return PSAMP[key];const out=[];let pv=null;for(let i=0;i<=50;i++){const f=i/50;const q=ll(apply(rodrigues(PL[k].axis,PL[k].angle*f),vec(...CENTER[k])));const lo=unwrapLon(q[0],pv);pv=lo;out.push(mxy(lo,q[1]));}return PSAMP[key]=out;}
+function nearestShift(sx,tx){const Wd=MAPW*MAPV.k;let best=0,bd=1e9;for(const s of [-1,0,1]){const d=Math.abs(sx+s*Wd-tx);if(d<bd){bd=d;best=s*Wd;}}return best;}
+let mdrag=null;
+mpc.addEventListener('pointerdown',e=>{const [x,y]=stageXY(e);try{mpc.setPointerCapture(e.pointerId);}catch(_){}S.lastTouch=performance.now();
+  mdrag={x,y,moved:0};
+  if(S.scene==='puzle'&&!S.done){let hit=null;for(const k of KEYS){if(PATHS[k]&&mx.isPointInPath(PATHS[k],x,y))hit=k;}
+    let g=hit?(LEAD[hit]||hit):null;mdrag.tap=g;
+    if(!g||!MOV.includes(g)||S.placed.has(g)){let bd=40;MOV.forEach(m=>{if(S.placed.has(m))return;const s=pathSamples(m);const c=s[Math.round(S.pf[m]*50)];const d=Math.hypot(c[0]+nearestShift(c[0],x)-x,c[1]-y);if(d<bd){bd=d;g=m;}});if(g&&MOV.includes(g)&&!S.placed.has(g))mdrag.tap=g;else g=null;}
+    if(g&&MOV.includes(g)&&!S.placed.has(g)){const s=pathSamples(g),f0=S.pf[g],c=s[Math.round(f0*50)];const sh=nearestShift(c[0],x);mdrag.k=g;mdrag.f0=f0;mdrag.ds=[x-(c[0]+sh),y-c[1]];mdrag.fp=f0;S.rotTarget=null;}}});
+mpc.addEventListener('pointermove',e=>{if(!mdrag)return;const [x,y]=stageXY(e);mdrag.moved=Math.max(mdrag.moved,Math.hypot(x-mdrag.x,y-mdrag.y));S.lastTouch=performance.now();
+  if(mdrag.k){const k=mdrag.k,s=pathSamples(k),tx=x-mdrag.ds[0],ty=y-mdrag.ds[1];let bf=mdrag.fp,bd=1e9;for(let i=0;i<=50;i++){const f=i/50;const d=Math.hypot(s[i][0]+nearestShift(s[i][0],tx)-tx,s[i][1]-ty)+40*Math.abs(f-mdrag.fp);if(d<bd){bd=d;bf=f;}}
+    mdrag.fp=bf;setPf(k,clamp(bf,0,1));}});
+function mapEnd(e){if(!mdrag)return;const d=mdrag;mdrag=null;S.lastTouch=performance.now();
+  if(d.k){dropPiece(d.k,d.moved);return;}
+  if(d.moved>=10)return;const [x,y]=stageXY(e);
+  if(S.scene==='puzle'&&d.tap==='africa'){if(V.tips==='on')tipT(TX.tipAfrica);return;}
+  if(S.scene==='tiempo'&&S.today&&rsXY){if(Math.hypot(x-rsXY[0],y-rsXY[1])<70)go('redsea');}}
+mpc.addEventListener('pointerup',mapEnd);mpc.addEventListener('pointercancel',mapEnd);
+let rsXY=null;
+function tipT(m){toast(m,{x:945,y:304,abs:true});}
+function dropPiece(k,moved){
+  if(S.pf[k]>.72||(PL[k].angle<.35&&moved>24)){place(k);return;}
+  if(S.hint&&moved>=10){S.pfTo[k]=0;(FOLLOW[k]||[]).forEach(j=>S.pfTo[j]=0);tipT(TX.tipHintMiss);return;}
+  if(V.tips==='on'){if(moved<10)tipT(TX.tipTap(SHORT[k]));else if(S.pf[k]<.25)tipT(TX.tipOther);}}
+// ---------- vista Map / Globe ----------
+function placeGlobe(l,show){gA.rectTo=Object.assign({},LAY[l]);if(!gA.show&&show)gA.rect=Object.assign({},LAY.off);gA.show=show;}
+function applyView(){const sc=S.scene,map=S.view==='map',sw=$('viewSw');
+  if(sc!=='puzle'&&sc!=='tiempo'){sw.hidden=true;return;}
+  sw.hidden=false;[...sw.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.view)));
+  if(sc==='puzle'){placeGlobe(map?'off':'puz',!map);Object.assign(MAPV,{x:500,y:314,k:.55625});sw.style.left='825px';sw.style.top=(map?790:996)+'px';}
+  else{placeGlobe(map?'off':'tl',!map);Object.assign(MAPV,{x:740,y:148,k:.6625});sw.style.left='1150px';sw.style.top='774px';}}
+function setView(v){if(v!==S.view){S.view=v;S.lastTouch=performance.now();applyView();}}
+[...$('viewSw').children].forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+// ---------- pista opcional ----------
+function setHint(on){S.hint=!!on;const b=$('hintBtn');b.classList.remove('pulse');b.classList.toggle('on',S.hint);$('hintBtnT').textContent=S.hint?TX.hintBtnOn:TX.hintBtn;if(S.scene==='puzle'&&!S.done)puzzlePrompt();}
+$('hintBtn').addEventListener('click',()=>{S.lastTouch=performance.now();setHint(!S.hint);});
+$('col').append($('hintBtn'));
+function syncUI(){$('col').classList.toggle('compact',S.scene==='puzle');applyView();const pz=S.scene==='puzle';$('hintBtn').hidden=!pz;if(pz)setHint(S.hint);renderCmt();}
+// ---------- panel Comments ----------
+const SCN={attract:'Idle',motor:'Intro 1 y 2',ask:'Intro 3',evid:'Paso 1 · Evidencias',puzle:'Paso 2 · Puzle',tiempo:'Paso 3 · Línea de tiempo',redsea:'Cierre · Mar Rojo'};
+const ST={ok:['Resuelto','#2e7d32'],no:['No resuelto','#c62828'],ct:['Para contenidos','#b26a00']};
+const CMT=[
+ {c:'FD #16',sc:['motor','ask','evid','puzle'],s:'Rehacer el juego como experiencia de indagación y no de emparejar colores; explicar la tectónica y las evidencias antes del reto.',h:'Las 3 pistas (fósiles, rocas, costas) se descubren en el paso 1, antes del puzle, y son la base para reconstruir Pangea. El color queda como pista opcional. Las intros 1 y 2 explican placas y calor interior.',st:'ok'},
+ {c:'FD #137',sc:['motor','ask'],s:'Falta explicar qué es la tectónica de placas, por qué se mueven los continentes y su relación con las fumarolas; discrepancia entre las pantallas 309 y 310.',h:'La intro 1 explica qué son las placas y la intro 2 por qué se mueven (calor del interior) y lo enlaza con las fumarolas hidrotermales (diagrama del calor y dato curioso). El flujo es intro, pistas, puzle: la explicación va antes del puzle, sin discrepancia.',st:'ok'},
+ {c:'FD #138',sc:['attract','motor'],s:'El mensaje clave es demasiado abstracto y no dice por qué la Tierra es dinámica (calor interior, escalas de tiempo muy largas).',h:'El idle pregunta «Continents move. Why?» y la intro responde: el calor del interior de la Tierra mueve las placas. Las pistas de la superficie dicen dónde estaban las piezas.',st:'ok'},
+ {c:'FD #139',sc:['ask','evid','puzle'],s:'El juego es demasiado simple (arrastrar piezas por color). Presentar pistas en la intro, reordenar el juego en torno a ellas, color como pista, y explicar cómo funciona «Need a hint?».',h:'Orden nuevo: intro, 3 pistas, puzle guiado por las pistas. Al tocar una tarjeta de evidencia sus pistas se pintan de su color y se unen con líneas (en globo y en mapa); se pueden encender varias. «Need a hint?» lo hace con todas las categorías y además muestra dónde colocar la pieza (destino y flecha); «Hide hint» lo quita. Si no se acierta en 10 s, el botón late.',st:'ok'},
+ {c:'FD #140',sc:['attract','motor'],s:'El storyboard o idle debe decir por qué los continentes están en movimiento constante.',h:'El idle plantea la pregunta «Continents move. Why?» y la intro 2 da la respuesta: el calor de dentro de la Tierra mueve las placas.',st:'ok'},
+ {c:'FD #141',sc:['attract','motor','ask'],s:'El idle y el onboarding dependen demasiado del texto; el texto debe apoyar a las imágenes.',h:'Intro 3 (v4.6, revisión de contenidos 22/12): cada pista entra de una en una con el icono y el color de su evidencia (los mismos que salen después en evidencias y puzle) y los iconos rebotan por turnos para guiar la lectura. Las ilustraciones animadas de la v3.6 siguen descartadas.',st:'ok'},
+ {c:'FD #142',sc:['ask','puzle'],s:'No mostrar Pangea ya montada y luego decir «construyamos Pangea»; empezar con la Tierra de hoy. Explicar procesos y pistas en vez del significado griego.',h:'El puzle empieza con el mundo de hoy y Pangea solo aparece cuando la monta el visitante. La intro habla de procesos (calor, placas) y de las pistas que usan los científicos.',st:'ok'},
+ {c:'FD #143',sc:['evid','puzle'],s:'Que el mensaje guíe a usar las pistas, no «códigos de color»; no convertir el juego en emparejar colores. Dudas sobre líneas de fondo y bandas.',h:'Los textos hablan de pistas («its clues match»). Modo clue por defecto: iconos en gris, sin círculos de color ni destino. El color se enciende por categoría tocando su tarjeta, o con la pista, y es solo una ayuda: lo que se busca es que las pistas coincidan.',st:'ok'},
+ {c:'FD #144',sc:['ask','evid','puzle','tiempo'],s:'Presentar las pistas en la intro y usarlas para el puzle; añadir tiempo (cifras) y imágenes en hitos a la línea de tiempo; fichas de las pistas; sin botón «finish».',h:'Cada pista tiene su ficha (qué muestra y dónde se encontró). La línea de tiempo marca los Ma de cada hito y lleva imagen (provisional) en una ficha fija. Tras el puzle se pasa solo a la línea de tiempo: no hay botón de terminar.',st:'ok'},
+ {c:'FD #145',sc:['tiempo','redsea'],s:'Explicar por qué se abre el Mar Rojo; la velocidad no es constante (<10 a 16 mm/año); el golfo de Suez es la misma grieta; empieza hacia 30 Ma.',h:'Hito de 30 Ma: «Arabia starts to pull away from Africa along the Red Sea–Gulf of Suez rift». El cierre da 10–16 mm al año (menos de 10 en el norte y unos 16 en el sur) y unos 30 millones de años. La distinción del fondo oceánico (13-14 Ma) queda para contenidos.',st:'ok'},
+ {c:'FD #146',sc:['evid','puzle'],s:'Los styleframes no muestran cómo se verán las pistas ni los colores; mostrar el modo clue y el modo color.',h:'El prototipo enseña los dos modos: clue (iconos en gris, sin círculos) y color (icono y círculo del color de su categoría, con líneas), que se enciende por categoría tocando la tarjeta o con «Need a hint?», en mapa y en globo.',st:'ok'},
+ {c:'FD #147',sc:['ask','evid','puzle'],s:'Los comentarios #550 a #552 se mantienen: introducir fuerzas tectónicas y pistas al inicio y usarlas para completar el reto, con el color como pista.',h:'Intro (placas y calor), paso 1 (pistas) y paso 2 (puzle con las pistas): la información previa es la base. El color se enciende por categoría tocando su tarjeta y «Need a hint?» además muestra dónde colocar la pieza.',st:'ok'},
+ {c:'WS-1',sc:['motor'],s:'Corregir la posición de la fumarola hidrotermal (Intro 2).',h:'Hecho en la v4.7 según la revisión de contenidos (22/12): el océano se ve desde el principio como una cuenca con agua en el lateral, la Tierra gira para ponerlo arriba y el fondo del mar se separa debajo del agua; la fumarola sale en el fondo del mar, con burbujas.',st:'ok'},
+ {c:'WS-2',sc:['puzle','tiempo'],s:'Combinar un puzle plano con el globo 3D (el globo añade complejidad y las costas se leen mal).',h:'El puzle y la línea de tiempo tienen vista Globe (por defecto) y vista Map (Robinson plano) con switch abajo a la derecha. La partida y las pistas son las mismas y la vista elegida se recuerda en la línea de tiempo.',st:'ok'},
+ {c:'WS-3',sc:['evid','puzle'],s:'Simplificar las evidencias a tres categorías con una pista opcional.',h:'Fossils, Rocks y Coastlines (contador «n of 3») y pista opcional: tocar una tarjeta enciende su categoría y «Need a hint?» enciende todas y muestra dónde colocar la pieza.',st:'ok'},
+ {c:'WS-4',sc:['motor','ask','puzle'],s:'Los nombres de las placas no hacen falta.',h:'Revisión de contenidos 22/12: en la intro 1 salen solo los nombres de las placas más destacadas (las que caben en la vista); en el resto del prototipo no hay nombres.',st:'ok'}];
+const ANN={attract:'Pantalla de reposo (sin cambios en esta versión).',motor:'Intros 1 y 2: placas y calor, sin nombres de placas. Intro 2 en dos capítulos (revisión de contenidos 22/12): en superficie se separa el continente; bajo el mar se separa el fondo oceánico y sale la fumarola.',ask:'Intro 3 con los iconos de las evidencias: entran de una en una y rebotan por turnos (revisión de contenidos 22/12).',
+ evid:'Paso 1 · Evidencias. El visitante encuentra en el globo las 3 pistas: fósiles, rocas y forma de las costas. Tocar un marcador o una tarjeta abre la categoría y enciende en el globo todos sus sitios. Hay que ver las 3 antes de pasar al puzle.',
+ puzle:'Paso 2 · Puzle. Empieza con el mundo de hoy (modo clue): se arrastra cada continente a su sitio en Pangea guiándose por las pistas. África está fija. Panel de evidencias (con sus pistas) a la derecha: tocar una tarjeta enciende o apaga el color y las líneas de su categoría (varias a la vez). «Need a hint?», debajo del panel, enciende todas y muestra destino y flecha; «Hide hint» lo quita. El switch Map / Globe va centrado bajo la bola o el mapa. A los 10 s sin acertar, el botón de pista late.',
+ tiempo:'Paso 3 · Línea de tiempo manual (sin play): se arrastra el mando o se toca un hito. Imagen del hito arriba (60,300) y ficha de texto debajo, siempre en el mismo sitio. Mismas pistas con color en todos los hitos. Pangea a 280 Ma. Switch Map / Globe; el aro «Tap the Red Sea» sale en Today en las dos vistas.',
+ redsea:'Cierre. Sin pasos ni placas: solo la etiqueta «Red Sea». Dato de 10–16 mm al año, rift de unos 30 millones de años y pregunta final. Sin tocar, vuelve a Idle a los 45 s.'};
+let cmtOn=false,cmtTab='scene';const CMTW=380;
+function renderCmt(){const p=$('cmt');p.hidden=!cmtOn;$('cmtBtn').setAttribute('aria-pressed',String(cmtOn));if(!cmtOn)return;
+  const list=cmtTab==='all'?CMT:CMT.filter(x=>x.sc.includes(S.scene));
+  const card=x=>{const [lab,col]=ST[x.st];return `<article class="cm"><header><b>${x.c}</b><span class="pill" style="background:${col}">${lab}</span></header><p class="s">${x.s}</p><p class="h"><i>Cómo se resuelve</i> ${x.h}</p>${cmtTab==='all'?`<p class="w">${x.sc.map(k=>SCN[k]).join(' · ')}</p>`:''}</article>`;};
+  p.innerHTML=`<div class="tabs"><button data-t="scene" aria-pressed="${cmtTab==='scene'}">Esta pantalla</button><button data-t="all" aria-pressed="${cmtTab==='all'}">All (${CMT.length})</button></div>`+
+   (cmtTab==='scene'?`<h4>${SCN[S.scene]}</h4><p class="ann">${ANN[S.scene]||''}</p>`:`<h4>12 comentarios del cliente (FD) y 4 del workshop (WS)</h4>`)+
+   (list.length?list.map(card).join(''):'<p class="ann">Ningún comentario en esta pantalla.</p>');
+  p.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{cmtTab=b.dataset.t;renderCmt();}));}
+$('cmtBtn').addEventListener('click',()=>{cmtOn=!cmtOn;renderCmt();});
+
+window.__DE={S,toggleLit,go,gA,gB,place,setPf,tapEv,setMa,nextPiece,setView,setHint,mapMode,MAPV,pieceRings,BLOBS,CATIDS,mxy,pathSamples};
 })();
 
 </script>
