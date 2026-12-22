@@ -6,13 +6,31 @@
 <title>Arabian Leopard breeding centers</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f2f2f2;--ink:#1a1a1a;--mid:#555;--soft:#8a8a8a;--line:#9a9a9a;--dark:#3d3d3d;--btnl:#ebebeb}
+:root{--ubg:#e9e8e4;--fg:#1c1c1a;--muted:#5c5b57;--rline:#cbc9c3;--ctl:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ubg:#151514;--fg:#ebeae6;--muted:#a29f98;--rline:#3a3936;--ctl:#242422}}
+:root[data-theme=dark]{--ubg:#151514;--fg:#ebeae6;--muted:#a29f98;--rline:#3a3936;--ctl:#242422;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+:root{--bg:#f2f2f2;--ink:#1a1a1a;--mid:#555;--soft:#8a8a8a;--line:#9a9a9a;--dark:#3d3d3d;--btnl:#ebebeb}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#2b2b2b;overflow:hidden;font-family:'Barlow Semi Condensed',"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--ubg);overflow:hidden;font-family:'Barlow Semi Condensed',"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 20px;border-bottom:1px solid var(--rline);background:var(--ctl);color:var(--fg);font-family:Inter,system-ui,sans-serif}
+.info{display:flex;flex-direction:column;gap:4px;max-width:640px}
+.ttl{font:600 16px/1.3 Inter,system-ui,sans-serif;color:var(--fg)}
+.hint{font-size:13px;line-height:1.45;color:var(--muted);margin:0}.hint b{color:var(--fg);font-weight:600}
+.ctl2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.nav2,.tools{display:flex;align-items:center;gap:8px}.tools label{font-size:13px;font-weight:500;color:var(--fg);white-space:nowrap}
+.bar button,.bar select{font:500 14px/1 Inter,system-ui,sans-serif;color:var(--fg);background:var(--ubg);border:1px solid var(--rline);border-radius:999px;padding:9px 16px;min-height:38px;cursor:pointer;white-space:nowrap}
+.bar button:hover,.bar select:hover{border-color:var(--muted)}
+.bar button:focus-visible,.bar select:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar select{min-width:260px;max-width:300px;border-width:1.5px;border-color:var(--fg);font-weight:600}
+.bar #restart{border:1.5px solid var(--fg);font-weight:600}
+@media (max-width:900px){.bar{flex-wrap:wrap;gap:12px}.ctl2{align-items:flex-start;max-width:100%}.tools{flex-wrap:wrap}.bar select{min-width:0}}
+.viewport{flex:1;position:relative;overflow:hidden;min-height:0}
+#stage{color-scheme:light;position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
 .scr{position:absolute;inset:0;display:none}
 .scr.on{display:block}
 .abs{position:absolute}
@@ -78,17 +96,6 @@ html,body{margin:0;height:100%;background:#2b2b2b;overflow:hidden;font-family:'B
 .ans.sel .pill{background:#fff;color:#1f1f1f}
 .allok{position:absolute;left:50%;top:362px;transform:translateX(-50%);height:66px;padding:0 30px;display:flex;align-items:center;gap:12px;border:2px solid #fff;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-size:32px;font-weight:600;white-space:nowrap}
 .allok b{font-size:28px;font-weight:700}
-#nav{position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px;background:#1c1c1c;color:#cfcfcf;font-size:15px}
-#nav button{font:600 15px/1 'Barlow Semi Condensed',Arial,sans-serif;color:#e6e6e6;background:transparent;border:1px solid #555;border-radius:6px;height:32px;padding:0 12px;cursor:pointer;white-space:nowrap}
-#nav button:hover:not(:disabled){background:#383838}
-#nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#nav button:disabled{opacity:.35;cursor:default}
-#nPages{display:flex;gap:4px}
-#nav #nPages button{min-width:28px;padding:0 6px;border-color:transparent;color:#aaa}
-#nav #nPages button.act{background:#e6e6e6;color:#1a1a1a}
-#nName{width:270px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1080px){#nPages{display:none}}
-@media(max-width:560px){#nName{width:auto;flex:1}}
 #s07 .zb{position:absolute;inset:0;overflow:hidden}
 #s07 .zb .bgmap{transform-origin:100% 26.67%;transform:scale(1);transition:none;will-change:transform}
 #s07.zoom .zb .bgmap{transform:scale(1.818);transition:transform 5s cubic-bezier(.45,0,.25,1)}
@@ -105,7 +112,15 @@ html,body{margin:0;height:100%;background:#2b2b2b;overflow:hidden;font-family:'B
 </style>
 </head>
 <body>
-<div id="wrap"><div id="stage">
+<div class="app">
+<header class="bar">
+  <div class="info"><strong class="ttl">Arabian Leopard: Breeding Centers</strong><p class="hint" id="hint" aria-live="polite"></p></div>
+  <div class="ctl2">
+    <div class="nav2"><button id="nBack" type="button">← Back</button><button id="nNext" type="button">Next →</button></div>
+    <div class="tools"><label for="jump">Go to</label><select id="jump"><option value="">Choose a screen…</option></select><button id="restart" type="button">↺ Reset</button></div>
+  </div>
+</header>
+<main class="viewport" id="viewport"><div id="stage" role="region" aria-label="Exhibit screen">
 
 <section class="scr" id="s01">
   <div class="bgmap"></div><div class="veil"></div>
@@ -195,8 +210,8 @@ html,body{margin:0;height:100%;background:#2b2b2b;overflow:hidden;font-family:'B
   </div>
 </section>
 
-</div></div>
-<nav id="nav" aria-label="Prototype navigation"><button id="nBack">‹ Back</button><div id="nPages"></div><button id="nNext">Next ›</button><span id="nName" aria-live="polite"></span><button id="restart">Restart</button></nav>
+</div></main>
+</div>
 
 <script>
 {
@@ -214,10 +229,11 @@ const ANS=['Care for vulnerable leopards','Manage breeding and genetic diversity
 const FB=['','That’s one important role, but there’s more.','Both are important, and there’s one more.','Exactly, all three matter.'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let st={seen:new Set(),view:'list',page:0,cur:0,sel:new Set()};let t07=null,vt=null,vidT=0,scene='';
+let st={seen:new Set(),view:'list',page:0,cur:0,sel:new Set()};let t07=null,vt=null,vidT=0,scene='',hist=[],last='';
+const snap=()=>JSON.stringify({...st,seen:[...st.seen],sel:[...st.sel],scene});
 const stage=$('stage');
-const fit=()=>{const W=innerWidth,H=innerHeight-52;const k=Math.min(W/1920,H/1080);stage.style.transform=`translate(${(W-1920*k)/2}px,${(H-1080*k)/2}px) scale(${k})`;};
-addEventListener('resize',fit);fit();
+const fit=()=>{const v=$('viewport'),W=v.clientWidth,H=v.clientHeight,k=Math.max(.05,Math.min((W-24)/1920,(H-24)/1080));stage.style.transform=`translate(${(W-1920*k)/2}px,${(H-1080*k)/2}px) scale(${k})`;};
+new ResizeObserver(fit).observe($('viewport'));fit();
 const REFLECTION_S=30,VIDEO_S=30;
 let r7=[];
 const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));clearTimeout(t07);
@@ -229,7 +245,7 @@ $('track').innerHTML=REC.map((r,i)=>`<div class="card" data-i="${i}" style="left
 <div class="ct"><h4>${esc(r.title)}</h4><div class="cs">${esc(r.sub)}</div></div></div><div class="chk" style="left:418px;top:45px;width:72px;height:72px"></div></div>`).join('');
 $('pins').innerHTML=PINS.map((p,i)=>`<div class="pin" data-i="${i}" title="${esc(REC[i].short)}" style="left:${p[0]}px;top:${p[1]}px"><div class="chk"></div></div>`).join('');
 document.querySelectorAll('.ph').forEach(p=>{if(!p.querySelector('svg'))p.insertAdjacentHTML('afterbegin',XS);});
-const setPage=p=>{st.page=Math.max(0,Math.min(1,p));$('track').style.transform=`translateX(${-st.page*1680}px)`;$('d0').classList.toggle('act',st.page===0);$('d1').classList.toggle('act',st.page===1);};
+const setPage=p=>{st.page=Math.max(0,Math.min(1,p));$('track').style.transform=`translateX(${-st.page*1680}px)`;$('d0').classList.toggle('act',st.page===0);$('d1').classList.toggle('act',st.page===1);if(last)last=snap();};
 $('prev').onclick=()=>setPage(st.page-1);$('next').onclick=()=>setPage(st.page+1);
 let dx=null,moved=false;$('vp').addEventListener('pointerdown',e=>{dx=e.clientX;moved=false;});
 addEventListener('pointerup',e=>{if(dx===null)return;const d=e.clientX-dx;dx=null;if(Math.abs(d)>40){moved=true;setPage(st.page+(d<0?1:-1));}});
@@ -256,24 +272,38 @@ const render=k=>{stopVid();
  else if(k.startsWith('rec:'))renderRec(+k.slice(4));
  else if(k==='s06')renderFinal();
  else if(k==='s06b')renderFb();};
-const nav=k=>{scene=k;render(k);drawNav();};
-// scene navigation bar
-const ALL=[0,1,2,3,4,5];
-const SCENES=[['s01','Start'],['s02','Opening question'],['s02b','Context'],['list','Records'],['map','Map'],...REC.map((r,i)=>['rec:'+i,r.short]),['list','Records complete',1],['map','Map complete',1],['s06','Final question'],['s06b','Answer feedback'],['s07','Reflection']];
-const sceneIdx=()=>SCENES.findIndex(([k,,d])=>k===scene&&((k!=='list'&&k!=='map')||!!d===(st.seen.size===6)));
-const goScene=n=>{if(n<0||n>=SCENES.length)return;const [k,,done]=SCENES[n],from=sceneIdx();
- if(k.startsWith('rec:'))ALL.slice(0,+k.slice(4)).forEach(i=>st.seen.add(i));
- else if(done||n>12)st.seen=new Set(ALL);
- else if(k==='list'||k==='map'){if(st.seen.size===6)st.seen=new Set();}
- else st.seen=new Set();
- if(k==='s06b'){if(!st.sel.size)st.sel.add(1);}else if(!(k==='s06'&&from===n+1)&&k!=='s07')st.sel=new Set();
- if(k==='list')setPage(0);
- nav(k);};
-$('nPages').innerHTML=SCENES.map((x,i)=>`<button data-s="${i}" title="${esc(x[1])}" aria-label="${esc(x[1])}">${i+1}</button>`).join('');
-$('nPages').onclick=e=>{const b=e.target.closest('button');if(b)goScene(+b.dataset.s);};
-$('nBack').onclick=()=>goScene(sceneIdx()-1);$('nNext').onclick=()=>goScene(sceneIdx()+1);
-const drawNav=()=>{const n=sceneIdx();[...$('nPages').children].forEach((b,i)=>b.classList.toggle('act',i===n));
- $('nName').textContent=`${n+1} / ${SCENES.length} · ${SCENES[n][1]}`;$('nBack').disabled=n===0;$('nNext').disabled=n===SCENES.length-1;};
+const nav=k=>{if(last)hist.push(last);scene=k;render(k);last=snap();syncBar();};
+const stepBack=()=>{if(!hist.length)return;const o=JSON.parse(hist.pop());last='';st={seen:new Set(o.seen),view:o.view,page:o.page,cur:o.cur,sel:new Set(o.sel)};setPage(o.page);scene=o.scene;render(scene);last=snap();syncBar();};
+// navigation bar
+const hint=()=>{const n=st.seen.size,a=st.sel.size,view=st.view==='map'?'map':'list';
+ if(scene==='s01')return 'Attract screen. <b>Tap the screen</b> to start (or scan the wristband).';
+ if(scene==='s02')return 'Opening question. Tap <b>Continue</b> to go on.';
+ if(scene==='s02b')return 'Context for the opening question. Tap <b>Continue</b> to see the records.';
+ if(scene==='list'||scene==='map'){if(n===6)return 'All 6 records seen. Tap <b>Continue</b> to go to the final question, or open any record again.';
+  return scene==='list'?`Records as a list, ${n} of 6 seen. <b>Tap a record</b> to open it, <b>swipe</b> to see more or switch to <b>Map</b>.`:`Records on the map, ${n} of 6 seen. <b>Tap an icon</b> to open its record or switch to <b>Records</b>.`;}
+ if(scene.startsWith('rec:'))return `Record ${st.cur+1} of 6. <b>Play the video</b> (optional) or tap <b>Back</b> on the record to return to the ${view}.`;
+ if(scene==='s06')return a?`Final question, ${a} of 3 selected. Tap <b>Confirm</b>, or change the selection.`:'Final question. <b>Choose one, two or three answers</b> to activate Confirm.';
+ if(scene==='s06b')return `Feedback for ${a} ${a>1?'answers':'answer'}. All three are correct. Tap <b>Continue</b>.`;
+ return `Final reflection. It returns to the attract screen by itself after ${REFLECTION_S} s.`;};
+const syncBar=()=>{$('hint').innerHTML=hint();$('nBack').disabled=!hist.length;};
+const fresh=()=>{st={seen:new Set(),view:'list',page:0,cur:0,sel:new Set()};};
+const stepNext=()=>{
+ if(scene==='s01')nav('s02');
+ else if(scene==='s02')nav('s02b');
+ else if(scene==='s02b')nav('list');
+ else if(scene==='list'||scene==='map'){const i=REC.findIndex((r,j)=>!st.seen.has(j));if(i<0){st.sel.clear();nav('s06');}else{nav('rec:'+i);setPage(i<3?0:1);}}
+ else if(scene.startsWith('rec:'))$('back').click();
+ else if(scene==='s06'){if(st.sel.size)nav('s06b');else{st.sel.add(0);nav('s06');}}
+ else if(scene==='s06b')nav('s07');
+ else{fresh();nav('s01');setPage(0);}};
+const JUMPS=[['Attract','s01'],['Opening question','s02'],['Opening question · context','s02b'],['Records · list','list'],['Records · map','map'],
+ ...REC.map((r,i)=>['Record '+(i+1)+' · '+r.short,'rec:'+i,i]),
+ ['3 of 6 records seen · list','list',3],['3 of 6 records seen · map','map',3],['All records seen · list','list',6],['All records seen · map','map',6],
+ ['Final question · no answer yet','s06',6],['Final question · 1 answer selected','s06',6,1],
+ ['Answer feedback · 1 answer','s06b',6,1],['Answer feedback · 2 answers','s06b',6,2],['Answer feedback · 3 answers','s06b',6,3],['Final reflection','s07',6,3]];
+JUMPS.forEach((j,i)=>$('jump').add(new Option(j[0],i)));
+$('jump').onchange=e=>{const j=JUMPS[e.target.value];e.target.value='';if(!j)return;const [,k,seen=0,sel=0]=j;fresh();for(let i=0;i<seen;i++)st.seen.add(i);for(let i=0;i<sel;i++)st.sel.add(i);if(k==='map')st.view='map';nav(k);setPage(k.startsWith('rec:')&&seen>2?1:0);};
+$('nBack').onclick=stepBack;$('nNext').onclick=stepNext;
 // interactions
 $('s01').onclick=()=>nav('s02');
 $('tgL').onclick=()=>nav('list');$('tgM').onclick=()=>nav('map');
@@ -281,10 +311,10 @@ document.addEventListener('click',e=>{const c=e.target.closest('.card,.pin');if(
 const stopVid=()=>{clearInterval(vt);vidT=0;$('prog').style.display='none';$('play').style.display='grid';$('vlab').textContent='Watch the video';};
 $('play').onclick=()=>{vidT=0;$('play').style.display='none';$('vlab').textContent='';$('prog').style.display='block';const bar=$('prog').firstChild;bar.style.width='0';clearInterval(vt);vt=setInterval(()=>{vidT+=.1;bar.style.width=Math.min(100,vidT/VIDEO_S*100)+'%';if(vidT>=VIDEO_S)stopVid();},100);};
 $('back').onclick=()=>{st.seen.add(st.cur);nav(st.view);};
-$('answers').addEventListener('click',e=>{const a=e.target.closest('.ans');if(!a)return;const i=+a.dataset.a;st.sel.has(i)?st.sel.delete(i):st.sel.add(i);renderFinal();});
+$('answers').addEventListener('click',e=>{const a=e.target.closest('.ans');if(!a)return;const i=+a.dataset.a;st.sel.has(i)?st.sel.delete(i):st.sel.add(i);nav('s06');});
 $('confirm').onclick=()=>{if(st.sel.size)nav('s06b');};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='list')nav('list');else if(g==='final'){st.sel.clear();nav('s06');}else nav(g);});
-const reset=()=>{st={seen:new Set(),view:'list',page:0,cur:0,sel:new Set()};setPage(0);nav('s01');};
+const reset=()=>{last='';hist=[];fresh();setPage(0);nav('s01');};
 $('restart').onclick=()=>reset();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='r'||e.key==='R')reset();if(e.key==='ArrowLeft'&&$('sRec').classList.contains('on')&&st.view==='list')setPage(st.page-1);if(e.key==='ArrowRight'&&$('sRec').classList.contains('on')&&st.view==='list')setPage(st.page+1);});
 reset();
