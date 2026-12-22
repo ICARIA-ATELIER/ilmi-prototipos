@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo Animal Eyes · 5 estaciones</title>
+<meta name="claude:search" content="Prototipo único de las 5 estaciones de Animal Eyes, pieza IN3-105-TAC1-5 del museo ILMI (libélula, tortuga arrau, águila real, gecko, jaguar). Un desplegable «Station» en la barra cambia de animal. Pantalla de 1280×800 sin textos: un toque de pulsera RFID simulado pasa de la vista de reposo a la vista con el filtro del animal elegido, y un control de giro (arrastrar con el ratón sobre la pantalla, el slider «Head turn», o flechas ← →) recorre fotogramas reales de un render de Unreal para simular mover la cabeza de la máscara.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Condensed:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap">
+<style>
+/* Prototipo ILMI — IN3-105-TAC1-5 Animal Eyes, las 5 estaciones en un único archivo (Montse, 22/12/2026:
+   «ponme el prototipo en uno solo, que pueda cambiarlo desde el panel de control»). Sustituye a los 5
+   archivos sueltos animal-eyes-tac1..5.html (misma mecánica en los cinco, solo cambia el desplegable
+   «Station»): se conservan como historial, pero el prototipo vigente es este.
+   Sin textos en pantalla (brief 30%, "On screen messages: N/A"): la pantalla solo muestra la vista de la
+   cámara, sin efecto (reposo) o con el filtro del animal elegido (vista). El giro de cabeza y el toque de
+   pulsera son controles físicos simulados en la barra, nunca dibujados en el escenario. Solo la pantalla
+   (a petición de Montse, 17/12/2026: tras varios intentos de simular el volumen 3D del aparato sin que se
+   pareciera a la pieza real, pidió dejarlo y mostrar solo la pantalla, arrastrable con el ratón). */
+:root {
+  --bg: #e9e8e4; --fg: #1c1c1a; --muted: #5c5b57; --line: #cbc9c3; --ctl: #ffffff; --well: #d3d1cb;
+  --ui: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --glow: #33f1e8;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #151514; --fg: #ebeae6; --muted: #a29f98; --line: #3a3936; --ctl: #242422; --well: #0d0d0c; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #151514; --fg: #ebeae6; --muted: #a29f98; --line: #3a3936; --ctl: #242422; --well: #0d0d0c; color-scheme: dark }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
+.app { height: 100%; display: flex; flex-direction: column; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
+.ttl { display: flex; flex-direction: column; min-width: 0; }
+.ttl strong { font-size: 15px; font-weight: 700; }
+.ttl span { font-size: 12px; color: var(--muted); }
+.hint { flex: 1 1 100%; order: 3; margin: 0; font-size: 13px; line-height: 1.4; height: calc(2 * 1.4em); overflow-y: auto; color: var(--muted); min-width: 0; }
+.hint b { color: var(--fg); font-weight: 600; }
+.ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctrls label { font-size: 12px; color: var(--muted); }
+.ctrls select, .ctrls button { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 100%; }
+.ctrls button:focus-visible, .ctrls select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ctrls button:disabled { opacity: .45; cursor: default; }
+.ctrls .gh { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; text-decoration: none; white-space: nowrap; }
+.ctrls .gh.off { color: var(--muted); border-style: dashed; cursor: default; }
+/* desplegable destacado: qué estación/animal se ve */
+.station select { font-weight: 700; border-color: #1d6f63; }
+/* control físico destacado: toque de pulsera RFID */
+.phys { font-weight: 700; background: #1d6f63; color: #fff; border-color: #1d6f63; }
+.phys:hover:not(:disabled) { background: #185a51; }
+/* control físico destacado: giro de la cabeza (asas) */
+.turn { display: inline-flex; align-items: center; gap: 8px; }
+.turn label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.turn input[type=range] { width: 160px; accent-color: #1d6f63; }
+.turn output { font: 700 13px var(--ui); min-width: 34px; text-align: right; }
+.viewport { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--well); padding: 16px; display: flex; align-items: center; justify-content: center; }
+
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #000; border-radius: 10px; box-shadow: 0 0 0 6px var(--line) inset; cursor: grab; touch-action: none; }
+.stage.drag { cursor: grabbing; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.a-fade { animation: fade .5s ease-out both; }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .stage * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="ttl"><strong id="ttlName">Animal Eyes</strong><span>IN3-105-TAC1-5 · Unreal mockup footage (ICARIA Atelier, 15/12/2026), high fidelity (real render)</span></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="ctrls">
+      <span class="ctl station"><label for="station">Station</label><select id="station"></select></span>
+      <span class="ctl"><button id="back" type="button" aria-label="Resting view">← Resting</button><button id="fwd" type="button" aria-label="Looking around">Looking around →</button></span>
+      <span class="ctl"><button id="rfid" class="phys" type="button" aria-label="RFID tap (key R)" title="Simulates the visitor tapping their wristband at the station (key R)">RFID tap (R)</button></span>
+      <span class="ctl turn"><label for="turn" title="Simulates turning the mask with the handlebar (← →, or drag the screen itself). Range −40°/+40°: the reference footage's own pan, not the real mechanical stop angle, which the shop drawing leaves undefined (open question to MESSER).">Head turn</label><input id="turn" type="range" min="-40" max="40" value="0" step="1" aria-label="Head turn, degrees"><output id="turnVal">0°</output></span>
+      <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
+      <button id="restart" type="button">Reset</button>
+      <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/animal-eyes/" target="_blank" rel="noopener" title="Free link for people without Claude (team web on GitHub Pages)">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" role="region" aria-label="Pantalla de la estación, sin textos (brief 30%). Arrastra con el ratón para girar la cabeza."></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // Pantalla real de la estación: 8" 1280×800, Beetronics 8HD7M (Hardware Tracker). Misma en las 5.
+  const W = 1280, H = 800;
+  const STATION_KEY = 'ilmi-animal-eyes-station';
+
+  // Duración de sesión del brief (30%): 1 min por estación. Sin confirmar el instante exacto de vuelta a reposo: PROVISIONAL.
+  const T = { duracion: 60000 };
+
+  // El paneo original (informe técnico «Lo que ve cada animal en la sala» v1.1, 15/12) va de -40° a +40°
+  // en 14 s a velocidad constante, uno por animal. Para el giro, 81 fotogramas por estación (uno por
+  // grado, img/giro[-tacN]/f000.jpg..f080.jpg) extraídos de cada vídeo: así se puede arrastrar o usar
+  // ← → sin depender de que el navegador sepa buscar dentro de él. El ángulo real de los topes mecánicos
+  // de la máscara no está definido (pregunta abierta a MESSER): −40°/+40° es solo el rango grabado.
+  const PANEO = { min: -40, max: 40 };
+
+  // Una entrada por estación. folder = carpeta de fotogramas de giro; reposo = fotograma de reposo
+  // (todavía no hay vídeo en bucle de reposo, solo una imagen fija); animalWord = para la etiqueta
+  // «Looking around (…)»; hintVision = pista de la vista con el filtro, con el dato real de cada animal.
+  const STATIONS = [
+    {
+      key: 'tac1', name: 'Animal Eyes · TAC1 Dragonfly', label: 'TAC1 · Dragonfly',
+      title: 'Compound-eye fisheye: almost 360° field, blurry except a sharp arc toward the sky; monochrome above, colour below.',
+      folder: 'giro', reposo: 'reposo-sin-efecto.jpg', animalWord: 'dragonfly',
+      hintVision: '<b>Drag the screen with the mouse</b>, drag «Head turn», or use ← → with the screen focused, to simulate turning the dragonfly mask. Range shown, −40° to +40°, is the reference footage\'s own pan — <b>not</b> the mask\'s real mechanical stop angle, which the MESSER shop drawing leaves undefined (open question to MESSER). Auto-returns to resting after 1 min (session duration from the 30% brief, provisional on the exact instant).'
+    },
+    {
+      key: 'tac2', name: 'Animal Eyes · TAC2 Arrau Turtle', label: 'TAC2 · Arrau turtle',
+      title: '110° cylindrical projection, warm tones enhanced, blue/cyan merged into one hue, one sharp horizontal band near the horizon.',
+      folder: 'giro-tac2', reposo: 'reposo-sin-efecto-tac2.jpg', animalWord: 'turtle',
+      hintVision: '<b>Drag the screen with the mouse</b>, drag «Head turn», or use ← → with the screen focused, to simulate turning the turtle mask. <b>Turtle vision:</b> 110° cylindrical projection, warm tones enhanced (blue/cyan merge into one hue), one sharp horizontal band near the horizon (±6°), blurrier away from it — real baked footage, not a CSS filter. Range shown, −40° to +40°, is the reference footage\'s own pan — <b>not</b> the mask\'s real mechanical stop angle (open question to MESSER). Auto-returns to resting after 1 min (session duration from the 30% brief, provisional on the exact instant).'
+    },
+    {
+      key: 'tac3', name: 'Animal Eyes · TAC3 Golden Eagle', label: 'TAC3 · Golden eagle',
+      title: '100° rectilinear, natural colour, no blur, four fixed magnifiers (×2.3 at ±40°, ×1.4 at ±14°).',
+      folder: 'giro-tac3', reposo: 'reposo-sin-efecto-tac3.jpg', animalWord: 'eagle',
+      hintVision: '<b>Drag the screen with the mouse</b>, drag «Head turn», or use ← → with the screen focused, to simulate turning the eagle mask. <b>Eagle vision:</b> 100° rectilinear, natural colour, no blur, with four fixed magnifiers (×2.3 at ±40°, ×1.4 at ±14°) — turn the head to bring something distant into a magnifier. Real baked footage, not a CSS filter; the giant-plant set piece sits very close to the beak, so turning right mostly shows that set piece. Range shown, −40° to +40°, is the reference footage\'s own pan — <b>not</b> the mask\'s real mechanical stop angle (open question to MESSER). Auto-returns to resting after 1 min (session duration from the 30% brief, provisional on the exact instant).'
+    },
+    {
+      key: 'tac4', name: 'Animal Eyes · TAC4 Gecko', label: 'TAC4 · Gecko',
+      title: '100° rectilinear, no red (near-black), olive greens, blue intact with more chroma, low uniform sharpness (daytime profile).',
+      folder: 'giro-tac4', reposo: 'reposo-sin-efecto-tac4.jpg', animalWord: 'gecko',
+      hintVision: '<b>Drag the screen with the mouse</b>, drag «Head turn», or use ← → with the screen focused, to simulate turning the gecko mask. <b>Gecko vision:</b> 100° rectilinear, no red (near-black), olive greens, blue intact with more chroma, low uniform sharpness — real baked footage, not a CSS filter; the giant-plant set piece sits very close to the face, so turning right mostly shows that set piece. Range shown, −40° to +40°, is the reference footage\'s own pan — <b>not</b> the mask\'s real mechanical stop angle (open question to MESSER). Auto-returns to resting after 1 min (session duration from the 30% brief, provisional on the exact instant).'
+    },
+    {
+      key: 'tac5', name: 'Animal Eyes · TAC5 Jaguar', label: 'TAC5 · Jaguar',
+      title: '90° rectilinear, dichromatic (red/green to yellow axis, turquoise to grey — not black and white), sharpness close to the screen\'s own.',
+      folder: 'giro-tac5', reposo: 'reposo-sin-efecto-tac5.jpg', animalWord: 'jaguar',
+      hintVision: '<b>Drag the screen with the mouse</b>, drag «Head turn», or use ← → with the screen focused, to simulate turning the jaguar mask. <b>Jaguar vision:</b> 90° rectilinear, dichromatic (red and green shift to a yellow axis, turquoise to grey — not black and white), sharpness close to the screen\'s own, daytime profile — real baked footage, not a CSS filter. Range shown, −40° to +40°, is the reference footage\'s own pan — <b>not</b> the mask\'s real mechanical stop angle (open question to MESSER). Auto-returns to resting after 1 min (session duration from the 30% brief, provisional on the exact instant).'
+    }
+  ];
+
+  const stage = document.getElementById('stage'), viewport = document.getElementById('viewport'), hint = document.getElementById('hint');
+  const ttlName = document.getElementById('ttlName');
+  const backBtn = document.getElementById('back'), fwdBtn = document.getElementById('fwd'), rfidBtn = document.getElementById('rfid');
+  const turnInput = document.getElementById('turn'), turnVal = document.getElementById('turnVal');
+  const stationSel = document.getElementById('station');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+
+  STATIONS.forEach(s => { const o = document.createElement('option'); o.value = s.key; o.textContent = s.label; o.title = s.title; stationSel.appendChild(o); });
+
+  let stationIdx = 0;
+  try { const saved = localStorage.getItem(STATION_KEY); const i = STATIONS.findIndex(s => s.key === saved); if (i >= 0) stationIdx = i; } catch (e) {}
+
+  let screen = 'idle', angle = 0, dwellTimer = null, visionImg = null, current = {};
+
+  function station() { return STATIONS[stationIdx]; }
+  function frameSrc(a) { return 'img/' + station().folder + '/f' + String(a - PANEO.min).padStart(3, '0') + '.jpg'; }
+
+  function clearDwell() { if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; } }
+  function armDwell() { clearDwell(); dwellTimer = setTimeout(() => go('idle'), T.duracion); }
+
+  // Precarga los 81 fotogramas de la estación actual al entrar en la vista, para que el giro no dé tirones.
+  function preloadFrames() {
+    for (let a = PANEO.min; a <= PANEO.max; a++) { const im = new Image(); im.src = frameSrc(a); }
+  }
+
+  const ORDER = () => [
+    ['idle', '1 · Resting (no effect)'],
+    ['vision', '2 · Looking around (' + station().animalWord + ')']
+  ];
+
+  function renderJump() {
+    const jump = document.getElementById('jump');
+    jump.replaceChildren();
+    const ph = document.createElement('option'); ph.value = ''; ph.textContent = 'Screen…'; jump.appendChild(ph);
+    ORDER().forEach(([id, label]) => { const o = document.createElement('option'); o.value = id; o.textContent = label; jump.appendChild(o); });
+  }
+
+  function render() {
+    stage.replaceChildren();
+    clearDwell();
+    ttlName.textContent = station().name;
+    if (screen === 'idle') {
+      const img = document.createElement('img');
+      img.src = 'img/' + station().reposo; img.alt = ''; img.className = 'a-fade';
+      stage.appendChild(img);
+      visionImg = null;
+      turnInput.value = 0; turnVal.textContent = '0°';
+      current = { hint: 'Resting view (before the RFID tap). <b>Provisional:</b> shown as a still frame — we only have moving footage with the animal effect, not an unfiltered loop for this idle state.' };
+    } else {
+      visionImg = document.createElement('img');
+      visionImg.alt = ''; visionImg.className = 'a-fade';
+      stage.appendChild(visionImg);
+      preloadFrames();
+      setAngle(angle, true);
+      armDwell();
+      current = { hint: station().hintVision };
+    }
+    hint.innerHTML = current.hint || '';
+    backBtn.disabled = screen === 'idle'; fwdBtn.disabled = screen === 'vision'; rfidBtn.disabled = screen === 'vision';
+  }
+
+  function setAngle(a, seekOnly) {
+    angle = Math.max(PANEO.min, Math.min(PANEO.max, Math.round(a)));
+    turnInput.value = angle; turnVal.textContent = angle + '°';
+    if (visionImg) {
+      visionImg.src = frameSrc(angle);
+      if (!seekOnly) armDwell();
+    }
+  }
+
+  function go(id) { screen = id; angle = 0; render(); }
+  function reset() { go('idle'); }
+
+  function setStation(idx) {
+    stationIdx = Math.max(0, Math.min(STATIONS.length - 1, idx));
+    stationSel.value = station().key;
+    try { localStorage.setItem(STATION_KEY, station().key); } catch (e) {}
+    renderJump();
+    go('idle'); // cada estación tiene sus propios fotogramas: al cambiar de animal, se vuelve a reposo
+  }
+
+  backBtn.addEventListener('click', () => go('idle'));
+  fwdBtn.addEventListener('click', () => go('vision'));
+  rfidBtn.addEventListener('click', () => go('vision'));
+  document.getElementById('restart').addEventListener('click', reset);
+  stationSel.addEventListener('change', () => setStation(STATIONS.findIndex(s => s.key === stationSel.value)));
+  turnInput.addEventListener('input', () => {
+    const target = +turnInput.value;
+    if (screen !== 'vision') go('vision');
+    setAngle(target);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('select, input')) return;
+    if (e.key.toLowerCase() === 'r') { e.preventDefault(); go('vision'); }
+    else if (screen === 'vision' && e.key === 'ArrowLeft') { e.preventDefault(); setAngle(angle - 2); }
+    else if (screen === 'vision' && e.key === 'ArrowRight') { e.preventDefault(); setAngle(angle + 2); }
+  });
+
+  const jump = document.getElementById('jump');
+  jump.addEventListener('change', () => { const v = jump.value; jump.value = ''; if (v) go(v); });
+
+  // Arrastrar directamente sobre la pantalla con el ratón (o el dedo) para girar la cabeza: mismo ángulo
+  // que «Head turn». Sustituye al antiguo arrastre sobre el esquema del aparato (abandonado, Montse 17/12/2026).
+  let dragging = false, dragStartX = 0, dragStartAngle = 0;
+  stage.addEventListener('pointerdown', e => {
+    if (screen !== 'vision') go('vision'); // en reposo no hay fotograma por ángulo: al arrastrar, arranca «Looking around» para que la pantalla siga al giro
+    dragging = true; dragStartX = e.clientX; dragStartAngle = angle;
+    stage.classList.add('drag'); stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    setAngle(dragStartAngle + (e.clientX - dragStartX) * 0.25);
+  });
+  const endDrag = () => { dragging = false; stage.classList.remove('drag'); };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  // Encaja la pantalla dentro del viewport, centrada, con un margen pequeño.
+  function fit() {
+    const r = viewport.getBoundingClientRect();
+    const pad = 16;
+    const pw = Math.max(1, r.width - pad * 2), ph = Math.max(1, r.height - pad * 2);
+    const s = Math.max(0.01, Math.min(pw / W, ph / H));
+    stage.style.transform = `translate(${pad + (pw - W * s) / 2}px, ${pad + (ph - H * s) / 2}px) scale(${s})`;
+  }
+  new ResizeObserver(fit).observe(viewport);
+  fit();
+  stationSel.value = station().key;
+  renderJump();
+  render();
+})();
+</script>
