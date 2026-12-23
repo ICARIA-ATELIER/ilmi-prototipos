@@ -34,7 +34,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .hint { flex: 1 1 100%; order: 3; margin: 0; font-size: 13px; line-height: 1.4; height: calc(2 * 1.4em); overflow-y: auto; color: var(--muted); min-width: 0; }   /* alto fijo: que no tiemble la sala ni la pantalla */
 .hint b { color: var(--fg); font-weight: 600; }
 .ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+@media (max-width: 1500px) { .ctrls select { max-width: 210px; } }
 .ctrls label { font-size: 12px; color: var(--muted); }
 .ctrls select, .ctrls button { font: 500 13px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 100%; }
 .ctrls button:focus-visible, .ctrls select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -58,7 +59,16 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 #lampState { flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* una sola línea fija */
 .hole { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .panel.screen .hole { background: #0f1113; border-radius: 6px; }
-@media (max-width: 860px) { .viewport { flex-direction: column; overflow: auto; } .panel.room, .panel.screen { flex: none; height: 46vh; } }
+@media (max-width: 860px) {   /* estrecho: la sala y la pantalla se ven a la vez, sin bajar (antes la pantalla de idioma quedaba fuera de la vista) */
+  .viewport { flex-direction: column; gap: 8px; padding-block: 8px; }
+  .panel { gap: 4px; }
+  .panel.room { flex: 1.3 1 0; min-height: 150px; } .panel.screen { flex: 1 1 0; min-height: 120px; }
+  .cap .long, .ttl span { display: none; }
+  .bar { gap: 6px 12px; padding-block: 8px; }
+  .ctrls { gap: 6px; } .ctl { flex-wrap: wrap; gap: 6px; }
+  .ctrls select { width: 150px; padding: 5px 6px; font-size: 12px; } .ctrls button, .ctrls .gh { padding: 5px 8px; font-size: 12px; }
+}
+@media (max-width: 860px) and (max-height: 620px) { .viewport { overflow: auto; } .panel.room, .panel.screen { flex: none; height: 240px; } }
 
 /* --- panel «Client comments» (skill prototipo-ilmi: en todos los prototipos; Montse 21/12 en Guano). Copiado de Underwater Microscopy --- */
 :root { --card: #f7f6f3; --acc: #39B8D8; --b-bg: #fff2cc; --b-fg: #6b4e00; --c-bg: #fbe0de; --c-fg: #8a1c12; --pend-bg: #e4e2dc; --pend-fg: #45443f; --ok-bg: #dcefe0; --ok-fg: #1d5a2c; --red: #C62828; }
@@ -71,48 +81,48 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .cpan[hidden] { display: none; }
 .cpan { width: min(460px, 40vw); flex: none; min-width: 0; border-left: 1px solid var(--line); background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; }
 .cpan button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.ph { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
-.ph-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.ph-top strong { font-size: 15px; }
-.src { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
-.x { font: 500 12px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; flex: none; }
-.segs { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { font: 500 12px var(--ui); color: var(--fg); background: var(--ctl); border: 0; padding: 5px 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.list { padding: 12px 16px 24px; display: grid; gap: 12px; align-content: start; }
-.empty { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.cm { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; min-width: 0; }
-.cm.hit { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
-.cm.s-open { border: 2px solid #D32F2F; }
-.cm-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.num { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
-.pill { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; letter-spacing: .02em; }
-.pill.B { background: var(--b-bg); color: var(--b-fg); }
-.pill.C { background: var(--c-bg); color: var(--c-fg); }
-.pill.old, .pill.mb { background: var(--pend-bg); color: var(--pend-fg); }
-.pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
-.pill.open { background: #D32F2F; color: #fff; }
-.pill.dep { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
-.pg { font-size: 11px; color: var(--muted); margin-left: auto; }
-.blk { display: grid; gap: 6px; min-width: 0; }
-.blk h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.blk p { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
-.blk p .lg { display: inline-block; margin-right: 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--muted); vertical-align: 1px; }
-.blk p.es { color: var(--muted); }
-.stt p { font-weight: 600; } .stt.open p, .stt.dep p { color: var(--red); }
-.resp { border-top: 1px dashed var(--line); padding-top: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
-.chips button { font: 500 11px var(--ui); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; cursor: pointer; }
-.chips button:hover { border-color: var(--acc); }
-.chips span.gen { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
-.openbox { margin: 12px 16px 0; border: 2px solid #D32F2F; border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
-.openbox h4 { margin: 0; font-size: 13px; color: var(--red); }
-.openbox button { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 0 0; cursor: pointer; }
-.openbox button b { color: var(--red); }
-.openbox .es { display: block; color: var(--muted); }
-.subh { margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cpan .ph { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.cpan .ph-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cpan .ph-top strong { font-size: 15px; }
+.cpan .src { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.cpan .x { font: 500 12px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; flex: none; }
+.cpan .segs { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.cpan .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cpan .seg button { font: 500 12px var(--ui); color: var(--fg); background: var(--ctl); border: 0; padding: 5px 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.cpan .seg button + button { border-left: 1px solid var(--line); }
+.cpan .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.cpan .list { padding: 12px 16px 24px; display: grid; gap: 12px; align-content: start; }
+.cpan .empty { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cpan .cm { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; min-width: 0; }
+.cpan .cm.hit { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.cpan .cm.s-open { border: 2px solid #D32F2F; }
+.cpan .cm-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cpan .num { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cpan .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; letter-spacing: .02em; }
+.cpan .pill.B { background: var(--b-bg); color: var(--b-fg); }
+.cpan .pill.C { background: var(--c-bg); color: var(--c-fg); }
+.cpan .pill.old, .cpan .pill.mb { background: var(--pend-bg); color: var(--pend-fg); }
+.cpan .pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.cpan .pill.open { background: #D32F2F; color: #fff; }
+.cpan .pill.dep { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+.cpan .pg { font-size: 11px; color: var(--muted); margin-left: auto; }
+.cpan .blk { display: grid; gap: 6px; min-width: 0; }
+.cpan .blk h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cpan .blk p { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.cpan .blk p .lg { display: inline-block; margin-right: 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--muted); vertical-align: 1px; }
+.cpan .blk p.es { color: var(--muted); }
+.cpan .stt p { font-weight: 600; } .cpan .stt.open p, .cpan .stt.dep p { color: var(--red); }
+.cpan .resp { border-top: 1px dashed var(--line); padding-top: 10px; }
+.cpan .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+.cpan .chips button { font: 500 11px var(--ui); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; cursor: pointer; }
+.cpan .chips button:hover { border-color: var(--acc); }
+.cpan .chips span.gen { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+.cpan .openbox { margin: 12px 16px 0; border: 2px solid #D32F2F; border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
+.cpan .openbox h4 { margin: 0; font-size: 13px; color: var(--red); }
+.cpan .openbox button { display: block; width: 100%; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 0 0; cursor: pointer; }
+.cpan .openbox button b { color: var(--red); }
+.cpan .openbox .es { display: block; color: var(--muted); }
+.cpan .subh { margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 @media (max-width: 760px) { .cpan { position: absolute; inset: 0; width: auto; border-left: 0; z-index: 6; } }
 
 /* --- notas --- */
@@ -138,6 +148,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .roomc .cone { transition: opacity .18s; }
 .roomc .scrglow { position: absolute; left: 1062px; top: 733px; width: 180px; height: 80px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,252,228,.95) 0 34%, rgba(255,244,190,.45) 55%, transparent 72%); mix-blend-mode: screen; pointer-events: none; opacity: .28; transition: opacity .35s; }
 .roomc .scrglow.on { opacity: 1; }
+/* modelo físico que se ilumina y suena al detectarlo (#19, #155, #161; idea de Montse 24/11). PROPUESTA */
 .roomc .bug { position: absolute; mix-blend-mode: multiply; pointer-events: none; }
 .roomc .lay svg { position: absolute; inset: 0; pointer-events: none; }
 /* pantalla amarilla del atril 1 en el dibujo: copia en directo de la pantalla real (1280 × 800 llevada a sus 4 esquinas) */
@@ -171,6 +182,10 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .vpause { opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 2; }
 .vpaused .vpause { opacity: 1; }
 .vpaused, .vpaused * { animation-play-state: paused !important; }
+/* «te acercas» (#155, PROPUESTA): halo alrededor del anillo de búsqueda, más visible cuanto más cerca del animal */
+.nearg { pointer-events: none; transition: opacity .25s; }
+.nearg circle { transform-box: view-box; transform-origin: 639px 489px; animation: nearp 1.2s ease-in-out infinite; }
+@keyframes nearp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .stage .flashov { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 3; }
 .scene { position: absolute; inset: 0; }
 .abs { position: absolute; }
@@ -209,6 +224,14 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         <select id="sndMode" aria-label="Variants: sounds">
           <option value="soft">Sound · soft (default)</option>
           <option value="strong">Sound · stronger (before)</option>
+        </select>
+        <select id="askMode" aria-label="Variants: attract question">
+          <option value="client">Attract · “Who lives in the guano pile?” (client, #154, default)</option>
+          <option value="mb">Attract · “Who lives here?” (60%)</option>
+        </select>
+        <select id="nearMode" aria-label="Variants: getting closer">
+          <option value="on">Getting closer · screen brightens (proposal, default)</option>
+          <option value="off">Getting closer · off (before)</option>
         </select></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
       <button id="sensors" type="button" aria-pressed="false">Show IR sensors</button>
@@ -226,11 +249,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   <div class="work">
   <main class="viewport" id="viewport">
     <section class="panel room" aria-label="Room">
-      <div class="cap"><span><b>Room</b> · guano pile in penumbra (SketchUp drawing, 60% MB). Move the pointer over the pile to move the flashlight of station 1.</span><span id="lampState"></span></div>
+      <div class="cap"><span><b>Room</b><span class="long"> · guano pile in penumbra (SketchUp drawing, 60% MB). Move the pointer over the pile to move the flashlight of station 1.</span></span><span id="lampState"></span></div>
       <div class="hole" id="roomHole"><div class="roomc" id="room"></div></div>
     </section>
     <section class="panel screen" aria-label="10-inch screen">
-      <div class="cap"><span><b>10″ screen</b> on the lectern of station 1 · 1920 × 1200</span></div>
+      <div class="cap"><span><b>10″ screen</b><span class="long"> on the lectern of station 1 · 1920 × 1200</span></span></div>
       <div class="hole" id="screenHole"><div class="stage" id="stage" role="region" aria-label="Guano Pile screen"></div></div>
     </section>
     <aside class="notes" id="notes" hidden aria-label="Notes">
@@ -259,7 +282,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       <ul class="tbd">
         <li>On each lectern, <b>yellow = 10″ screen</b> and <b>turquoise circle = RFID reader</b>: read from the drawing, to confirm. The drawing shows the reader as a rectangle; it is drawn as a circle here so it does not look like a screen (Montse, 25/11).</li>
         <li>Creature positions on the rocks: chosen for the prototype; the drawing does not show the models yet (#158: gecko on the rocks). Which creature goes where is not defined.</li>
-        <li>Beam size and how easy it is to locate a creature (Montse, 01/12: less sensitive): the sensor reacts when the creature is almost anywhere in the light spot (52 px of the drawing, about 22 cm; before 30 px), and while the ring fills a small shake of the hand (up to 80 px) does not break it; moving away empties the ring a little slower than it fills.</li>
+        <li>Beam size and how easy it is to locate a creature (Montse, 01/12: less sensitive): the sensor reacts to whatever the light touches (80 px of the drawing, about 33 cm; before 52 px; Montse, 23/12), and while the ring fills a small shake of the hand (up to 130 px) does not break it. After its video, the beam has to leave the creature before it can be detected again; moving away empties the ring a little slower than it fills.</li>
         <li>How the paused video looks: a dark veil with ▶ in the centre, no text (proposal).</li>
         <li>Where Back goes (back to searching) and its place (top left).</li>
         <li>When each video text appears: name 1 s, role 5.9 s, description 8.9 s, fact box 15.4 s (video 20 s). The description (about 23 words) stays 6 s; a child of 8–9 years needs about 12 s to read it in English (UX research, 16/11), so the video should be longer or have fewer texts.</li>
@@ -272,10 +295,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       </ul>
       <h3 class="tbd">Open, to discuss</h3>
       <ul class="tbd">
-        <li>#19 / #155: the physical model gives a sound or a flash when found (Laura, Antonio, content). Not simulated.</li>
-        <li>#161: sound towards the screen; idea: the model lights up, the flashlight switches off for a while and comes back. Talk before deciding. Sounds and flashlight switch-off are simulated here; the model lighting up is not.</li>
+        <li>#19 / #155: the physical model gives a sound or a flash when found (Laura, Antonio, content). Not simulated: nothing lights up on the pile except the flashlight (Montse, 23/12).</li>
+        <li>#155: feedback that the visitor is getting closer. <b>Simulated as a proposal</b> (21/12, «Variants · Getting closer»): from about 60 cm away (150 px of the drawing) the screen gets brighter and a halo pulses around the ring, more the closer the beam is.</li>
+        <li>#161: sound towards the screen; idea: the model lights up, the flashlight switches off for a while and comes back. Talk before deciding. Sounds and flashlight switch-off are simulated here; the model does not light up (Montse, 23/12).</li>
         <li>#153: attract with the beam animated on screen + small movement in the guano (Laura).</li>
-        <li>#154, #156, #157–#160: title, flashlight icon, species texts, more realistic style.</li>
+        <li>#154, #157–#160: title (the client’s sentence is on the attract screen since 23/12; Arabic pending), species texts, more realistic style. #156 (flashlight icon) done on 23/12.</li>
       </ul>
     </aside>
   </main>
@@ -311,7 +335,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   const PXMM = 0.24;                                  // escala estimada del dibujo: px por mm en la pila (PROVISIONAL)
   // radio del haz y del sensor (PROVISIONAL). Montse 01/12: «menos sensibilidad, que no sea tan difícil» →
   // el sensor reacciona en casi todo el foco (52 px, antes 30) y, mientras se llena el anillo, aguanta hasta 80 px de temblor
-  const BEAM = { r: 62, soft: 100, detect: 52, hold: 80 };
+  const BEAM = { r: 62, soft: 100, detect: 80, hold: 130 };   // detect = lo que toca la luz (Montse 23/12: «ni detecta ni funciona»; antes 52/80) (PROVISIONAL)
   const READER = { x: 1282, y: 751, w: 64, h: 40 };   // círculo turquesa del atril 1 = lector RFID (SUPUESTO; Montse 25/11: círculo, no rectángulo)
 
   // ===== Tiempos (ms). Fijados: dwell 0,8 s (= Toolbar, 24/11) e inactividad 50 s (MB 60 %). El resto, PROVISIONALES.
@@ -329,11 +353,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     anotherTitle: 'Who else lives here?', anotherSub: 'Keep searching…',
     closeTitle: 'Good job', closeSub: 'You’ve found all the species'   // cierre (Montse 20/12). PROPUESTA, como el «Good job!» del Toolbar sin «!»: pendiente del equipo de contenido
   };
+  // OJO: los nombres de archivo sp1 y sp3 están cruzados: el dibujo «sp3-brevicollis-beetle.png» es Alphitobius diaperinus (foto del dossier, fila 3)
+  // y «sp1-lesser-mealworm.png» es Cheirodes brevicollis (fila 5). Corregido aquí el 23/12.
   // Especies (fichas 08 del MB 60 %; imágenes del Figma). pos = dónde está su modelo en la pila (PROVISIONAL).
   const SP = [
-    { name: 'Lesser mealworm', sci: 'Alphitobius diaperinus', role: 'Recycler', sub: 'This beetle helps recycle the guano pile.', desc: 'It feeds on decaying organic matter, fungi and animal waste, breaking them into smaller pieces that can be reused in the cave ecosystem.', img: 'sp1-lesser-mealworm.png', box: [107, 264, 633, 442], pos: [860, 610], n: 25, mm: 6, ratio: .45, col: '#24180f', spread: 14 },
+    { name: 'Lesser mealworm', sci: 'Alphitobius diaperinus', role: 'Recycler', sub: 'This beetle helps recycle the guano pile.', desc: 'It feeds on decaying organic matter, fungi and animal waste, breaking them into smaller pieces that can be reused in the cave ecosystem.', img: 'sp3-brevicollis-beetle.png', box: [90, 180, 561, 518], pos: [860, 610], n: 25, mm: 6, ratio: .45, col: '#24180f', spread: 14 },
     { name: 'Cockroach', sci: 'Periplaneta americana', role: 'Scavenger', sub: 'A fast-moving cave scavenger.', desc: 'Cockroaches feed on many kinds of decaying organic material. Sensitive hairs help them detect tiny movements in the air and react quickly to danger.', img: 'sp2-cockroach.png', box: [50, 126, 561, 633], pos: [1185, 545], n: 1, mm: 40, ratio: .42, col: '#5a2c14', spread: 0 },
-    { name: 'Brevicollis Beetle', sci: 'Cheirodes Brevicollis', role: 'Recycler', sub: 'Waste becomes food for this tiny beetle.', desc: 'It feeds on decaying organic material and helps break it into smaller pieces that can be reused in the cave food web.', img: 'sp3-brevicollis-beetle.png', box: [90, 180, 561, 518], pos: [1110, 392], n: 18, mm: 4, ratio: .55, col: '#121212', spread: 11 },
+    { name: 'Brevicollis Beetle', sci: 'Cheirodes brevicollis', role: 'Recycler', sub: 'Waste becomes food for this tiny beetle.', desc: 'It feeds on decaying organic material and helps break it into smaller pieces that can be reused in the cave food web.', img: 'sp1-lesser-mealworm.png', box: [107, 264, 633, 442], pos: [1110, 392], n: 18, mm: 4, ratio: .55, col: '#121212', spread: 11 },
     { name: 'Giant cellar spider', sci: 'Artema nephilit', role: 'Predator', sub: 'Long legs help this spider sense movement in the dark.', desc: 'It detects vibrations and waits for small cave animals to come within reach.', img: 'sp4-cellar-spider.png', box: [96, 126, 527, 618], pos: [985, 690], n: 5, mm: 10, ratio: .8, col: '#5e4f3f', spread: 24 },
     { name: 'Yellow fan-fingered gecko', sci: 'Ptyodactylus hasselquistii', role: 'Predator', sub: 'A hunter on the cave walls.', desc: 'Specialized toe pads help this gecko grip steep rock surfaces as it moves through the cave searching for small prey', img: 'sp5-gecko.png', box: [124, 253, 567, 408], pos: [1388, 610], n: 1, mm: 170, draw: 'img' }
   ];
@@ -370,7 +396,15 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   // Montse 20/12: «quítame la luz de color». Al detectar la luz sigue blanca; se apaga cuando la pantalla enseña la especie y durante el vídeo.
   const LAMP_MODE = 'plain';
   const DIM = .28;                    // cuánto queda de luz al bajar (PROVISIONAL)
-  const LIT = ['detect', 'ident', 'ident2', 'grow', 'video'];   // pantallas con la pantalla iluminada y la linterna apagada/de color
+  const LIT = ['detect', 'ident', 'ident2', 'grow', 'video'];
+  // Simulado a petición de Montse (21/12: «simúlame lo que dices que no está simulado»). PROPUESTAS, en «Variants»:
+  // (La luz del modelo en la pila —destello y luz que se quedaba encendida— se quitó el 23/12: «no me pongas que cambie el color de la luz… ni se queda encendido nada, en la pila».)
+  // NEAR: «te acercas» (#155): la pantalla se aclara y un halo late alrededor del anillo cuanto más cerca está el haz de un animal.
+  // ASK: pregunta del attract (#154). «client» = la frase literal que propone el cliente; el árabe y el texto final, contenido.
+  let ASK = 'client'; try { if (localStorage.getItem(KEY + '-ask2') === 'mb') ASK = 'mb'; } catch (e) {}
+  let NEAR = 'on';
+  try { if (localStorage.getItem(KEY + '-near') === 'off') NEAR = 'off'; } catch (e) {}
+  const NEAR_R = 150;                 // a qué distancia del sensor empieza el aviso (px del dibujo, ~60 cm; los animales están a 150–250 px unos de otros) (PROVISIONAL)   // pantallas con la pantalla iluminada y la linterna apagada/de color
 
   // ---------- sonidos (provisionales, generados en el navegador; suenan tras el primer clic o tecla)
   let AC = null, SOUND = true, chg = null;
@@ -381,11 +415,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   // Variante de sonido: «soft» (por defecto, Montse 25/11: más sutil y más leve) o «strong» (los de la v2)
   let SND = 'soft';
   try { if (localStorage.getItem(KEY + '-snd') === 'strong') SND = 'strong'; } catch (e) {}
-  function note(f, at, dur, vol, type = 'sine', atk = .012) {
+  function note(f, at, dur, vol, type = 'sine', atk = .012, dest = null) {
     const o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + atk); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    o.connect(g).connect(AC.destination); o.start(at); o.stop(at + dur + .05);
+    o.connect(g).connect(dest || AC.destination); o.start(at); o.stop(at + dur + .05);
   }
   function sndDetect() {
     if (!ready()) return; const t = AC.currentTime;
@@ -408,8 +442,10 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   function chargeStop() { if (!chg) return; const { o, g } = chg; chg = null; try { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, .03); o.stop(t + .25); } catch (e) {} }
   const spot = { x: 1110, y: 470 };   // a dónde apunta la linterna (en px del dibujo)
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const auto = (fn, ms) => later(() => { if (!paused) fn(); }, ms);
-  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); chargeStop(); VID = null; scene.classList.remove('vpaused'); };
+  let held = null;                    // paso automático que esperaba por la pausa de Back / Next
+  const auto = (fn, ms) => later(() => { if (!paused) fn(); else held = fn; }, ms);
+  function resume() { if (!paused) return; paused = false; const f = held; held = null; if (f) f(); else showHint(); }
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; held = null; cancelAnimationFrame(raf); chargeStop(); VID = null; scene.classList.remove('vpaused'); };
   let VID = null;                     // vídeo en curso: { t, playing, holder }
   let MIRROR = null;                  // la pantalla del atril en el dibujo (se crea con la sala)
   function toggleVideo() {
@@ -454,17 +490,20 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     return svg(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ticks}<circle cx="640" cy="488" r="94" fill="#cfcfcf"/>` +
       (spin ? `<g class="spin">${dots}</g>` : dot ? `<rect x="635" y="379" width="8" height="8" rx="4" fill="#eda481"/>` : '') + `</svg>`, 0, 0, W, H);
   }
-  const MAG = '<svg width="74" height="74" viewBox="0 0 74 74" fill="none"><path d="M69.3172 57.7715L57.598 46.0523L48.5839 42.3281C51.5854 38.06 53.1934 32.9679 53.1875 27.75C53.1875 13.7237 41.7763 2.3125 27.75 2.3125C13.7237 2.3125 2.3125 13.7237 2.3125 27.75C2.3125 41.7763 13.7237 53.1875 27.75 53.1875C33.0133 53.1935 38.1474 51.5577 42.4371 48.508L46.1516 57.4979L57.8703 69.2176C58.6219 69.9692 59.5141 70.5654 60.4961 70.9722C61.4781 71.379 62.5306 71.5884 63.5935 71.5884C64.6564 71.5885 65.7089 71.3792 66.6909 70.9724C67.6729 70.5657 68.5652 69.9695 69.3168 69.218C70.0684 68.4664 70.6647 67.5742 71.0714 66.5922C71.4782 65.6102 71.6876 64.5577 71.6877 63.4948C71.6877 62.4319 71.4784 61.3794 71.0716 60.3974C70.6649 59.4153 70.0688 58.5231 69.3172 57.7715ZM6.9375 27.75C6.9375 16.2742 16.2742 6.9375 27.75 6.9375C39.2258 6.9375 48.5625 16.2742 48.5625 27.75C48.5625 39.2258 39.2258 48.5625 27.75 48.5625C16.2742 48.5625 6.9375 39.2258 6.9375 27.75ZM66.0466 65.9473C65.3955 66.5968 64.5134 66.9615 63.5938 66.9615C62.6741 66.9615 61.792 66.5968 61.1409 65.9473L50.0739 54.8802L46.6204 46.5213L54.9797 49.9747L66.0469 61.0418C66.6963 61.6929 67.061 62.575 67.0609 63.4946C67.0609 64.4142 66.6961 65.2963 66.0466 65.9473Z" fill="white"/></svg>';
+  // #156 (cliente): linterna en vez de la lupa del 60 % (Montse 23/12). Dibujo provisional, en el mismo blanco y grosor que la lupa
+  const TORCH = '<svg width="74" height="74" viewBox="0 0 74 74" fill="none" stroke="white" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 37 37)"><path d="M24.5 25.5H49.5L44.5 38.5H29.5Z"/><path d="M29.5 38.5H44.5V66.5A3 3 0 0 1 41.5 69.5H32.5A3 3 0 0 1 29.5 66.5Z"/><path d="M37 47V53"/><path d="M37 16V6"/><path d="M25 17L20.5 8.5"/><path d="M49 17L53.5 8.5"/></g></svg>';
   const BUG = '<svg width="116" height="124" viewBox="0 0 116 124" fill="none"><path d="M48 21L38 4" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M68 21L78 4" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><circle cx="58" cy="31" r="9.5" stroke-width="3" stroke="#0E0E0E"/><ellipse cx="58" cy="76" rx="24.5" ry="34.5" stroke-width="3" stroke="#0E0E0E"/><path d="M58 41V111" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M34 58L10 41" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M32 76H4" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M36 96L12 116" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M82 58L106 41" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M84 76H112" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/><path d="M80 96L104 116" stroke-width="3" stroke-linecap="round" stroke="#0E0E0E"/></svg>';
   const DONE = '<svg width="224" height="224" viewBox="0 0 224 224" fill="none"><circle cx="112" cy="112" r="105.558" stroke-width="12.885" stroke="#838383"/><circle cx="192.283" cy="194.265" r="21.8053" fill="#0E0E0E"/><path d="M183.363 193.274L190.301 200.212" stroke-width="2.57699" stroke-linecap="round" stroke="white"/><path d="M190.301 200.213L202.195 187.328" stroke-width="2.57699" stroke-linecap="round" stroke="white"/></svg>';
 
   // ---------- pantallas (las mismas que el prototipo de solo pantalla)
   const SEARCHING = ['search', 'another', 'closing'];
+  let NEARG = null;                   // halo «te acercas» de la pantalla en curso
+  function nearGlow() { NEARG = svg(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><circle cx="639" cy="489" r="124" fill="none" stroke="#eda481" stroke-width="12" stroke-opacity=".9"/><circle cx="639" cy="489" r="140" fill="none" stroke="#eda481" stroke-width="6" stroke-opacity=".35"/></svg>`, 0, 0, W, H, 'nearg'); NEARG.style.opacity = 0; }
   const SCREENS = {
     idle() {
       wire();
       text('ttl1 ar', TX.attractAr, 387, 239, 753, 52.8, 68.6, { textAlign: 'right', fontWeight: 500 });
-      text('ttl1', TX.attractEn, 140, 427, 501, 47.5, 68.6, { textAlign: 'left' });
+      text('ttl1', ASK === 'client' ? 'Who lives in the guano pile?' : TX.attractEn, 140, 427, 501, 47.5, 68.6, { textAlign: 'left' });
       text('ar', TX.ctaAr, 822, 610, 320, 22.5, 34, { textAlign: 'right', fontWeight: 500 });
       text('', TX.ctaEn, 700, 687, 442, 20.5, 34, { textAlign: 'right', fontWeight: 500, whiteSpace: 'nowrap' });
       return { phys: ['rfid', 'reader'], hint: '<b>Move the pointer over the pile</b> (grabbing and moving the flashlight) or <b>click the wristband reader</b> next to it (R).' };
@@ -493,8 +532,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       text('ttl1', TX.searchTitle, 149, 235, 981, 56.8, 73.8);
       ring({ spin: true });
       text('lbl', TX.searching, 447, 324, 385, 40 * ILMI, 28);
-      svg(MAG, 603, 452, 74, 74);
-      return { phys: ['aim'], hint: '<b>Sweep the beam over the pile.</b> Creatures show only in the light, at real size («Show IR sensors» marks them). Found ones can be detected again.' };
+      svg(TORCH, 602, 451, 74, 74);
+      nearGlow();
+      return { phys: ['aim'], hint: '<b>Sweep the beam over the pile.</b> Creatures show only in the light, at real size («Show IR sensors» marks them). Found ones can be detected again.' + (NEAR === 'on' ? ' <b>Getting closer</b> (proposal): the screen brightens and the ring glows as the beam nears a creature.' : '') };
     },
     detect() {
       wire();
@@ -524,6 +564,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     },
     ident() {
       if (!S.found.includes(S.creature)) S.found.push(S.creature);
+      justSeen = S.creature;
       wire();
       text('ttl1', TX.idTitle, 149, 219, 981, 56.8, 89);
       text('lbl', SP[S.creature].name, 347, 324, 585, 60 * ILMI, 28, { fontWeight: 400, whiteSpace: 'nowrap' });
@@ -600,7 +641,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         if (VID.playing) VID.t += dt;
         while (k < EV.length && VID.t >= EV[k][0]) EV[k++][1]();
         fl.style.width = Math.min(100, VID.t / T.video * 100).toFixed(2) + '%';
-        if (VID.t >= T.video) { VID = null; if (!paused) { S.creature = null; afterVideo(); } return; }
+        if (VID.t >= T.video) { VID = null; const end = () => { S.creature = null; afterVideo(); }; if (!paused) end(); else held = end; return; }
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
@@ -613,6 +654,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       text('ttl1', TX.anotherTitle, 436, 258, 387, 40, 52);
       ring({ spin: true });
       text('lbl', TX.anotherSub, 447, 324, 385, 40 * ILMI, 28);
+      nearGlow();
       const left = 5 - S.found.length;
       return { phys: ['aim'], hint: (left > 0 ? `${left} creature${left > 1 ? 's' : ''} left. ` : '<b>All five found</b> (the closing message was already shown). ') + '<b>Sweep the beam</b> to find another one (creatures already found can always be detected again).' };
     },
@@ -718,6 +760,15 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     const op = vid || dark ? 0 : low ? DIM : 1;
     lit.style.opacity = op; coneLay.style.opacity = op;
     lit.classList.toggle('tint', tint);
+    // «te acercas» (PROPUESTA): cuanto más cerca del sensor más luz tiene la pantalla y más se ve el halo del anillo
+    let q = 0;
+    if (NEAR === 'on' && touched && SEARCHING.includes(S.screen)) {
+      const d = Math.min(...SP.map((s, k) => k === justSeen ? 1e4 : Math.hypot(s.pos[0] - x, s.pos[1] - y)));
+      q = Math.pow(Math.max(0, Math.min(1, (NEAR_R - d) / (NEAR_R - BEAM.detect))), 1.4);   // suave al principio, claro al final
+    }
+    const nf = onScr ? '' : q > 0 ? `brightness(${(.7 + .22 * q).toFixed(3)})` : '';
+    stage.style.filter = nf; mirror.style.filter = nf; scrGlow.style.opacity = onScr ? '' : q > 0 ? (.28 + .4 * q).toFixed(3) : '';
+    if (NEARG) NEARG.style.opacity = q.toFixed(2);
     stage.classList.toggle('on', onScr); scrGlow.classList.toggle('on', onScr); mirror.classList.toggle('on', onScr);
     const lc = tint ? '#9dffcf' : '#fffbe8';
     // cono de luz visible desde la linterna hasta el punto
@@ -738,19 +789,25 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       : S.screen === 'detect' ? (low ? 'Flashlight: dimmed, look at the screen (the invisible IR beam stays on the creature)' : dark ? 'Flashlight: off (the invisible IR beam stays on the creature)' : tint ? 'Flashlight: light changed colour' : 'Flashlight: on, keep it still on the creature')
       : vid ? 'Flashlight: off while the video plays'
       : onScr ? (low ? 'Flashlight: dimmed' : dark ? 'Flashlight: off' : 'Flashlight: coloured light') + ' · not searching (screen shows the creature)'
-      : searching ? 'Flashlight: searching' : 'Flashlight: in use';
+      : searching ? 'Flashlight: searching' + (q > 0 ? ' · getting closer (' + Math.round(q * 100) + '%)' : '') : S.screen === 'lang' ? 'Flashlight: on · not searching yet, choose the language on the 10″ screen' : 'Flashlight: in use';
   }
-  const creatureAt = () => SP.findIndex(s => Math.hypot(s.pos[0] - spot.x, s.pos[1] - spot.y) <= BEAM.detect);
+  const distTo = k => Math.hypot(SP[k].pos[0] - spot.x, SP[k].pos[1] - spot.y);
+  const creatureAt = () => { let b = -1; SP.forEach((_, k) => { if (distTo(k) <= BEAM.detect && (b < 0 || distTo(k) < distTo(b))) b = k; }); return b; };   // el más cercano
+  let langMsg = -9999;
+  let justSeen = null;                // el que se acaba de enseñar: se puede volver a detectar en cuanto el haz sale de él
   // El haz infrarrojo comprueba los sensores cada vez que se mueve la linterna
   function checkBeam() {
     const k = creatureAt();
-    if (SEARCHING.includes(S.screen) && k >= 0) { S.creature = k; beamOn = true; go('detect'); return; }
+    if (justSeen != null && distTo(justSeen) > BEAM.detect) justSeen = null;
+    if (SEARCHING.includes(S.screen) && k >= 0 && k !== justSeen) { S.creature = k; beamOn = true; go('detect'); return; }
+    if (S.screen === 'lang' && k >= 0 && performance.now() - langMsg > 2500) { langMsg = performance.now(); flash('Choose a language on the 10″ screen first (EN or العربية): the search starts after that.'); }
     if (S.screen === 'detect') { const c = SP[S.creature]; beamOn = !!c && Math.hypot(c.pos[0] - spot.x, c.pos[1] - spot.y) <= BEAM.hold; }
   }
   function moveBeam(x, y) {
     spot.x = Math.max(RANGE.x0, Math.min(RANGE.x1, x));
     spot.y = Math.max(RANGE.y0, Math.min(RANGE.y1, y));
     if (!touched) { touched = true; }
+    resume();
     // primer movimiento = el sensor táctil de debajo de la linterna detecta la mano
     if (S.screen === 'idle') { paused = false; go('lang'); }
     else if (S.screen === 'prompt') { paused = false; go('search'); }
@@ -763,7 +820,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   room.addEventListener('pointermove', ev => { if (ev.target === readerBtn) return; const p = roomPoint(ev); moveBeam(p.x, p.y); });
   room.addEventListener('pointerdown', ev => { if (ev.target === readerBtn) return; const p = roomPoint(ev); moveBeam(p.x, p.y); });
   readerBtn.addEventListener('click', ev => { ev.stopPropagation(); rfid(); });
-  function aimAt(k) { const s = SP[k]; touched = true; spot.x = s.pos[0]; spot.y = s.pos[1]; if (S.screen === 'idle') go('lang'); else if (S.screen === 'prompt') go('search'); checkBeam(); drawRoom(); }
+  function aimAt(k) { justSeen = null; const s = SP[k]; touched = true; spot.x = s.pos[0]; spot.y = s.pos[1]; if (S.screen === 'idle') go('lang'); else if (S.screen === 'prompt') go('search'); checkBeam(); drawRoom(); }
 
   // ---------- controles físicos simulados
   function rfid() { paused = false; S = fresh(); S.lang = 'wristband'; touched = true; go('prompt'); }
@@ -788,7 +845,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   function showHint() { hint.innerHTML = (paused ? '<b>Paused</b> (Back / Next, or move the flashlight to continue). ' : '') + (current.hint || ''); }
   function render() {
     clearTimers();
-    scene.replaceChildren();
+    scene.replaceChildren(); NEARG = null;
     if (['detect', 'ident', 'ident2', 'grow', 'video'].includes(S.screen) && S.creature == null) S.creature = nextCreature();
     if (S.screen !== 'detect') beamOn = false;
     current = SCREENS[S.screen]() || {};
@@ -826,6 +883,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   const sndSel = document.getElementById('sndMode');
   sndSel.value = SND;
   sndSel.addEventListener('change', () => { SND = sndSel.value; chargeStop(); try { localStorage.setItem(KEY + '-snd', SND); } catch (e) {} sndSel.blur(); });
+  const nearSel = document.getElementById('nearMode');
+  nearSel.value = NEAR;
+  const askSel = document.getElementById('askMode'); askSel.value = ASK;
+  askSel.addEventListener('change', () => { ASK = askSel.value; try { localStorage.setItem(KEY + '-ask2', ASK); } catch (e) {} askSel.blur(); if (S.screen === 'idle') render(); else { paused = false; toIdle(); } });
+  nearSel.addEventListener('change', () => { NEAR = nearSel.value; try { localStorage.setItem(KEY + '-near', NEAR); } catch (e) {} drawRoom(); showHint(); nearSel.blur(); });
   const soundBtn = document.getElementById('sound');
   soundBtn.setAttribute('aria-pressed', SOUND);
   soundBtn.addEventListener('click', () => { SOUND = !SOUND; soundBtn.setAttribute('aria-pressed', SOUND); try { localStorage.setItem(KEY + '-sound', SOUND ? '1' : '0'); } catch (e) {} if (!SOUND) chargeStop(); });
@@ -845,8 +907,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       es: "Mejorar la mecánica de descubrimiento con la linterna, reducir los tiempos de activación innecesarios y reforzar el realismo visual y la conexión entre la exploración física y la respuesta en pantalla. Detalles abajo.",
       ren: "Noted. The overall comments for this exhibit are acknowledged and will be taken into account in the 90% design development. This can be reviewed on the next mock-up at the Fuhtah facilities in Barcelona. Please refer to the detailed responses below.",
       res: "Recibido. Los comentarios generales de esta pieza se tienen en cuenta y se incorporarán al desarrollo del diseño al 90 %. Se podrá revisar en el próximo mock-up en las instalaciones de Fuhtah en Barcelona. Ver las respuestas detalladas abajo.",
-      st: "mb", sen: "General comment: it closes with the rest. Open: #155, #156, #161. Depending on others: #153, #154, #157, #159, #160 and the room (#559, #563, #564).",
-      ses: "Comentario general: se cierra con los demás. Abiertos: #155, #156, #161. Dependen de otros: #153, #154, #157, #159, #160 y la sala (#559, #563, #564)." },
+      st: "mb", sen: "General comment: it closes with the rest. Open: #155, #161. Depending on others: #153, #154, #157, #159, #160 and the room (#559, #563, #564).",
+      ses: "Comentario general: se cierra con los demás. Abiertos: #155, #161. Dependen de otros: #153, #154, #157, #159, #160 y la sala (#559, #563, #564)." },
     { n: 152, code: "B", pg: "359", tags: ["detect"],
       en: "Holding the flashlight beam steady for 3 seconds in order to trigger the video is too long, it will break the experience and likely result in frustration for visitors. Please provide options for how this time can be shortened to deliver a more engaging experience.",
       es: "Mantener el haz de la linterna fijo 3 segundos para que se dispare el vídeo es demasiado tiempo: romperá la experiencia y probablemente frustrará a los visitantes. Proponed opciones para acortar ese tiempo y lograr una experiencia más atractiva.",
@@ -859,36 +921,36 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       es: "El attractor vuelve a depender mucho del texto: «Who lives here?» se lleva casi toda la atención. Haced que la propia mecánica de buscar con la linterna sea el reclamo visual principal, con luz en movimiento, atisbos de organismos escondidos o un movimiento sutil dentro de la pila de guano, para que el visitante entienda enseguida que está buscando vida oculta.",
       ren: "Noted. The visual development will be progressed in the 90% stage taking this comment into account.",
       res: "Recibido. El desarrollo visual avanzará en la fase del 90 % teniendo en cuenta este comentario.",
-      st: "dep", sen: "The prototype still has the attract of the 60%. Proposal (24/11): the flashlight beam animated on the screen and a small movement in the guano. To resolve with Laura and content.",
-      ses: "El prototipo aún tiene el attract del 60 %. Propuesta (24/11): el haz de la linterna animado en la pantalla y un pequeño movimiento en el guano. Por resolver con Laura y contenido." },
+      st: "dep", sen: "The prototype still has the attract of the 60%. In the C comments document for ilmi (04/12) it was answered as «Addressed»: «the attractor uses the flashlight search as the main hook; the text plays a secondary role». Proposal (24/11): the beam animated on the screen and a small movement in the guano. To resolve with Laura and content.",
+      ses: "El prototipo aún tiene el attract del 60 %. En el documento de comentarios C para ilmi (04/12) se respondió como «Addressed»: «el attract usa la búsqueda con la linterna como reclamo principal; el texto pasa a segundo plano». Propuesta (24/11): el haz animado en la pantalla y un pequeño movimiento en el guano. Por resolver con Laura y contenido." },
     { n: 154, code: "B", pg: "361", tags: ["idle", "another"],
       en: "\"Who lives here?\" should be more precise, e.g., Who lives in the guano pile? Or Who feeds on the bat guano?",
       es: "«Who lives here?» debería ser más preciso, por ejemplo «Who lives in the guano pile?» (¿Quién vive en la pila de guano?) o «Who feeds on the bat guano?» (¿Quién se alimenta del guano de murciélago?).",
       ren: "Noted. Texts will be reviewed against the ilmi Tone and Style Guidelines for the 90% submission.",
       res: "Recibido. Los textos se revisarán según la guía de tono y estilo de ilmi para la entrega del 90 %.",
-      st: "dep", sen: "The prototype keeps «Who lives here?» and «Who else lives here?» of the 60%. New title: content team (Yoli and Vera).",
-      ses: "El prototipo mantiene «Who lives here?» y «Who else lives here?» del 60 %. Título nuevo: contenido (Yoli y Vera)." },
+      st: "dep", sen: "Changed (23/12): the attract screen shows the client’s sentence, «Who lives in the guano pile?». It has 28 characters and the Main Title limit is 25. The Arabic still says «Who lives here?»: Arabic and final text, content team (Yoli and Vera).",
+      ses: "Cambiado (23/12): la pantalla de reposo lleva la frase del cliente, «Who lives in the guano pile?». Tiene 28 caracteres y el límite del Main Title es 25. El árabe sigue diciendo «Who lives here?»: árabe y texto final, contenido (Yoli y Vera)." },
     { n: 155, code: "B", pg: "363-373", tags: ["search", "detect", "ident"],
       en: "The discovery moment is the most important part of the experience, but the brief needs to show more clearly how the physical flashlight beam, hidden organism and screen response work together. Demonstrate the full sequence including the visual feedback that confirms the visitor is getting closer to a target.",
       es: "El momento del descubrimiento es lo más importante de la experiencia, pero el brief tiene que enseñar con más claridad cómo funcionan juntos el haz físico de la linterna, el organismo oculto y la respuesta de la pantalla. Mostrad la secuencia completa, incluido el feedback visual que confirma que el visitante se está acercando a un objetivo.",
       ren: "Noted. This will be taken into account as the interaction design is further developed in the 90% stage.",
       res: "Recibido. Se tendrá en cuenta al seguir desarrollando el diseño de la interacción en la fase del 90 %.",
-      st: "open", sen: "Shown in the room: beam on the creature → sound and the screen lights up → the ring fills → the flashlight switches off → video. Missing: a feedback that the visitor is getting closer before the creature is detected. The physical model giving a sound or a flash is not simulated (Laura, Antonio and content).",
-      ses: "Se ve en la sala: haz sobre el animal → sonido y la pantalla se ilumina → se llena el anillo → la linterna se apaga → vídeo. Falta: un aviso de que el visitante se acerca antes de detectar el animal. Que el modelo físico suene o destelle no está simulado (Laura, Antonio y contenido)." },
+      st: "open", sen: "Simulated as a proposal («Variants · Getting closer»): the screen brightens and a halo pulses around the ring as the beam gets closer to a creature. It is not in the MB yet. To decide with Laura, Antonio and content.",
+      ses: "Simulado como propuesta («Variants · Getting closer»): la pantalla se aclara y un halo late alrededor del anillo cuanto más se acerca el haz a un animal. Aún no está en el MB. Por decidir con Laura, Antonio y contenido." },
     { n: 156, code: "B", pg: "364", tags: ["search"],
       en: "Icon in the center of the screen should show a flashlight rather than a magnifying glass.",
       es: "El icono del centro de la pantalla debería ser una linterna, no una lupa.",
       ren: "Noted. The visual treatment will be reviewed accordingly for the 90% submission.",
       res: "Recibido. El tratamiento visual se revisará en ese sentido para la entrega del 90 %.",
-      st: "open", sen: "The searching screen still shows the magnifying glass of the 60%. Flashlight icon: to decide (24/11).",
-      ses: "La pantalla de búsqueda aún lleva la lupa del 60 %. Icono de linterna: por decidir (24/11)." },
+      st: "ok", sen: "Changed (23/12): the searching screen shows a flashlight instead of the magnifying glass. Provisional drawing; the final icon comes with the high-fidelity design.",
+      ses: "Cambiado (23/12): la pantalla de búsqueda lleva una linterna en vez de la lupa. Dibujo provisional; el icono final sale con el diseño en alta." },
     { n: 157, code: "C", pg: "368-372", tags: ["video"],
       en: "Text template and text need review. Are scientific names being included for all other species in the Gallery? If not, do not include them here (and do not call them 'subnames'). Intent of the 'Fact Box' is not clear. Is this 'Role in food web'? If so, say so, and perhaps put it right after the Name. Descriptions across the 5 species need review to avoid repeating the same content, need to find something accurate and different to say about each species. Be specific about what spider and gecko eat, don't just say 'small prey' or 'small cave animals'.\" brevicollis\": The Guano-Feeding Beetle is known as Cheirodes brevicollis. The text gives only the species name without the genus, please amend accourdingly. p.368: should add somethoing about Lesser mealworm. It serves as the primary decomposer of dense piles of waste, preventing them from accumulating to the point of filling the cave. It feeds on dead or sick bats that fall from the ceiling, as well as the remains of prey and other insects.",
       es: "La plantilla de texto y los textos necesitan revisión. ¿Se incluyen nombres científicos en todas las demás especies de la galería? Si no, no los pongáis aquí (y no los llaméis «subnames»). No está clara la intención del «Fact Box». ¿Es el «papel en la red trófica»? Si es así, decidlo, y quizá ponedlo justo después del nombre. Hay que revisar las descripciones de las 5 especies para que no repitan lo mismo: hay que encontrar algo preciso y distinto que decir de cada una. Sed concretos sobre qué comen la araña y el geco; no pongáis solo «presas pequeñas» o «pequeños animales de la cueva». «brevicollis»: el escarabajo que se alimenta de guano es *Cheirodes brevicollis*; el texto da solo la especie sin el género, corregidlo. Pág. 368: habría que añadir algo sobre el lesser mealworm: es el principal descomponedor de las montañas de excrementos y evita que se acumulen hasta llenar la cueva; se alimenta de murciélagos muertos o enfermos que caen del techo, y de restos de presas y de otros insectos.",
       ren: "Noted, thank you for the scientific input. The content will be reviewed accordingly and reflected in the 90% submission.",
       res: "Recibido, gracias por la aportación científica. El contenido se revisará en ese sentido y se reflejará en la entrega del 90 %.",
-      st: "dep", sen: "The videos still use the texts and the template of the 60% (Name, Subname, Fact box). Review of the texts: content team (Yoli and Vera).",
-      ses: "Los vídeos aún usan los textos y la plantilla del 60 % (Name, Subname, Fact box). Revisión de los textos: contenido (Yoli y Vera)." },
+      st: "dep", sen: "The videos still use the texts and the template of the 60% (Name, Subname, Fact box). In the C comments document for ilmi (04/12) it was answered as «Addressed»: names as in the rest of the gallery, Cheirodes brevicollis in full, the Fact Box becomes e.g. «Role in the food web», specific texts with diets, mealworm points added. Content team (Yoli and Vera).",
+      ses: "Los vídeos aún usan los textos y la plantilla del 60 % (Name, Subname, Fact box). En el documento de comentarios C para ilmi (04/12) se respondió como «Addressed»: nombres como en el resto de la galería, Cheirodes brevicollis completo, el Fact Box pasa a ser p. ej. «Role in the food web», textos propios con las dietas y datos del mealworm. Contenido (Yoli y Vera)." },
     { n: 158, code: "B", pg: "372", tags: ["video"],
       en: "To keep the interaction centered, the gecko should be shown on the guano pile along with the other species as opposed to on the cave wall, text to be adjusted accordingly (i.e., it crawls on the guano piles as well as the cave walls).",
       es: "Para que la interacción no se disperse, el geco debería estar en la pila de guano con las demás especies, no en la pared de la cueva; ajustad el texto en ese sentido (es decir, que se mueve por las pilas de guano además de por las paredes).",
@@ -915,8 +977,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       es: "Tened en cuenta el cambio de atención entre la pila de guano física y la pantalla, que está aparte. El visitante tiene que explorar la pila con la linterna, encontrar un punto y luego mirar la pantalla sin mover la linterna. Esto puede cortar el flujo, sobre todo si los dos elementos no quedan en la misma línea de visión cómoda. Plantead dar un feedback inmediato desde la propia linterna (un pulso de luz, una vibración o un sonido) que confirme la detección antes de llevar la atención del visitante a la pantalla.",
       ren: "Noted. Feedback options to support the shift of attention between the guano pile and the screen will be assessed, taking technical feasibility into account.",
       res: "Recibido. Se valorarán opciones de feedback que ayuden en el cambio de atención entre la pila de guano y la pantalla, teniendo en cuenta la viabilidad técnica.",
-      st: "open", sen: "Simulated: a sound when the beam detects a creature, the screen lights up and the flashlight switches off when it is identified (20/12). Still to talk before deciding (24/11); the model lighting up is not simulated.",
-      ses: "Simulado: un sonido cuando el haz detecta un animal, la pantalla se ilumina y la linterna se apaga al identificarlo (20/12). Falta hablarlo antes de decidir (24/11); que el modelo se ilumine no está simulado." },
+      st: "open", sen: "The detection is confirmed with a sound and the screen lighting up; when the animal is identified, the flashlight goes off so the visitor looks at the screen. Nothing else lights up on the pile (Montse, 23/12). Feedback through the flashlight itself (light pulse, haptic): still to decide (24/11).",
+      ses: "La detección se confirma con un sonido y la pantalla se ilumina; al identificar el animal, la linterna se apaga para que se mire la pantalla. En la pila no se enciende nada más (Montse, 23/12). Respuesta en la propia linterna (pulso de luz, vibración): por decidir (24/11)." },
     { n: 162, code: "B", pg: "376", tags: ["mbtech"],
       en: "Technical specification diagram does not show the two articulated flashlights. Please include it in the diagram.",
       es: "El diagrama de especificaciones técnicas no muestra las dos linternas articuladas. Incluidlas en el diagrama.",
