@@ -199,6 +199,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .stage button:focus-visible { outline: 6px solid #111; outline-offset: 6px; }
 .white { color: #fff; }
 .pill { background: #9e9e9e; border-radius: 51px; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; padding: 0 15px; }
+.vtxt { font-weight: 500; font-size: 36px; line-height: 40px; letter-spacing: -.02em; display: grid; gap: 14px; }
+.vtxt p { margin: 0; }
+.vfact { background: #9e9e9e; border-radius: 40px; color: #fff; box-sizing: border-box; padding: 26px 34px 28px; display: grid; gap: 8px; font-weight: 500; font-size: 34px; line-height: 38px; letter-spacing: -.02em; }
 .track { background: #7e97ab; border-radius: 999px; overflow: hidden; }
 .fill { background: #143761; height: 100%; border-radius: 999px; width: 0; }
 .spin { transform-box: view-box; transform-origin: 639px 489px; animation: spin 1.6s linear infinite; }
@@ -267,13 +270,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         <li><b>Invisible infrared beam:</b> aligned with the visible beam; it reaches the sensor of a model and the screen reacts. «Show IR sensors» draws it for review, with the sensors and the allowed range.</li>
         <li><b>Hold:</b> 0.8 s on the creature, the same as Toolbar Camera (#152, decided 24/11). Move away and the ring empties and goes back to searching.</li>
         <li>While a creature is being identified and its video plays, the flashlight does not search (Figma note «se inhabilita la linterna para que no siga buscando»).</li>
-        <li><b>Detection feedback</b> (Montse, 24/11): a sound when the beam detects a creature, a rising sound while the ring fills and another one when it is complete. The screen, dim while waiting, lights up when it detects something (also the yellow screen on the lectern). <b>The light no longer changes colour</b> (Montse, 20/12): while the ring fills it stays white; <b>it switches off when the screen shows the creature</b> («Species identified!») and stays off during the video, so the visitor looks at the screen. The light comes back when the search starts again. «Sound» switches the sounds off. The sounds are <b>soft</b> by default (Montse, 25/11: subtler and lighter); the stronger ones from before are under «Variants».</li>
+        <li><b>Detection feedback</b> (Montse, 24/11): a sound when the beam detects a creature, a rising sound while the ring fills and another one when it is complete. The screen, dim while waiting, lights up when it detects something (also the yellow screen on the lectern). <b>The light no longer changes colour</b> (Montse, 20/12): it stays white. <b>The flashlight never switches off</b> (Montse, 23/12): it stays on when the creature is identified and during the video, but it does not search until the video ends. «Sound» switches the sounds off. The sounds are <b>soft</b> by default (Montse, 25/11: subtler and lighter); the stronger ones from before are under «Variants».</li>
         <li><b>Creatures are never disabled</b> (Montse, 25/11): a creature already found can be detected again whenever the visitor wants, and its video plays again.</li>
-        <li><b>Real size and groups</b> (Montse, 25/11; sizes and quantities from the 60% MB, comment #267): lesser mealworm 6 mm × 25, Brevicollis beetle 4 mm × 18, cellar spider ~10 mm × 5, gecko 17 cm (total length) × 1. One IR sensor behind each group (ICARIA's answer to #267). They only show inside the light; at real size the insects are tiny specks, as the client warned in #267.</li>
-        <li><b>Video:</b> while it plays the flashlight is completely off (Montse, 25/11). <b>Tapping the screen pauses the video</b>; tapping again continues (Montse, 25/11). So the touchscreen is no longer only for the language, as the 60% MB says.</li>
+        <li><b>Real size and groups</b> (Montse, 25/11; sizes and quantities from the 60% MB, comment #267): lesser mealworm 6 mm × 25, Brevicollis beetle 4 mm × 18, daddy long-legs spider ~10 mm × 5, gecko 17 cm (total length) × 1. One IR sensor behind each group (ICARIA's answer to #267). They only show inside the light; at real size the insects are tiny specks, as the client warned in #267.</li>
+        <li><b>Video:</b> the flashlight stays on while it plays (Montse, 23/12). <b>Tapping the screen pauses the video</b>; tapping again continues (Montse, 25/11). So the touchscreen is no longer only for the language, as the 60% MB says.</li>
         <li><b>No Restart on screen for now</b> (Montse, 25/11).</li>
-        <li><b>Back on the video screen</b> (Montse, 25/11): a pill at the top left, like the one in Satellite Monitoring, in greys. It leaves the video and goes back to searching («Who else lives here?»).</li>
-        <li><b>Video texts one at a time</b> (Montse, 25/11: all together was too much): name and scientific name → role → description → fact box; each one goes away before the next appears.</li>
+        <li><b>Back on the video screen</b> (Montse, 25/11): a pill at the top left, like the one in Satellite Monitoring, in greys. It leaves the video and goes back to searching («Who else lives in the guano pile?»).</li>
+        <li><b>Video texts one at a time</b> (Montse, 25/11: all together was too much). <b>New order</b> (Montse, 23/12): name, scientific name and role → description (size, colour and shape) → diet → fun fact; each one goes away before the next appears. On screen there is no «Diet» or «Fun fact» heading, and the role only says «Role:», at the bottom right so that it does not cover the animal (Montse, 23/12). The texts of the five species are the ones the content team wrote in the Production Dossier of the 90% MB, word for word, without exclamation marks.</li>
         <li><b>The yellow screen on the lectern</b> in the drawing shows, live and in perspective, the same as the real screen on the right (Montse, 25/11).</li>
         <li><b>Screen:</b> same screens and texts as the screen-only prototype (tables of the 60% MB). Language is chosen on the touchscreen (02) only without a wristband.</li>
         <li><b>Two stations</b>, as in the drawing: station 1 in front of the pile (IA01) and station 2 on the left, at accessible height (IA02). Each lectern carries its flashlight, its screen and its reader together (new lectern model, #559). Only station 1 is interactive here; station 2 works the same way and reaches the same number and type of animals (#560).</li>
@@ -285,10 +288,10 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         <li>Beam size and how easy it is to locate a creature (Montse, 01/12: less sensitive): the sensor reacts to whatever the light touches (80 px of the drawing, about 33 cm; before 52 px; Montse, 23/12), and while the ring fills a small shake of the hand (up to 130 px) does not break it. After its video, the beam has to leave the creature before it can be detected again; moving away empties the ring a little slower than it fills.</li>
         <li>How the paused video looks: a dark veil with ▶ in the centre, no text (proposal).</li>
         <li>Where Back goes (back to searching) and its place (top left).</li>
-        <li>When each video text appears: name 1 s, role 5.9 s, description 8.9 s, fact box 15.4 s (video 20 s). The description (about 23 words) stays 6 s; a child of 8–9 years needs about 12 s to read it in English (UX research, 16/11), so the video should be longer or have fewer texts.</li>
+        <li>When each video text appears: name and role 1 s, description 6 s, diet 15 s, fun fact 21.5 s. The video is now 30 s (before, 20 s) so that an adult can read the new, longer texts. A child of 8–9 years needs about 0.5 s per word in English (UX research, 16/11): up to about 50 s for the gecko, the longest one. Pausing the video helps. To decide: a longer video or shorter texts.</li>
         <li>The sounds are placeholders made by the browser (to define with sound design); how much the screen dims while waiting.</li>
         <li>The ring fills while the light (and the invisible IR beam) stays on the creature.</li>
-        <li><b>Closing</b> (Montse, 20/12): after the video of the last new animal, «Good job» / «You’ve found all the species» (texts proposed, as the «Good job!» of Toolbar Camera without «!», pending the content team) and, after 2 min (TBD), back to the attract screen. Shown once per visitor; the animals can still be detected meanwhile.</li>
+        <li><b>Closing</b> (Montse, 20/12): after the video of the last new animal, «Good job» / «You’ve found all the species» (texts proposed, as in Toolbar Camera, pending the content team) and, after 2 min (TBD), back to the attract screen. Shown once per visitor; the animals can still be detected meanwhile.</li>
         <li>Video length 20 s and the timings of screens 06 and 07; after the language (02) the search starts.</li>
         <li>Scale of the drawing estimated at ~0.24 px per mm (person standing and lectern); the drawing has no dimensions. The insects are drawn as dark specks; the gecko with the pencil drawing of the screens. How each group spreads out is made up.</li>
         <li><b>Cockroach:</b> size and quantity are not in the MB. Here ~40 mm (typical size of <i>Periplaneta americana</i>) × 1.</li>
@@ -297,9 +300,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       <ul class="tbd">
         <li>#19 / #155: the physical model gives a sound or a flash when found (Laura, Antonio, content). Not simulated: nothing lights up on the pile except the flashlight (Montse, 23/12).</li>
         <li>#155: feedback that the visitor is getting closer. <b>Simulated as a proposal</b> (21/12, «Variants · Getting closer»): from about 60 cm away (150 px of the drawing) the screen gets brighter and a halo pulses around the ring, more the closer the beam is.</li>
-        <li>#161: sound towards the screen; idea: the model lights up, the flashlight switches off for a while and comes back. Talk before deciding. Sounds and flashlight switch-off are simulated here; the model does not light up (Montse, 23/12).</li>
+        <li>#161: sound towards the screen. The sounds are simulated here; the flashlight stays on and the model does not light up (Montse, 23/12).</li>
         <li>#153: attract with the beam animated on screen + small movement in the guano (Laura).</li>
-        <li>#154, #157–#160: title (the client’s sentence is on the attract screen since 23/12; Arabic pending), species texts, more realistic style. #156 (flashlight icon) done on 23/12.</li>
+        <li>#154, #157–#160: title (the client’s sentence is on the attract screen since 23/12; Arabic pending), more realistic style. New species texts since 23/12 (content team). #156 (flashlight icon) done on 23/12.</li>
       </ul>
     </aside>
   </main>
@@ -339,7 +342,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   const READER = { x: 1282, y: 751, w: 64, h: 40 };   // círculo turquesa del atril 1 = lector RFID (SUPUESTO; Montse 25/11: círculo, no rectángulo)
 
   // ===== Tiempos (ms). Fijados: dwell 0,8 s (= Toolbar, 24/11) e inactividad 50 s (MB 60 %). El resto, PROVISIONALES.
-  const T = { dwell: 800, drain: 1.2, identA: 1500, identB: 1200, grow: 1400, video: 20000, vtx: [1000, 5900, 8900, 15400], idle: 50000, closing: 120000 };   // closing: cierre con todos los animales → attract (Montse 20/12: «tras unos minutos»; 2 min PROVISIONAL)   // vtx: cuándo sale cada texto del vídeo (nombre, papel, descripción, dato)
+  const T = { dwell: 800, drain: 1.2, identA: 1500, identB: 1200, grow: 1400, video: 30000, vtx: [1000, 6000, 15000, 21500], idle: 50000, closing: 120000 };   // closing: cierre con todos los animales → attract (Montse 20/12: «tras unos minutos»; 2 min PROVISIONAL)   // vtx: cuándo sale cada texto del vídeo (nombre + papel, descripción, qué come, dato curioso). 30 s para que dé tiempo a leer los textos nuevos (PROVISIONAL)
 
   // ===== Textos (tablas del MB 60 % + Figma)
   const TX = {
@@ -348,20 +351,41 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     langAr: 'اختر لغتك', langEn: 'Select your language', en: 'EN', ar: 'العربية',
     promptTitle: 'Search the guano pile', promptCta: 'Move the flashlight to look for hidden life.',
     searchTitle: 'Look for hidden life', searching: 'Searching...',
-    detTitle: 'Life detected!', detSub: 'Hold still to identify it',
-    idTitle: 'Species identified!', video: 'Video',
-    anotherTitle: 'Who else lives here?', anotherSub: 'Keep searching…',
-    closeTitle: 'Good job', closeSub: 'You’ve found all the species'   // cierre (Montse 20/12). PROPUESTA, como el «Good job!» del Toolbar sin «!»: pendiente del equipo de contenido
+    detTitle: 'Life detected', detSub: 'Hold your flashlight still.',
+    idTitle: 'Species identified', video: 'Video',
+    anotherTitle: 'Who else lives in the guano pile?', anotherSub: 'Keep searching…',
+    closeTitle: 'Good job', closeSub: 'You’ve found all the species'   // cierre (Montse 20/12). PROPUESTA, como el «Good job» del Toolbar: pendiente del equipo de contenido
   };
   // OJO: los nombres de archivo sp1 y sp3 están cruzados: el dibujo «sp3-brevicollis-beetle.png» es Alphitobius diaperinus (foto del dossier, fila 3)
   // y «sp1-lesser-mealworm.png» es Cheirodes brevicollis (fila 5). Corregido aquí el 23/12.
-  // Especies (fichas 08 del MB 60 %; imágenes del Figma). pos = dónde está su modelo en la pila (PROVISIONAL).
+  // Textos de las especies: literales del Production Dossier que completó contenido en el MB 90 % (Montse 23/12, diap. 53–57), sin «!».
+  // Especies (imágenes del Figma). pos = dónde está su modelo en la pila (PROVISIONAL).
   const SP = [
-    { name: 'Lesser mealworm', sci: 'Alphitobius diaperinus', role: 'Recycler', sub: 'This beetle helps recycle the guano pile.', desc: 'It feeds on decaying organic matter, fungi and animal waste, breaking them into smaller pieces that can be reused in the cave ecosystem.', img: 'sp3-brevicollis-beetle.png', box: [90, 180, 561, 518], pos: [860, 610], n: 25, mm: 6, ratio: .45, col: '#24180f', spread: 14 },
-    { name: 'Cockroach', sci: 'Periplaneta americana', role: 'Scavenger', sub: 'A fast-moving cave scavenger.', desc: 'Cockroaches feed on many kinds of decaying organic material. Sensitive hairs help them detect tiny movements in the air and react quickly to danger.', img: 'sp2-cockroach.png', box: [50, 126, 561, 633], pos: [1185, 545], n: 1, mm: 40, ratio: .42, col: '#5a2c14', spread: 0 },
-    { name: 'Brevicollis Beetle', sci: 'Cheirodes brevicollis', role: 'Recycler', sub: 'Waste becomes food for this tiny beetle.', desc: 'It feeds on decaying organic material and helps break it into smaller pieces that can be reused in the cave food web.', img: 'sp1-lesser-mealworm.png', box: [107, 264, 633, 442], pos: [1110, 392], n: 18, mm: 4, ratio: .55, col: '#121212', spread: 11 },
-    { name: 'Giant cellar spider', sci: 'Artema nephilit', role: 'Predator', sub: 'Long legs help this spider sense movement in the dark.', desc: 'It detects vibrations and waits for small cave animals to come within reach.', img: 'sp4-cellar-spider.png', box: [96, 126, 527, 618], pos: [985, 690], n: 5, mm: 10, ratio: .8, col: '#5e4f3f', spread: 24 },
-    { name: 'Yellow fan-fingered gecko', sci: 'Ptyodactylus hasselquistii', role: 'Predator', sub: 'A hunter on the cave walls.', desc: 'Specialized toe pads help this gecko grip steep rock surfaces as it moves through the cave searching for small prey', img: 'sp5-gecko.png', box: [124, 253, 567, 408], pos: [1388, 610], n: 1, mm: 170, draw: 'img' }
+    { name: 'Lesser mealworm', sci: 'Alphitobius diaperinus', role: 'Decomposer / Detritivore',
+      size: 'Around 6 mm long.', colour: 'Shiny dark brown or black, sometimes with reddish-brown wing covers.', shape: 'Small, oval body with a hard shell, short legs and antennae.',
+      diet: 'It feeds on decaying organic matter, fungi and animal waste, breaking them into smaller pieces that can be reused in the cave ecosystem.',
+      fact: 'Despite its small size, this beetle is an efficient recycler. It breaks down waste and decaying matter, returning nutrients to the cave ecosystem.',
+      img: 'sp3-brevicollis-beetle.png', box: [90, 180, 561, 518], pos: [860, 610], n: 25, mm: 6, ratio: .45, col: '#24180f', spread: 14 },
+    { name: 'Cockroach', sci: 'Periplaneta americana', role: 'Omnivore / Scavenger',
+      size: 'Around 3–5 cm long.', colour: 'Reddish-brown, with a pale yellowish band behind the head.', shape: 'Flattened, oval body with long antennae, six spiny legs and wings.',
+      diet: 'Cockroaches feed on decaying organic material, helping to recycle nutrients that other cave life depends on.',
+      fact: 'This cockroach can detect tiny air movements using sensory hairs on its body, allowing it to react to danger in a fraction of a second.',
+      img: 'sp2-cockroach.png', box: [70, 195, 494, 557], pos: [1185, 545], n: 1, mm: 40, ratio: .42, col: '#5a2c14', spread: 0 },
+    { name: 'Brevicollis Beetle', sci: 'Cheirodes brevicollis', role: 'Detritivore',
+      size: 'Around 2.5 mm long.', colour: 'Brown.', shape: 'Tiny, rounded body with a hard outer shell and short antennae.',
+      diet: 'Likely feeds on decomposing organic material. Potential predators include spiders, geckos and other insect-eating animals.',
+      fact: 'This tiny beetle belongs to a group adapted to dry, sheltered habitats. By breaking down organic matter, these beetles help recycle nutrients in the ecosystem.',
+      img: 'sp1-lesser-mealworm.png', box: [107, 264, 633, 442], pos: [1110, 392], n: 18, mm: 4, ratio: .55, col: '#121212', spread: 11 },
+    { name: 'Giant daddy long-legs spider', sci: 'Artema nephilit', role: 'Secondary consumer / Predator',
+      size: 'Body around 1–1.3 cm long, with legs extending several centimetres.', colour: 'Pale yellowish-brown, with darker markings.', shape: 'Small, rounded body with eight exceptionally long, thin legs.',
+      diet: 'Hunts insects and other small arthropods, including flies and moths. It may be preyed upon by geckos and other predators.',
+      fact: 'Its extraordinarily long legs act as sensitive vibration detectors, helping it locate prey and navigate in darkness without relying heavily on vision.',
+      img: 'sp4-cellar-spider.png', box: [96, 126, 527, 618], pos: [985, 690], n: 5, mm: 10, ratio: .8, col: '#5e4f3f', spread: 24 },
+    { name: 'Yellow fan-fingered gecko', sci: 'Ptyodactylus hasselquistii', role: 'Secondary consumer / Predator',
+      size: 'Up to around 17 cm long, including the tail.', colour: 'Sandy-brown or beige, often with darker spots and bands.', shape: 'Slender body with a broad head, large eyes, a long tail and distinctive fan-shaped toes.',
+      diet: 'Hunts insects, spiders and other small arthropods. Potential predators include snakes and birds.',
+      fact: 'This gecko can climb smooth rocks and cave walls thanks to millions of microscopic hairs on its toe pads. These create tiny molecular attractions that help it grip surfaces almost effortlessly.',
+      img: 'sp5-gecko.png', box: [124, 253, 567, 408], pos: [1388, 610], n: 1, mm: 170, draw: 'img' }
   ];
 
   const ORDER = [
@@ -374,7 +398,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     ['ident2', '06 · Species identified (thumbnail)'],
     ['grow', '07 · Species video (grows)'],
     ['video', '08 · Species video + information'],
-    ['another', '09 · Who else lives here?'],
+    ['another', '09 · Another'],
     ['closing', '10 · Closing (all found)']
   ];
 
@@ -394,6 +418,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   // al localizar un bicho la luz cambia de color y se apaga cuando la pantalla enseña la especie. Sin menú en la barra.
   // (El código de «off» y «dim» se queda, sin usar.)
   // Montse 20/12: «quítame la luz de color». Al detectar la luz sigue blanca; se apaga cuando la pantalla enseña la especie y durante el vídeo.
+  // Montse 23/12: «que no se apague la linterna»: la luz sigue encendida siempre (también al identificar y durante el vídeo).
   const LAMP_MODE = 'plain';
   const DIM = .28;                    // cuánto queda de luz al bajar (PROVISIONAL)
   const LIT = ['detect', 'ident', 'ident2', 'grow', 'video'];
@@ -556,7 +581,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         bug.style.opacity = .1 + .9 * p;
         chargeSet(p, beamOn);
         if (p >= 1) { chargeStop(); sndDone(); go('ident'); return; }
-        if (p <= 0 && !beamOn) { S.creature = null; go(S.from); return; }
+        if (p <= 0 && !beamOn) { S.creature = null; go(S.from); checkBeam(); return; }   // checkBeam: si la luz ya está quieta sobre otro animal, se detecta sin tener que mover la linterna
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
@@ -571,7 +596,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       svg(BUG, 582, 426, 116, 124);
       svg(DONE, 527, 377, 224, 224, 'a-fade');
       auto(() => go('ident2'), T.identA);
-      return { hint: 'Identified. The flashlight light switches off and stops searching while the screen shows the creature.' };
+      return { hint: 'Identified. The flashlight stays on, but it does not search while the screen shows the creature.' };
     },
     ident2() {
       wire();
@@ -609,8 +634,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       const fl = tr.appendChild(mk('div', 'fill'));
       fl.style.transition = 'none'; fl.style.width = '0%';
       requestAnimationFrame(() => requestAnimationFrame(() => { holder.style.clipPath = 'circle(1000px at 640px 438px)'; }));
-      // Textos del vídeo DE UNO EN UNO (Montse 25/11: «que no estén a la vez, que satura mucho»):
-      // nombre + nombre científico → papel → descripción → dato. Tiempos PROVISIONALES (T.vtx)
+      // Textos del vídeo DE UNO EN UNO (Montse 25/11: «que no estén a la vez, que satura mucho»). Orden nuevo (Montse 23/12):
+      // nombre + nombre científico + papel → descripción (tamaño, color, forma) → qué come → dato curioso. Tiempos PROVISIONALES (T.vtx)
       let shown = [];
       const swap = els => {
         shown.forEach(e => { e.classList.remove('a-rise'); e.style.opacity = 1; void e.offsetWidth; e.style.transition = 'opacity .4s'; e.style.opacity = 0; });
@@ -619,18 +644,19 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       const [t1, t2, t3, t4] = T.vtx;
       const EV = [
         [t1, () => { swap([]); const n = put(mk('div', 'abs white a-rise', sp.name)); box(n, 199, 126, 900); Object.assign(n.style, { fontWeight: 700, fontSize: 78 * ILMI + 'px', lineHeight: '60px', letterSpacing: '-.03em', whiteSpace: 'nowrap' }); shown.push(n); }],
-        [t1 + 400, () => { const s = put(mk('div', 'abs white a-rise', sp.sci)); box(s, 199, 188, 700); Object.assign(s.style, { fontWeight: 400, fontSize: 47.2 * ILMI + 'px', lineHeight: '36px', letterSpacing: '-.03em', whiteSpace: 'nowrap' }); shown.push(s); }],
+        [t1 + 400, () => { const s = put(mk('div', 'abs white a-rise', sp.sci)); box(s, 199, 188, 700); Object.assign(s.style, { fontWeight: 400, fontStyle: 'italic', fontSize: 47.2 * ILMI + 'px', lineHeight: '36px', letterSpacing: '-.03em', whiteSpace: 'nowrap' }); shown.push(s); }],
+        [t1 + 800, () => { const pl = put(mk('div', 'abs pill a-rise', `<span style="font-weight:400">Role:&nbsp;</span><span style="font-weight:700">${sp.role}</span>`)); box(pl, 0, 0, null, 60); /* abajo a la derecha, como la caja del dato curioso: no pisa a ningún animal (Montse, 23/12) */ Object.assign(pl.style, { left: 'auto', right: '48px', top: 'auto', bottom: '78px', fontSize: 38 * ILMI + 'px', letterSpacing: '-.03em', padding: '0 26px', whiteSpace: 'nowrap' }); shown.push(pl); }],
         [t2 - 400, () => swap([])],
-        [t2, () => { const pl = put(mk('div', 'abs pill a-rise', `<span style="font-weight:400">Role:&nbsp;</span><span style="font-weight:700">${sp.role}</span>`)); box(pl, 769, 570, 344, 73); Object.assign(pl.style, { fontSize: 40 * ILMI + 'px', letterSpacing: '-.03em' }); shown = [pl]; }],
+        [t2, () => { const d = put(mk('div', 'abs white a-rise vtxt', `<p><b>Size:</b> ${sp.size}</p><p><b>Colour:</b> ${sp.colour}</p><p><b>Shape:</b> ${sp.shape}</p>`)); box(d, 750, 91, 470); shown = [d]; }],
         [t3 - 400, () => swap([])],
-        [t3, () => { const d = put(mk('div', 'abs white a-rise', sp.desc)); box(d, 695, 91, 492); Object.assign(d.style, { fontWeight: 500, fontSize: 48 * ILMI + 'px', lineHeight: '37px', letterSpacing: '-.03em', textAlign: 'center' }); shown = [d]; }],
+        [t3, () => { const d = put(mk('div', 'abs white a-rise vtxt', `<p>${sp.diet}</p>`)); box(d, 750, 91, 470); shown = [d]; }],
         [t4 - 400, () => swap([])],
-        [t4, () => { const b = put(mk('div', 'abs pill a-rise', sp.sub)); box(b, 60, 507, 344, 156); Object.assign(b.style, { fontWeight: 500, fontSize: 40 * ILMI + 'px', lineHeight: '31px', letterSpacing: '-.03em', padding: '0 26px' }); shown = [b]; }]
+        [t4, () => { const b = put(mk('div', 'abs a-rise vfact', `<span>${sp.fact}</span>`)); box(b, 742, 0, 490); b.style.top = 'auto'; b.style.bottom = '78px'; shown = [b]; }]
       ];
       // icono de pausa (PROPUESTA): velo oscuro con ▶ en el centro mientras está en pausa; sin texto
       const pz = add(mk('div', 'abs vpause', `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#000" fill-opacity=".35"/><circle cx="640" cy="400" r="78" fill="#000" fill-opacity=".45" stroke="#fff" stroke-width="6"/><path d="M618 360 L618 440 L684 400 Z" fill="#fff"/></svg>`));
       box(pz, 0, 0, W, H);
-      // Back en la pantalla del vídeo (Montse 25/11): sale del vídeo y vuelve a buscar («Who else lives here?»). Pastilla como la de Satellite Monitoring, en grises
+      // Back en la pantalla del vídeo (Montse 25/11): sale del vídeo y vuelve a buscar («Who else lives in the guano pile?»). Pastilla como la de Satellite Monitoring, en grises
       const bk = add(mk('button', 'abs vback', BACK_ICON + '<span>Back</span>')); bk.type = 'button'; bk.setAttribute('aria-label', 'Back');
       box(bk, 40, 40, 150, 64);
       bk.addEventListener('click', e => { e.stopPropagation(); paused = false; S.creature = null; afterVideo(); });
@@ -645,13 +671,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
-      return { hint: `Video of the <b>${sp.name}</b> (${S.found.length} of 5 found). The texts come one at a time. <b>Tap the screen</b> to pause it; <b>Back</b> (top left) leaves the video and goes back to searching.` };
+      return { hint: `Video of the <b>${sp.name}</b> (${S.found.length} of 5 found). The texts come one at a time: name and role, description, diet and fun fact. <b>Tap the screen</b> to pause it; <b>Back</b> (top left) leaves the video and goes back to searching.` };
     },
     another() {
       S.from = 'another';
       wire();
       pic('linterna-another.png', 549, 0, 731, 800, 'mult');
-      text('ttl1', TX.anotherTitle, 436, 258, 387, 40, 52);
+      text('ttl1', TX.anotherTitle, 240, 258, 800, 40, 52);
       ring({ spin: true });
       text('lbl', TX.anotherSub, 447, 324, 385, 40 * ILMI, 28);
       nearGlow();
@@ -669,7 +695,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       return { phys: ['aim'], hint: `<b>All five found</b>: closing message. After ${T.closing / 60000} min (TBD) the station goes back to the attract screen (<b>Next</b> skips the wait). The flashlight light is back on and the animals can still be detected; scanning a wristband restarts the station.` };
     }
   };
-  // tras el vídeo o Back: la primera vez que están los cinco, el cierre; si no, «Who else lives here?»
+  // tras el vídeo o Back: la primera vez que están los cinco, el cierre; si no, «Who else lives in the guano pile?»
   function afterVideo() { if (S.found.length >= SP.length && !S.closed) { S.closed = true; go('closing'); } else go('another'); }
   const NEXT = {
     idle: () => go('lang'),
@@ -754,10 +780,10 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     const m = `radial-gradient(circle at ${x}px ${y}px, #000 0 ${BEAM.r}px, rgba(0,0,0,.55) ${(BEAM.r + BEAM.soft) / 2}px, transparent ${BEAM.soft}px)`;
     lit.style.webkitMaskImage = m; lit.style.maskImage = m;
     const onScr = LIT.includes(S.screen), det = S.screen === 'detect';
-    // variante de color: la luz cambia de color al detectar y se apaga cuando la pieza pasa a la pantalla («Species identified!») (Montse 25/11)
-    const dark = onScr && (LAMP_MODE === 'off' || ((LAMP_MODE === 'colour' || LAMP_MODE === 'plain') && !det)), low = onScr && LAMP_MODE === 'dim', tint = det && LAMP_MODE === 'colour';
-    const vid = S.screen === 'video';               // durante el vídeo la linterna se apaga del todo (Montse 25/11)
-    const op = vid || dark ? 0 : low ? DIM : 1;
+    // variante de color: la luz cambia de color al detectar y se apaga cuando la pieza pasa a la pantalla («Species identified») (Montse 25/11)
+    const dark = onScr && (LAMP_MODE === 'off' || (LAMP_MODE === 'colour' && !det)), low = onScr && LAMP_MODE === 'dim', tint = det && LAMP_MODE === 'colour';
+    const vid = S.screen === 'video';
+    const op = dark || (vid && LAMP_MODE !== 'plain') ? 0 : low ? DIM : 1;
     lit.style.opacity = op; coneLay.style.opacity = op;
     lit.classList.toggle('tint', tint);
     // «te acercas» (PROPUESTA): cuanto más cerca del sensor más luz tiene la pantalla y más se ve el halo del anillo
@@ -787,8 +813,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     const searching = SEARCHING.includes(S.screen);
     lampState.textContent = !touched ? 'Flashlight: waiting for a visitor'
       : S.screen === 'detect' ? (low ? 'Flashlight: dimmed, look at the screen (the invisible IR beam stays on the creature)' : dark ? 'Flashlight: off (the invisible IR beam stays on the creature)' : tint ? 'Flashlight: light changed colour' : 'Flashlight: on, keep it still on the creature')
-      : vid ? 'Flashlight: off while the video plays'
-      : onScr ? (low ? 'Flashlight: dimmed' : dark ? 'Flashlight: off' : 'Flashlight: coloured light') + ' · not searching (screen shows the creature)'
+      : vid ? 'Flashlight: on · not searching while the video plays'
+      : onScr ? (low ? 'Flashlight: dimmed' : dark ? 'Flashlight: off' : 'Flashlight: on') + ' · not searching (screen shows the creature)'
       : searching ? 'Flashlight: searching' + (q > 0 ? ' · getting closer (' + Math.round(q * 100) + '%)' : '') : S.screen === 'lang' ? 'Flashlight: on · not searching yet, choose the language on the 10″ screen' : 'Flashlight: in use';
   }
   const distTo = k => Math.hypot(SP[k].pos[0] - spot.x, SP[k].pos[1] - spot.y);
@@ -949,22 +975,22 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       es: "La plantilla de texto y los textos necesitan revisión. ¿Se incluyen nombres científicos en todas las demás especies de la galería? Si no, no los pongáis aquí (y no los llaméis «subnames»). No está clara la intención del «Fact Box». ¿Es el «papel en la red trófica»? Si es así, decidlo, y quizá ponedlo justo después del nombre. Hay que revisar las descripciones de las 5 especies para que no repitan lo mismo: hay que encontrar algo preciso y distinto que decir de cada una. Sed concretos sobre qué comen la araña y el geco; no pongáis solo «presas pequeñas» o «pequeños animales de la cueva». «brevicollis»: el escarabajo que se alimenta de guano es *Cheirodes brevicollis*; el texto da solo la especie sin el género, corregidlo. Pág. 368: habría que añadir algo sobre el lesser mealworm: es el principal descomponedor de las montañas de excrementos y evita que se acumulen hasta llenar la cueva; se alimenta de murciélagos muertos o enfermos que caen del techo, y de restos de presas y de otros insectos.",
       ren: "Noted, thank you for the scientific input. The content will be reviewed accordingly and reflected in the 90% submission.",
       res: "Recibido, gracias por la aportación científica. El contenido se revisará en ese sentido y se reflejará en la entrega del 90 %.",
-      st: "dep", sen: "The videos still use the texts and the template of the 60% (Name, Subname, Fact box). In the C comments document for ilmi (04/12) it was answered as «Addressed»: names as in the rest of the gallery, Cheirodes brevicollis in full, the Fact Box becomes e.g. «Role in the food web», specific texts with diets, mealworm points added. Content team (Yoli and Vera).",
-      ses: "Los vídeos aún usan los textos y la plantilla del 60 % (Name, Subname, Fact box). En el documento de comentarios C para ilmi (04/12) se respondió como «Addressed»: nombres como en el resto de la galería, Cheirodes brevicollis completo, el Fact Box pasa a ser p. ej. «Role in the food web», textos propios con las dietas y datos del mealworm. Contenido (Yoli y Vera)." },
+      st: "dep", sen: "New texts since 23/12 (content team, Production Dossier of the 90% MB): the role («Role: …») goes right after the name, Cheirodes brevicollis is in full, each species has its own description, diet and fun fact, and the spider and the gecko say what they hunt. Still missing: what the client asks to add about the lesser mealworm (main decomposer of the pile, dead or sick bats). Content team.",
+      ses: "Textos nuevos desde el 23/12 (contenido, Production Dossier del MB 90 %): el papel («Role: …») va justo después del nombre, Cheirodes brevicollis está completo, cada especie tiene su descripción, su dieta y su dato curioso, y la araña y el geco dicen qué cazan. Falta lo que el cliente pide añadir del lesser mealworm (principal descomponedor de la pila, murciélagos muertos o enfermos). Contenido." },
     { n: 158, code: "B", pg: "372", tags: ["video"],
       en: "To keep the interaction centered, the gecko should be shown on the guano pile along with the other species as opposed to on the cave wall, text to be adjusted accordingly (i.e., it crawls on the guano piles as well as the cave walls).",
       es: "Para que la interacción no se disperse, el geco debería estar en la pila de guano con las demás especies, no en la pared de la cueva; ajustad el texto en ese sentido (es decir, que se mueve por las pilas de guano además de por las paredes).",
       ren: "Noted. The content and texts will be reviewed in line with this comment for the 90% submission.",
       res: "Recibido. El contenido y los textos se revisarán según este comentario para la entrega del 90 %.",
-      st: "ok", sen: "The gecko is on the guano pile with the other animals. Its text: content team.",
-      ses: "El geco está en la pila de guano con los demás animales. Su texto: contenido." },
+      st: "ok", sen: "The gecko is on the guano pile with the other animals. Its new text (23/12) only mentions rocks and cave walls, not the guano pile: content team.",
+      ses: "El geco está en la pila de guano con los demás animales. Su texto nuevo (23/12) solo habla de rocas y paredes, no de la pila de guano: contenido." },
     { n: 159, code: "B", pg: "374", tags: ["mbhf"],
       en: "\"Light, guano, action\" is idiomatic and not culturally aligned, please come up with an alternate title/call to action.",
       es: "«Light, guano, action» es una expresión hecha y no encaja culturalmente; proponed otro título o llamada a la acción.",
       ren: "Noted. Texts will be reviewed against the ilmi Tone and Style Guidelines for the 90% submission.",
       res: "Recibido. Los textos se revisarán según la guía de tono y estilo de ilmi para la entrega del 90 %.",
-      st: "dep", sen: "«Light, Guano, Action!» is only in the high-fidelity screens of the 60% (Figma), not in the prototype. New title: content team.",
-      ses: "«Light, Guano, Action!» solo está en las pantallas en alta del 60 % (Figma), no en el prototipo. Título nuevo: contenido." },
+      st: "dep", sen: "«Light, Guano, Action» is only in the high-fidelity screens of the 60% (Figma), not in the prototype. New title: content team.",
+      ses: "«Light, Guano, Action» solo está en las pantallas en alta del 60 % (Figma), no en el prototipo. Título nuevo: contenido." },
     { n: 160, code: "B", pg: "375", tags: ["mbhf"],
       en: "The current visual treatment feels too cartoony for the intended cave-research experience and reduces the sense of realism and discovery. Concider moving toward a more naturalistic and scientifically grounded visual style, with more realistic species representation, textures, lighting and cave atmosphere, while keeping the interface engaging for children.",
       es: "El tratamiento visual actual es demasiado de dibujos animados para una experiencia de investigación en una cueva y resta realismo y sensación de descubrimiento. Plantead un estilo más naturalista y con base científica, con especies, texturas, iluminación y ambiente de cueva más realistas, sin que la interfaz deje de ser atractiva para los niños.",
@@ -977,8 +1003,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       es: "Tened en cuenta el cambio de atención entre la pila de guano física y la pantalla, que está aparte. El visitante tiene que explorar la pila con la linterna, encontrar un punto y luego mirar la pantalla sin mover la linterna. Esto puede cortar el flujo, sobre todo si los dos elementos no quedan en la misma línea de visión cómoda. Plantead dar un feedback inmediato desde la propia linterna (un pulso de luz, una vibración o un sonido) que confirme la detección antes de llevar la atención del visitante a la pantalla.",
       ren: "Noted. Feedback options to support the shift of attention between the guano pile and the screen will be assessed, taking technical feasibility into account.",
       res: "Recibido. Se valorarán opciones de feedback que ayuden en el cambio de atención entre la pila de guano y la pantalla, teniendo en cuenta la viabilidad técnica.",
-      st: "open", sen: "The detection is confirmed with a sound and the screen lighting up; when the animal is identified, the flashlight goes off so the visitor looks at the screen. Nothing else lights up on the pile (Montse, 23/12). Feedback through the flashlight itself (light pulse, haptic): still to decide (24/11).",
-      ses: "La detección se confirma con un sonido y la pantalla se ilumina; al identificar el animal, la linterna se apaga para que se mire la pantalla. En la pila no se enciende nada más (Montse, 23/12). Respuesta en la propia linterna (pulso de luz, vibración): por decidir (24/11)." },
+      st: "open", sen: "The detection is confirmed with a sound and the screen lighting up; the flashlight stays on and nothing else lights up on the pile (Montse, 23/12). Feedback through the flashlight itself (light pulse, haptic): still to decide (24/11).",
+      ses: "La detección se confirma con un sonido y la pantalla se ilumina; la linterna sigue encendida y en la pila no se enciende nada más (Montse, 23/12). Respuesta en la propia linterna (pulso de luz, vibración): por decidir (24/11)." },
     { n: 162, code: "B", pg: "376", tags: ["mbtech"],
       en: "Technical specification diagram does not show the two articulated flashlights. Please include it in the diagram.",
       es: "El diagrama de especificaciones técnicas no muestra las dos linternas articuladas. Incluidlas en el diagrama.",
@@ -1034,7 +1060,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   const STK = { ok: 'In this version', mb: 'For the MB', open: 'OPEN', dep: 'OPEN · depends on others' };
   const SCR_TAG = { idle: 'idle', lang: 'lang', prompt: 'prompt', search: 'search', detect: 'detect', ident: 'ident', ident2: 'ident', grow: 'video', video: 'video', another: 'another', closing: 'closing' };
   const TAGL = { idle: ['01 Idle / Attract', 'idle'], lang: ['02 Language', 'lang'], search: ['04 Searching', 'search'], detect: ['05 Life detected', 'detect'], ident: ['06 Species identified', 'ident'],
-    video: ['08 Species video', 'video'], another: ['09 Who else lives here?', 'another'], general: ['Whole piece', null], setup: ['Room and stations (physical set-up)', null],
+    video: ['08 Species video', 'video'], another: ['09 Another', 'another'], general: ['Whole piece', null], setup: ['Room and stations (physical set-up)', null],
     mbhf: ['MB only: high fidelity and style frames', null], mbtech: ['MB only: technical specifications', null] };
   const onScreen = c => c.tags.some(t => TAGL[t] && TAGL[t][1]);
   const cpanel = document.getElementById('cpanel'), ctog = document.getElementById('ctog'), cbadge = document.getElementById('cbadge');
