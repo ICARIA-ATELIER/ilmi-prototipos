@@ -3,7 +3,7 @@
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
-<title>HF Satellite Monitoring</title>
+<title>MOC Satellite Monitoring</title>
 <meta name="claude:search" content="High-fidelity interactive prototype, in full colour, of a 32-inch museum touchscreen about mangroves seen from space. The visitor starts with a wristband or chooses a language, zooms from Earth to a bay, watches a satellite scan, picks one of three areas and drags a timeline from 1985 to 2025 to see how the mangroves changed. Also: satellite timelapse, mangrove map, clickable mock-up.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,6 +122,15 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .work { flex: 1; min-height: 0; display: flex; position: relative; }
 .viewport { flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; background: var(--well); padding: 12px 16px; }
 .shot .bar, .shot .cpanel { display: none; } .shot .viewport { padding: 0; }   /* capture mode (#shot=…) */
+
+/* Simulation: the counter of the MB drawings (slides 53, 55 and 56) in perspective, drawn in millimetres, with the working screen on its tray; and its side view. */
+.sim, .side { display: none; }
+body[data-view="sim"] .viewport { background: #9aa0a5; }
+body[data-view="sim"] .sim { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+body[data-view="sim"] .side { display: block; position: absolute; left: 14px; top: 14px; width: clamp(190px, 27%, 330px); margin: 0; padding: 8px 10px 6px; box-sizing: border-box; border-radius: 10px; background: rgba(247,246,243,.94); color: #1c1c1a; pointer-events: none; }
+.side svg { display: block; width: 100%; height: auto; }
+.side figcaption { font-size: 11.5px; line-height: 1.35; color: #5c5b57; }
+.side text { font: 600 118px var(--ui); fill: #1c1c1a; }
 
 /* --- client comments --- */
 .cpanel { width: min(400px, 38vw); flex: none; box-sizing: border-box; min-width: 0; border-left: 1px solid var(--line); background: var(--bg); overflow-y: auto; }
@@ -379,10 +388,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 <body>
 <div class="app" id="app">
   <header class="bar">
-    <div class="ttl"><strong>HF Satellite Monitoring</strong><span>WR2-406-IA01 · high fidelity · look of the Figma final screens, texts of the delivered 90% MB (29/12) · 32" at 1920 × 1080</span></div>
+    <div class="ttl"><strong>MOC Satellite Monitoring</strong><span>WR2-406-IA01 · high fidelity · look of the Figma final screens, texts of the delivered 90% MB (29/12) · 32" at 1920 × 1080</span></div>
     <div class="ctrls">
       <span class="ctl"><button id="back" type="button" aria-label="Previous step">← Back</button><button id="fwd" type="button" aria-label="Next step">Next →</button></span>
       <button id="wrist" class="key" type="button" title="Simulates the RFID wristband on the attract and language screens. Key R.">Scan wristband (R)</button>
+      <span class="ctl"><label for="view">View</label><select id="view"><option value="screen" title="Only the 32-inch screen">Screen</option><option value="sim" title="Where the screen goes, from the drawings in the Media Brief (slides 53, 55 and 56): curved counter against the wall, tray at 10°, front edge at 771 mm and back edge at 895 mm. Materials and colours are not defined there: neutral greys">Simulation</option></select></span>
       <span class="ctl"><label for="jump">Go to</label><select id="jump"><option value="">Screen…</option></select></span>
       <button id="restart" type="button">Reset</button>
       <a class="gh" id="ghLink" href="https://icaria-atelier.github.io/ilmi-prototipos/hf-satellite-monitoring/" target="_blank" rel="noopener" title="Free link for people without Claude (team web on GitHub Pages)">GitHub ↗</a>
@@ -392,7 +402,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   </header>
   <div class="work">
     <main class="viewport" id="viewport">
+      <svg class="sim" id="sim" aria-hidden="true"></svg>
       <div class="stage" id="stage" role="region" aria-label="Exhibit screen"></div>
+      <figure class="side"><svg id="side" viewBox="150 130 3330 2080" role="img" aria-label="Side view: visitors and counter to scale. Screen tray at 10 degrees, from 771 to 895 millimetres high"></svg><figcaption>Side view to scale · Media Brief drawings</figcaption></figure>
     </main>
     <aside class="cpanel" id="cpanel" aria-label="Client comments, MB 60%" hidden></aside>
   </div>
@@ -996,7 +1008,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     setX(tx); showYear(year, true);
     // arrastre: desde cualquier punto de la línea, el círculo se mueve lo mismo que el dedo (tocar sin mover no hace nada)
     let drag = null;
-    const sx = e => { const r = stage.getBoundingClientRect(); return (e.clientX - r.left) * W / r.width; };
+    const sx = e => toStage(e)[0];
     tl.addEventListener('pointerdown', e => {
       e.preventDefault(); e.stopPropagation();
       drag = { x0: sx(e), t0: tx, moved: false }; tl.setPointerCapture(e.pointerId); tl.classList.add('drag'); scene.classList.remove('snap');
@@ -1214,22 +1226,92 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   // images loaded in advance, so that no screen appears without its photo
   ['intro', 'tierra-mundo', 'tierra-lejos', 'tierra', 'peninsula', 'z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'tarut', 'tarut-scan', 'ras-tanura', 'safwa-qatif', 'tarut-island', 'tierra-fin'].forEach(n => { const i = new Image(); i.src = 'img/' + n + '.jpg'; });
 
-  // escalar la pantalla al hueco disponible
+  // ---------- view: Screen (only the screen, scaled to fit) or Simulation (where it goes, in perspective). In both, the screen keeps working.
+  const SHOT = (location.hash.match(/^#shot=([^&]+)/) || [])[1];   // capture mode for the MB (19/11): «#shot=<Go to screen>» hides the bar and leaves the screen at 1:1 (1920 × 1080 window); «&sim» captures the simulation
+  const viewSel = document.getElementById('view'), sim = document.getElementById('sim');
+  let VIEW = SHOT ? (/&sim\b/.test(location.hash) ? 'sim' : 'screen') : store.get('view', 'screen') === 'sim' ? 'sim' : 'screen';
+  // Millimetres. h: height above the floor; z: distance from the wall at the centre of the screen; x: to the right.
+  // Written on the drawings: 700 + 71 = 771 (counter), + 124 = 895 (back of the tray), 10°, 205 (overhang), 701 × 396 (screen).
+  // Measured on them: depth of the counter 730, tray from 115 to 743, screen centred 346 along the tray, radius of the curve 8130 at the wall, wall graphic. Width of the tray: estimated.
+  const G = { top: 771, under: 700, depth: 730, over: 205, back: 895, tz: 115, tl: 638, tw: 425, a: 10 * Math.PI / 180, sw: 701, sh: 394, sc: 346, R: 8130 };
+  const tray = (x, d) => [x, G.back - d * Math.sin(G.a), G.tz + d * Math.cos(G.a)];             // point on the tray, d from its back edge
+  const bend = (r, ang, h) => [r * Math.sin(ang), h, G.R - r * Math.cos(ang)];                    // point on the curve of the wall and the counter
+  let toStage = () => [0, 0];
+  function place3d(M) {   // the screen on that plane, and pointer → screen pixels through the inverse
+    stage.style.transform = M.toString();
+    const a = M.m11, b = M.m21, c = M.m41, d = M.m12, e = M.m22, f = M.m42, g = M.m14, h = M.m24, i = M.m44;
+    const I = [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d];
+    toStage = ev => { const r = viewport.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, w = I[6] * x + I[7] * y + I[8]; return [(I[0] * x + I[1] * y + I[2]) / w, (I[3] * x + I[4] * y + I[5]) / w]; };
+  }
   function fit() {
+    const vw = viewport.clientWidth, vh = viewport.clientHeight;
+    if (VIEW === 'sim') { room(vw, vh); return; }
     const cs = getComputedStyle(viewport);
     const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
-    const pw = viewport.clientWidth - pl - pr, ph = viewport.clientHeight - pt - pb;
-    const s = Math.max(0.01, Math.min(pw / W, ph / H));
-    stage.style.transform = `translate(${pl + (pw - W * s) / 2}px, ${pt + (ph - H * s) / 2}px) scale(${s})`;
+    const pw = vw - pl - pr, ph = vh - pt - pb, s = Math.max(0.01, Math.min(pw / W, ph / H));
+    place3d(new DOMMatrix().translate(pl + (pw - W * s) / 2, pt + (ph - H * s) / 2).scale(s));
   }
-  new ResizeObserver(fit).observe(viewport); fit();
+  // Seen by somebody standing in front of the counter.
+  const EYE = { h: 1640, z: 1860, down: 29 };
+  function room(vw, vh) {
+    const P = Math.max(60, Math.min(vw * 1.12, vh * 1.62)), persp = new DOMMatrix(); persp.m34 = -1 / P;
+    const cam = new DOMMatrix().translate(vw / 2, vh * .47).multiply(persp).translate(0, 0, P).rotateAxisAngle(1, 0, 0, -EYE.down).translate(0, EYE.h, -EYE.z);
+    const pr = ([x, h, z]) => { const q = cam.transformPoint(new DOMPoint(x, -h, z)); return (q.x / q.w).toFixed(1) + ',' + (q.y / q.w).toFixed(1); };
+    const pts = l => l.map(pr).join(' '), poly = (l, a) => '<polygon points="' + pts(l) + '" ' + a + '/>';
+    const A = .34, arc = (r, h, back) => Array.from({ length: 33 }, (_, i) => bend(r, (back ? 1 : -1) * (A - 2 * A * i / 32), h));
+    const band = (r1, h1, r2, h2, a) => poly([...arc(r1, h1), ...arc(r2, h2, true)], a), rr = z => G.R - z;
+    // wall graphic of the elevation (slide 55): two circles joined by a neck, x from the centre of the screen
+    const C1 = { x: 163, r: 413 }, C2 = { x: -1721, r: 529 }, HB = 1570, blob = (() => {
+      const N = { x: -642, h: 79 }, up = [];
+      const joint = (c, side) => { const D = Math.abs(c.x - N.x), k = (D * D + N.h * N.h - c.r * c.r) / (2 * (c.r - N.h)), cy = N.h + k, t = Math.atan2(cy, D); return { k, cy, t, side }; };
+      const a = joint(C1), b = joint(C2);
+      for (let i = 0; i <= 40; i++) { const g = (Math.PI - a.t) * i / 40; up.push([C1.x + C1.r * Math.cos(g), C1.r * Math.sin(g)]); }
+      for (let i = 1; i <= 16; i++) { const g = a.t + (Math.PI / 2 - a.t) * i / 16; up.push([N.x + a.k * Math.cos(g), a.cy - a.k * Math.sin(g)]); }
+      for (let i = 1; i <= 16; i++) { const g = Math.PI / 2 + (Math.PI / 2 - b.t) * i / 16; up.push([N.x + b.k * Math.cos(g), b.cy - b.k * Math.sin(g)]); }
+      for (let i = 0; i <= 40; i++) { const g = b.t + (Math.PI - b.t) * i / 40; up.push([C2.x + C2.r * Math.cos(g), C2.r * Math.sin(g)]); }
+      return [...up, ...up.slice().reverse().map(([x, y]) => [x, -y])];
+    })();
+    const onWall = (z) => blob.map(([x, y]) => bend(rr(z), x / G.R, HB + y));
+    const tq = (x, d1, d2) => [tray(-x, d1), tray(x, d1), tray(x, d2), tray(-x, d2)], s1 = G.sc - G.sh / 2, s2 = G.sc + G.sh / 2;
+    const slots = Array.from({ length: 41 }, (_, i) => { const x = -340 + i * 17; return '<polyline points="' + pts([tray(x, 62), tray(x, 92)]) + '"/>'; }).join('');
+    const px = 1000 * P / 1500 / 1000;   // pixels per millimetre around the counter
+    sim.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    sim.innerHTML = '<defs>' +
+      '<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4babe"/><stop offset=".72" stop-color="#b0b6ba"/><stop offset="1" stop-color="#9ba2a7"/></linearGradient>' +
+      '<linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe2e3"/><stop offset=".4" stop-color="#e8eaeb"/><stop offset="1" stop-color="#f1f2f2"/></linearGradient>' +
+      '<linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f666c"/><stop offset=".45" stop-color="#8b9196"/><stop offset="1" stop-color="#a3a8ac"/></linearGradient>' +
+      '<filter id="fG" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + (38 * px).toFixed(1) + '"/></filter>' +
+      '<filter id="fS" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="' + (12 * px).toFixed(1) + '"/></filter></defs>' +
+      band(G.R, G.top, G.R, 2600, 'fill="url(#gW)"') +
+      poly(onWall(5), 'fill="#fff" opacity=".95" filter="url(#fG)"') + poly(onWall(5), 'fill="#9ea4a9"') + poly(onWall(60), 'fill="#eceeed"') +
+      poly([[-4200, 0, 150], [4200, 0, 150], [4200, 0, 1650], [-4200, 0, 1650]], 'fill="url(#gF)"') +
+      band(rr(205), 0, rr(205), 165, 'fill="#4c5358"') + band(rr(232), 151, rr(G.depth - G.over), G.under, 'fill="#6b7277"') +
+      band(G.R, G.top, rr(G.depth), G.top, 'fill="url(#gC)"') + band(rr(G.depth), G.top, rr(G.depth), G.under, 'fill="#b9bec2"') +
+      poly([[-G.tw - 12, G.top, G.tz - 10], [G.tw + 12, G.top, G.tz - 10], [G.tw + 12, G.top, G.depth - 6], [-G.tw - 12, G.top, G.depth - 6]], 'fill="#3a4146" opacity=".5" filter="url(#fS)"') +
+      poly([tray(-G.tw, G.tl), tray(G.tw, G.tl), [G.tw, 728, 743], [-G.tw, 728, 743]], 'fill="#cdd1d3"') + poly(tq(G.tw, 0, G.tl), 'fill="#f8f9f9"') +
+      '<g stroke="#7b8287" stroke-width="' + Math.max(1, 5 * px).toFixed(1) + '" stroke-linecap="round">' + slots + '</g>' +
+      poly(tq(G.sw / 2 + 11, s1 - 11, s2 + 11), 'fill="#101416" stroke="#101416" stroke-width="' + (6 * px).toFixed(1) + '" stroke-linejoin="round"');
+    const [x0, h0, z0] = tray(-G.sw / 2, s1);
+    place3d(cam.translate(x0, -h0, z0).rotateAxisAngle(1, 0, 0, 80).scale(G.sw / W));
+  }
+  // Side view: silhouettes of slide 53 and section of slide 56
+  (() => {
+    const F = 2080, X = z => 3330 - z, Y = h => F - h, p = l => l.map(([z, h]) => X(z).toFixed(0) + ',' + Y(h).toFixed(0)).join(' ');
+    const t = d => { const [, h, z] = tray(0, d); return [z, h]; };
+    document.getElementById('side').innerHTML = '<image href="img/siluetas.png" x="285" y="245" width="2216" height="1903"/>' +
+      '<g fill="#c3c8cc" stroke="#6b7277" stroke-width="8" stroke-linejoin="round"><polygon points="' + p([[0, 771], [730, 771], [730, 700], [525, 700], [232, 151], [205, 151], [205, 0], [0, 0]]) + '"/><polygon fill="#f4f5f5" points="' + p([[G.tz, 771], [G.tz, 895], t(G.tl), [743, 771]]) + '"/></g>' +
+      '<polyline fill="none" stroke="#0e7f9b" stroke-width="40" points="' + p([t(G.sc - G.sh / 2), t(G.sc + G.sh / 2)]) + '"/>' +
+      '<g stroke="#6b7277" stroke-width="10"><path d="M150 ' + F + 'H3480M3330 ' + F + 'V330"/><path stroke-dasharray="26 20" d="M' + X(G.tz) + ' ' + Y(905) + 'V' + Y(1240) + 'M' + X(735) + ' ' + Y(800) + 'V' + Y(1040) + '"/></g>' +
+      '<text x="' + (X(G.tz) + 60) + '" y="' + Y(1270) + '" text-anchor="end">895 mm</text><text x="' + (X(735) - 40) + '" y="' + Y(1070) + '">771 mm</text><text x="' + X(330) + '" y="' + Y(925) + '" text-anchor="middle">10°</text>';
+  })();
+  function setView(v) { VIEW = v; document.body.dataset.view = v; viewSel.value = v; if (!SHOT) store.set('view', v); fit(); }
+  viewSel.addEventListener('change', () => setView(viewSel.value));
+  new ResizeObserver(fit).observe(viewport); setView(VIEW);
 
   // Las posiciones dependen del tamaño del texto: esperar a las fuentes antes de la primera pantalla.
   const fonts = document.fonts && document.fonts.load
     ? Promise.all(['400 32px Roboto', '500 41px Roboto', '600 41px Roboto', '700 40px Roboto', '600 27px "Noto Sans Arabic"', '400 35px Ilmi', '500 35px Ilmi', '600 35px Ilmi', '700 35px Ilmi'].map(f => document.fonts.load(f)))
     : Promise.resolve();
-  // Modo captura para el MB (19/11): «#shot=<pantalla de Go to>» oculta la barra y deja la pantalla a 1:1 (ventana de 1920 × 1080).
-  const SHOT = (location.hash.match(/^#shot=([^&]+)/) || [])[1];
   if (SHOT) document.body.classList.add('shot');
   const first = () => {
     render(); if (!SHOT) return;
