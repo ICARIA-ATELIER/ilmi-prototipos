@@ -316,28 +316,36 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
 .stage .cf .b { width: 203px; height: 70px; border-radius: 35px; background: #215e70; color: #e0f1f3; font-weight: 700; font-size: 40px; }   /* como el «Yes» de «Are you still there?» (UX, 18/11: «a la mitad por lo menos») */
 
 /* «¿Sigues ahí?» (Planning Recovery, «Unhappy · No tap 02»), a la mitad de tamaño */
-.still { position: absolute; inset: 0; z-index: 40; background: rgba(255,255,255,.82); animation: fade .4s ease-out both; }
+.still { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(20,50,61,.86); cursor: pointer; animation: fade .4s ease-out both; }
 .still.leaving { animation: out .3s ease-in forwards; }
-.still .glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
-.still .hello { width: 800px; text-align: center; font-weight: 700; font-size: 64px; line-height: 68px; color: #1a404e; pointer-events: none; }
+/* The same in every exhibit (UX, 30/12): Tide Timelapse at 0.889, the ratio of the screen widths (1920 / 2160). */
+.still p { margin: 0; color: #effaef; font-weight: 700; font-size: 56.5px; line-height: 69.3px; letter-spacing: -.02em; text-align: center; }
+.still svg { width: 151px; height: 151px; margin: 46px 0 50px; overflow: visible; }
+.still circle { fill: none; stroke-width: 8; } .still .trk { stroke: rgba(239,250,239,.2); }
+.still .cd { stroke: #cae2ca; stroke-linecap: round; stroke-dasharray: 326.73; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.still text { fill: #effaef; font-size: 45px; font-weight: 700; }
+.still .yes { position: relative; min-width: 204px; height: 85px; border: 0; border-radius: 43px; padding: 4px 43px 0; background: #53bdd9; color: #1a404e; font-weight: 700; font-size: 36.1px; line-height: 46px; cursor: pointer; }
 .still .yes:focus-visible, .stage .cf .b:focus-visible { outline: none; }   /* focused by script: the ring is not in the design */
-.still .yes { width: 203px; height: 70px; border-radius: 35px; background: #215e70; color: #e0f1f3; font-weight: 700; font-size: 40px; }
-/* Language screen: the one in Tiny Heroes and Tide Timelapse (WR2): attract screen under a brand/950 veil at 50%, Arabic first, mint ovals. */
+/* Light of Tide Timelapse behind what has to be tapped (Figma, 30/12): oval for the language, shape of the button for «Yes». */
+.tglow { position: absolute; pointer-events: none; mix-blend-mode: plus-lighter; opacity: var(--o); animation: tblink 1.5s ease-in-out infinite; }
+.tglow i { position: absolute; inset: 0; background: #effaef; filter: blur(var(--bl)); }
+.tglow.oval { --o: .26; } .tglow.oval i { border-radius: 50%; opacity: .5; } .tglow.oval i + i { inset: 19%; opacity: 1; }
+.tglow.shape { --o: .33; } .tglow.shape i { border-radius: inherit; }
+@keyframes tblink { 0%, 100% { opacity: calc(var(--o) * .15); } 50% { opacity: var(--o); } }
+/* Language screen: the one in Tide Timelapse (UX, 30/12): ovals, colours, light and proportions. Everything at 0.6, to fit below the satellite. */
 .lveil { background: rgba(26,64,78,.5); }
-.lhead { width: 1920px; display: flex; flex-direction: column; align-items: center; color: #f3f3f3; pointer-events: none; }
-.lhead span { font-weight: 600; font-size: 46.4px; line-height: 60px; }
-.lhead span[lang="ar"] { font-weight: 700; font-size: 72px; line-height: 104px; }
-.lhead i { width: 75px; height: 3px; margin: 12px 0; background: #cae2ca; opacity: .8; }
-.stage .lopt { background: none; color: #cae2ca; font-weight: 700; font-size: 69px; line-height: 88px; border-radius: 45%; }
-.lopt svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 16px rgba(51,241,232,.75)); }
-.lopt.call::after { display: none; }
-.lopt path { fill: #1a404e; fill-opacity: .85; stroke: #cae2ca; stroke-opacity: .8; stroke-width: 2.5; }
-.lopt span { position: relative; } .lopt span[lang="ar"] { font-size: 63px; }
-.lopt.sel { color: #011703; } .lopt.sel path { fill: #cae2ca; fill-opacity: 1; }
+.lhead { width: 1920px; display: flex; flex-direction: column; align-items: center; color: #cae2ca; pointer-events: none; }
+.lhead span { font-weight: 600; font-size: 51.1px; line-height: 67.1px; }
+.lhead span[lang="ar"] { font-weight: 700; font-size: 73.5px; line-height: 115.7px; }
+.lhead i { width: 83px; height: 3.5px; margin: 18.5px 0 20.8px; background: #cae2ca; opacity: .8; }
+.stage .lopt { background: none; color: #cae2ca; font-weight: 700; font-size: 42.1px; line-height: 54.8px; border-radius: 45%; }
+.lopt svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lopt path { fill: #1a404e; }
+.lopt span { position: relative; top: 5.4px; } .lopt span[lang="ar"] { font-size: 38.2px; }
+.stage .lopt.sel { color: #011703; } .lopt.sel path { fill: #cae2ca; }
 
 /* ---------- high fidelity: colours and shapes of Figma «↳ 19/11 v1 + wireframes» (page 2861:6072). Only with data-color="figma". */
 .stage[data-color="figma"] .call::after { display: none; }
-.stage[data-color="figma"] .lopt svg { filter: none; }
 /* What can be tapped: the light UX drew behind «Back» (Ellipse 4: #effaef at 45%, blur 56.2), behind every tappable thing, with a slow blink. */
 .lux { position: absolute; pointer-events: none; animation: fade .5s ease-out both; }
 .lux i { position: absolute; inset: 0; border-radius: 50%; background: #effaef; opacity: .45; filter: blur(28.1px); animation: lux 2.4s ease-in-out infinite; }
@@ -402,7 +410,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   // still: inactivity (UX, 17/11); stillOut: nobody answers «Are you still there?» and the exhibit goes back to the attract screen (rule for every exhibit, 29/12); holdover: taps ignored when the confirmation appears; confirm: it closes by itself, like «No».
   const T = { card: 250, earth: 3000, zoomPen: 5000, pen: 7000, zoom: 4200, zoomRas: 1800, bubble: 2500, bubbleMove: 5500, wave: 2400, scanCard: 1200, scanDots: 13600, scanFx: 2800, scanEnd: 26000, det3: 900, detOut: 12300, detected: 13100, great: 3300, mission: 3500, finBtn: 11300, still: 20000, stillOut: 20000, gap: 150, holdover: 500, confirm: 10000 };
 
-  // Texts of the delivered 90% Media Brief (29/12), literal, except «Tarout» (the MB says «Tarut» only on screens 06 and 07) and the exclamation marks of 04, 05, 20 and 21, removed on 30/12.
+  // Texts of the delivered 90% Media Brief (29/12), literal, except «Tarout» (the MB says «Tarut» only on screens 06 and 07) and the exclamation marks of 04, 05, 20 and 21, removed on 30/12 with no full stop in their place (no full stop at the end of main titles), and «Are you still there?», the same in every exhibit (the MB says «Hello? Are you still there?»).
   const TX = {
     title: 'Watching Earth<br>from space',
     scanEn: 'Scan your wristband or tap to start', scanAr: 'مرّر سوارك أو المس للبدء',
@@ -411,7 +419,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     pen1: 'Every landscape tells a story',
     pen2: 'Satellites capture images of Earth from space, revealing how our planet changes over days, years and even decades.',
     cta: 'Scientists compare satellite<br>images from different years<br>to spot changes in mangrove<br>forests.',
-    see: 'Let’s see how they do it<br>in Tarout Bay.', scan: 'Start',
+    see: 'Let’s see how they do it<br>in Tarout Bay', scan: 'Start',
     scanning: 'Analyzing<br>Tarout Bay',
     light1: 'Satellite sensors record different kinds of light reflected from Earth’s surface, including infrared light, which is invisible to our eyes.',
     light2: 'Healthy mangroves reflect a lot of near-infrared light, while seawater absorbs most of it. Sand, soil and buildings reflect light differently.',
@@ -419,9 +427,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     light3: 'By analyzing patterns of reflected light, scientists can distinguish mangroves from other coastal features and map where they grow.',
     choose: 'Track mangrove<br>change', chooseSub: 'Choose an area to explore how its mangrove forests have changed over time.', another: 'Select another<br>area',
     slide: 'Slide to see how mangroves change.', back: 'Back', legend: 'Mangroves',
-    great: 'Investigation<br>complete.<br>Great job.', mission: 'Investigation complete.<br>Great job.',
+    great: 'Investigation<br>complete.<br>Great job', mission: 'Investigation complete.<br>Great job',
     thanks: 'Scientists combine satellite data with research on the ground to understand changes in mangrove forests and help protect them.',
-    play: 'Play again', restart: 'Restart', source: '* Data retrieved from the Global<br>Mangrove Watch website'
+    play: 'Play again', restart: 'Restart', still: 'Are you still there?', yes: 'Yes', source: '* Data retrieved from the Global<br>Mangrove Watch website'
   };
   // Zonas (Figma: píldoras normales y píldoras vistas de «los tres con check», con la esquina del check).
   //   img: foto de la zona; rect: dónde cae dentro de la vista de Tarout Bay (x, y, ancho; para el zoom), medido superponiendo las fotos;
@@ -703,6 +711,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   const on = (e, fn) => { e.addEventListener('click', ev => { ev.stopPropagation(); paused = false; fn(); }); return e; };
   const layer = (src, cls) => { const b = add(mk('div', 'layer' + (cls ? ' ' + cls : ''))); if (src) b.style.backgroundImage = 'url("img/' + src + '")'; return b; };
   const btn = (x, y, w, h, cls, html, fn, label, delay = 500) => { const b = mk('button', 'abs ' + cls, html); b.type = 'button'; if (label) b.setAttribute('aria-label', label); add(on(size(at(b, x, y), w, h), fn)); if (/\bcall\b/.test(cls)) lux(b, x, y, w, h, delay); return b; };
+  // Light of Tide Timelapse behind a tappable element. box: the element; m: how far the light goes beyond it
+  const tglow = (box, kind, m, under) => {
+    const [x, y, w, h] = box, W = w + 2 * m[0], H = h + 2 * m[1], g = mk('div', 'tglow ' + kind, kind === 'oval' ? '<i></i><i></i>' : '<i></i>');
+    size(at(g, x - m[0], y - m[1]), W, H); g.style.setProperty('--bl', (kind === 'oval' ? Math.min(W, H) * .13 : Math.min(40, Math.min(W, H) * .23)) + 'px');
+    if (kind !== 'oval') g.style.borderRadius = getComputedStyle(under).borderRadius;
+    under.before(g); return g;
+  };
   // High fidelity: light behind a tappable element, with the margins it has around «Back» in Figma
   const lux = (el, x, y, w, h, delay = 500) => { if (!HF) return null; const l = mk('div', 'lux', '<i></i>'); l.style.animationDelay = delay + 'ms'; el.before(size(at(l, x - 37, y - 23.5), w + 74, h + 47)); return l; };
   const grow = (cls, html, x, y, w) => size(at(add(mk('div', 'abs grow ' + cls, '<p>' + html + '</p>')), x, y), w);
@@ -731,7 +746,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     svg.setAttribute('class', 'mreal keep'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     return TREAL[key].map(([cx, cy, d]) => { const el = document.createElementNS(svgNS, 'path'); el.setAttribute('d', d); svg.appendChild(el); return { el, cx, cy }; }); };
 
-  const OVAL = 'M122 -22.52Q135 0 122 22.52L80.5 94.4Q67.5 116.91 41.5 116.91L-41.5 116.91Q-67.5 116.91 -80.5 94.4L-122 22.52Q-135 0 -122 -22.52L-80.5 -94.4Q-67.5 -116.91 -41.5 -116.91L41.5 -116.91Q67.5 -116.91 80.5 -94.4Z';
+  const OVAL = 'M132.00 0.00C132.00 6.90 131.68 14.60 131.06 20.71C130.43 26.82 129.49 31.63 128.24 36.64C126.99 41.64 125.43 46.29 123.57 50.75C121.71 55.21 119.54 59.42 117.09 63.42C114.63 67.41 111.88 71.18 108.84 74.72C105.81 78.26 102.48 81.58 98.89 84.65C95.30 87.73 91.42 90.58 87.29 93.18C83.15 95.77 78.75 98.13 74.08 100.24C69.42 102.34 64.50 104.19 59.28 105.79C54.07 107.38 48.64 108.71 42.80 109.78C36.95 110.85 31.32 111.66 24.19 112.19C17.06 112.73 8.06 113.00 0.00 113.00C-8.06 113.00 -17.06 112.73 -24.19 112.19C-31.32 111.66 -36.95 110.85 -42.80 109.78C-48.64 108.71 -54.07 107.38 -59.28 105.79C-64.50 104.19 -69.42 102.34 -74.08 100.24C-78.75 98.13 -83.15 95.77 -87.29 93.18C-91.42 90.58 -95.30 87.73 -98.89 84.65C-102.48 81.58 -105.81 78.26 -108.84 74.72C-111.88 71.18 -114.63 67.41 -117.09 63.42C-119.54 59.42 -121.71 55.21 -123.57 50.75C-125.43 46.29 -126.99 41.64 -128.24 36.64C-129.49 31.63 -130.43 26.82 -131.06 20.71C-131.68 14.60 -132.00 6.90 -132.00 0.00C-132.00 -6.90 -131.68 -14.60 -131.06 -20.71C-130.43 -26.82 -129.49 -31.63 -128.24 -36.64C-126.99 -41.64 -125.43 -46.29 -123.57 -50.75C-121.71 -55.21 -119.54 -59.42 -117.09 -63.42C-114.63 -67.41 -111.88 -71.18 -108.84 -74.72C-105.81 -78.26 -102.48 -81.58 -98.89 -84.65C-95.30 -87.73 -91.42 -90.58 -87.29 -93.18C-83.15 -95.77 -78.75 -98.13 -74.08 -100.24C-69.42 -102.34 -64.50 -104.19 -59.28 -105.79C-54.07 -107.38 -48.64 -108.71 -42.80 -109.78C-36.95 -110.85 -31.32 -111.66 -24.19 -112.19C-17.06 -112.73 -8.06 -113.00 -0.00 -113.00C8.06 -113.00 17.06 -112.73 24.19 -112.19C31.32 -111.66 36.95 -110.85 42.80 -109.78C48.64 -108.71 54.07 -107.38 59.28 -105.79C64.50 -104.19 69.42 -102.34 74.08 -100.24C78.75 -98.13 83.15 -95.77 87.29 -93.18C91.42 -90.58 95.30 -87.73 98.89 -84.65C102.48 -81.58 105.81 -78.26 108.84 -74.72C111.88 -71.18 114.63 -67.41 117.09 -63.42C119.54 -59.42 121.71 -55.21 123.57 -50.75C125.43 -46.29 126.99 -41.64 128.24 -36.64C129.49 -31.63 130.43 -26.82 131.06 -20.71C131.68 -14.60 132.00 -6.90 132.00 0.00Z';
   // Attract screen; without its texts it is the background of the language screen
   function attract(texts) {
       const box = add(mk('div', 'intro')); box.style.backgroundImage = 'url("img/intro.jpg")';
@@ -753,13 +768,18 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
       return { tap: () => go('lang'), hint: '<b>Tap the screen</b>: without a wristband, the visitor chooses the language. <b>Scan wristband (R)</b>: straight to the experience, in the language of the wristband.' };
     },
     lang() {
-      // Only without a wristband (the wristband sets the language). Design of the language screen in Tiny Heroes and Tide Timelapse, adapted to 32" landscape
+      // Only without a wristband (the wristband sets the language). The language screen of Tide Timelapse (same gallery): its positions, at K and centred on this screen
+      const K = .6, X = x => 960 + (x - 1080) * K, Y = y => 474 + (y - 1863) * K;
       attract(false); layer(null, 'lveil');
-      const h = add(mk('div', 'abs lhead', '<span lang="ar" dir="rtl">' + TX.langAr + '</span><i></i><span>' + TX.langEn + '</span>')); at(h, 0, 484); anim(h, 'rise', T.card);   // below the satellite, where the attract title is
-      const pick = (l, x, label, name, fn) => anim(btn(x, 712, 331, 289, 'lopt call', '<svg viewBox="-140 -122 280 244" aria-hidden="true"><path d="' + OVAL + '"/></svg><span' + (l === 'ar' ? ' lang="ar" dir="rtl"' : '') + '>' + label + '</span>', fn, name), 'fade', T.card + T.gap);
-      const en = pick('en', 577, TX.optEn, 'English', () => { en.classList.add('sel'); S.lang = 'en'; if (cur) cur.lang = 'en'; later(() => go('earth'), 350); });
-      const ar = pick('ar', 1012, TX.optAr, 'Arabic (not built yet)', () => { hint.innerHTML = '<b>Arabic is not built yet</b>: for now only English works. Tap <b>EN</b>.'; }); ar.setAttribute('aria-disabled', 'true');
-      return { wait: true, hint: 'Only without a wristband. <b>Tap EN.</b> Arabic is shown but does nothing yet. Proposal: design of the language screen in Tiny Heroes and Tide Timelapse (same gallery). It is not in the Media Brief.' };
+      at(add(mk('div', 'abs lhead', '<span lang="ar" dir="rtl">' + TX.langAr + '</span><i></i><span>' + TX.langEn + '</span>')), 0, Y(1863));
+      const pick = (l, x, label, name, fn) => {
+        const b = add(mk('button', 'abs lopt', '<svg viewBox="-140 -122 280 244" aria-hidden="true"><path d="' + OVAL + '"/></svg><span' + (l === 'ar' ? ' lang="ar" dir="rtl"' : '') + '>' + label + '</span>'));
+        b.type = 'button'; b.setAttribute('aria-label', name); size(at(b, X(x), Y(2404.5)), 348.7 * K, 304.2 * K);
+        tglow([X(x + 10), Y(2415.7), 328.7 * K, 281.4 * K], 'oval', [67.7 * K, 61.9 * K], b); return on(b, fn);
+      };
+      const en = pick('en', 663.7, TX.optEn, 'English', () => { en.classList.add('sel'); S.lang = 'en'; if (cur) cur.lang = 'en'; later(() => go('earth'), 350); });
+      const ar = pick('ar', 1144.6, TX.optAr, 'Arabic (not built yet)', () => { hint.innerHTML = '<b>Arabic is not built yet</b>: for now only English works. Tap <b>EN</b>.'; }); ar.setAttribute('aria-disabled', 'true');
+      return { wait: true, hint: 'Only without a wristband. <b>Tap EN.</b> Arabic is shown but does nothing yet. Same design as the language screen in Tide Timelapse (same gallery). It is not in the Media Brief.' };
     },
     earth() {
       // Figma (18/11): vista muy lejana de la Tierra (el mundo, imagen de UX) con «Every landscape tells a story»; luego, zoom a la península
@@ -1045,7 +1065,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
     hint.innerHTML = '<b>Start again?</b> <b>Yes</b> goes back to the idle screen; <b>No</b> or tapping outside closes it. It closes by itself, like «No», after ' + T.confirm / 1000 + ' s without a tap, and the inactivity count restarts. The first 0.5 s ignore taps. Timings provisional.';
   }
 
-  // ---------- «Hello? Are you still there?» (como Planning Recovery, pero a los 20 s sin tocar —UX, 17/11— en las pantallas que esperan un toque)
+  // ---------- «Are you still there?»: the screen of Tide Timelapse, the same in every exhibit (UX, 30/12). After 20 s without a tap, on the screens that wait for one
   let stillTimer = null, stillEl = null;
   function armStill() {
     clearTimeout(stillTimer); stillTimer = null;
@@ -1055,20 +1075,24 @@ body { background: var(--bg); color: var(--fg); font-family: var(--ui); }
   function showStill() {
     clearTimeout(stillTimer); stillTimer = null;
     if (stillEl) stillEl.remove();
-    const o = stillEl = add(mk('div', 'still'));
-    o.addEventListener('click', ev => ev.stopPropagation());
-    const put = e => (o.appendChild(e), e);
-    size(at(put(mk('div', 'glow')), 650, 289), 621, 503);
-    at(anim(put(mk('div', 'abs hello', 'Hello?<br>Are you still there?')), 'fade'), 560, 410);
-    const yes = put(mk('button', 'abs yes call', 'Yes')); yes.type = 'button';
-    at(anim(yes, 'fade', T.gap), 859, 601);
-    yes.addEventListener('click', ev => { ev.stopPropagation(); paused = false; hideStill(); });
+    const o = stillEl = add(mk('div', 'still', '<p>' + TX.still + '</p><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="cd" cx="60" cy="60" r="52"/><text x="60" y="62" text-anchor="middle" dominant-baseline="central">' + T.stillOut / 1000 + '</text></svg>'));
+    o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', TX.still);
+    const yes = mk('button', 'yes', TX.yes); yes.type = 'button'; o.appendChild(yes);
+    tglow([yes.offsetLeft, yes.offsetTop, yes.offsetWidth, yes.offsetHeight], 'shape', [40, 22], yes);
+    o.addEventListener('click', ev => { ev.stopPropagation(); paused = false; hideStill(); });   // «Yes» or anywhere
     try { yes.focus({ preventScroll: true }); } catch (e) {}
-    hint.innerHTML = '<b>Are you still there?</b> Appears after ' + T.still / 1000 + ' s without a tap on screens waiting for a tap (as in Planning Recovery). Tap <b>Yes</b> to continue. If nobody answers in ' + T.stillOut / 1000 + ' s, the exhibit goes back to the attract screen.';
-    stillTimer = setTimeout(() => { stillEl = null; paused = false; S = fresh(); go('intro'); }, T.stillOut);
+    hint.innerHTML = '<b>Are you still there?</b> Same screen in every exhibit (from Tide Timelapse). Appears after ' + T.still / 1000 + ' s without a tap, on screens waiting for a tap. <b>Tap Yes, or anywhere,</b> to continue; when the ' + T.stillOut / 1000 + ' s countdown ends, the exhibit goes back to the attract screen.';
+    const t0 = performance.now(), arc = o.querySelector('.cd'), num = o.querySelector('text');
+    (function tick() {
+      const left = Math.max(0, T.stillOut - (performance.now() - t0));
+      arc.style.strokeDashoffset = 326.73 * (1 - left / T.stillOut); num.textContent = Math.ceil(left / 1000);
+      if (left) { stillTimer = setTimeout(tick, 100); return; }
+      stillEl = null; paused = false; S = fresh(); go('intro');
+    })();
   }
   function hideStill() {
     const o = stillEl; if (!o) return;
+    clearTimeout(stillTimer);
     stillEl = null; o.classList.add('leaving'); setTimeout(() => o.remove(), 330);
     showHint(); armStill();
   }
